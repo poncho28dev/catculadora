@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Versión monocromática Material You: gato + teclas de calculadora 2x2 -->
+    <path
+        android:fillColor="#000000"
+        android:fillType="evenOdd"
+        android:pathData="M35,41 L32.5,24 L46.5,32.5 C48.8,31 51.3,30 54,30 C56.7,30 59.2,31 61.5,32.5 L75.5,24 L73,41 C74.6,43 75.5,45.2 75.5,47.5 C75.5,50 74.5,52.2 73,54 L74,54 C77.3,54 80,56.7 80,60 L80,78 C80,81.3 77.3,84 74,84 L34,84 C30.7,84 28,81.3 28,78 L28,60 C28,56.7 30.7,54 34,54 L35,54 C33.5,52.2 32.5,50 32.5,47.5 C32.5,45.2 33.4,43 35,41 Z M44.5,40.5 A3.4,3.4 0 1,0 44.5,47.3 A3.4,3.4 0 1,0 44.5,40.5 Z M63.5,40.5 A3.4,3.4 0 1,0 63.5,47.3 A3.4,3.4 0 1,0 63.5,40.5 Z M34.5,58.5 L51.5,58.5 L51.5,68.5 L34.5,68.5 Z M56.5,58.5 L73.5,58.5 L73.5,68.5 L56.5,68.5 Z M34.5,71.5 L51.5,71.5 L51.5,80.5 L34.5,80.5 Z M56.5,71.5 L73.5,71.5 L73.5,80.5 L56.5,80.5 Z" />
+</vector>

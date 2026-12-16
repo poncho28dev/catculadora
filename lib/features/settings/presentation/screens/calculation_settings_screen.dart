@@ -1,0 +1,171 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/math_engine/models/angle_unit.dart';
+import '../../../../core/theme/theme.dart';
+import '../../../calculator/presentation/providers/calculator_controller.dart';
+import '../../domain/entities/number_grouping_style.dart';
+import '../providers/settings_providers.dart';
+
+/// Subpantalla dedicada a la unidad angular por defecto y al formato numérico
+/// configurable (separador de miles y símbolo decimal).
+class CalculationSettingsScreen extends ConsumerWidget {
+  const CalculationSettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsControllerProvider);
+    final controller = ref.read(settingsControllerProvider.notifier);
+    final formatter = ref.watch(formatDisplayNumberUseCaseProvider);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    final formattedSample = formatter(
+      '1234567.89',
+      style: settings.numberGroupingStyle,
+    );
+
+    return PopScope(
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Cálculo y Formato')),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 720),
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            'Unidad angular por defecto',
+                            style: theme.textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Se aplica a funciones trigonométricas (sin, cos, tan) al iniciar',
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                          const SizedBox(height: 12),
+                          SegmentedButton<AngleUnit>(
+                            key: const ValueKey('settings_angle_segmented'),
+                            segments: const <ButtonSegment<AngleUnit>>[
+                              ButtonSegment(
+                                value: AngleUnit.degrees,
+                                label: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text('Grados (DEG)'),
+                                ),
+                              ),
+                              ButtonSegment(
+                                value: AngleUnit.radians,
+                                label: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text('Radianes (RAD)'),
+                                ),
+                              ),
+                            ],
+                            selected: <AngleUnit>{settings.defaultAngleUnit},
+                            onSelectionChanged: (selection) {
+                              if (selection.isNotEmpty) {
+                                controller.setDefaultAngleUnit(selection.first);
+                              }
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  'Separador de miles y decimal',
+                                  style: theme.textTheme.titleMedium,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: colorScheme.surfaceContainerLowest,
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color: colorScheme.outline.withValues(
+                                      alpha: 0.4,
+                                    ),
+                                  ),
+                                ),
+                                child: Text(
+                                  formattedSample,
+                                  key: const ValueKey(
+                                    'grouping_sample_preview',
+                                  ),
+                                  style: AppTypography.numericStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: colorScheme.primary,
+                                    useGoogleFonts: false,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            settings.numberGroupingStyle.description,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: NumberGroupingStyle.values
+                                .map((style) {
+                                  return ChoiceChip(
+                                    key: ValueKey(
+                                      'grouping_style_${style.name}',
+                                    ),
+                                    selected:
+                                        settings.numberGroupingStyle == style,
+                                    label: Text(
+                                      style.label,
+                                      style: AppTypography.numericStyle(
+                                        fontSize: 13,
+                                        color: colorScheme.onSurface,
+                                        useGoogleFonts: false,
+                                      ),
+                                    ),
+                                    onSelected: (_) => controller
+                                        .setNumberGroupingStyle(style),
+                                  );
+                                })
+                                .toList(growable: false),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

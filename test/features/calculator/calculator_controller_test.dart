@@ -1,0 +1,281 @@
+import 'package:catculador/core/math_engine/math_engine.dart';
+import 'package:catculador/core/platform/platform.dart';
+import 'package:catculador/features/calculator/domain/entities/calculator_mode.dart';
+import 'package:catculador/features/calculator/domain/usecases/format_display_number_usecase.dart';
+import 'package:catculador/features/calculator/presentation/providers/calculator_controller.dart';
+import 'package:catculador/features/cat_companion/domain/entities/cat_mood.dart';
+import 'package:catculador/features/cat_companion/presentation/providers/cat_companion_providers.dart';
+import 'package:catculador/features/settings/domain/entities/number_grouping_style.dart';
+import 'package:catculador/features/settings/presentation/providers/settings_providers.dart';
+import 'package:decimal/decimal.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+final class _NoopHapticService implements HapticService {
+  @override
+  Future<void> trigger(CatHapticType type, {required bool enabled}) async {}
+}
+
+final class _RecordingSoundService implements SoundService {
+  final List<CatSoundEffect> played = <CatSoundEffect>[];
+
+  @override
+  Future<void> play(CatSoundEffect effect, {required bool enabled}) async {
+    if (enabled) {
+      played.add(effect);
+    }
+  }
+
+  @override
+  Future<void> dispose() async {}
+}
+
+void main() {
+  ProviderContainer createContainer({SoundService? soundService}) {
+    return ProviderContainer(
+      overrides: [
+        hapticServiceProvider.overrideWithValue(_NoopHapticService()),
+        soundServiceProvider.overrideWithValue(
+          soundService ?? _RecordingSoundService(),
+        ),
+      ],
+    );
+  }
+
+  group('FormatDisplayNumberUseCase (5 estilos configurables)', () {
+    const formatter = FormatDisplayNumberUseCase();
+
+    test(
+      'soporta coma/punto, punto/coma, espacio/punto, espacio/coma y sin separador',
+      () {
+        expect(formatter('1234567.89'), '1,234,567.89');
+        expect(
+          formatter('1234567.89', style: NumberGroupingStyle.dotComma),
+          '1.234.567,89',
+        );
+        expect(
+          formatter('1234567.89', style: NumberGroupingStyle.spaceDot),
+          '1 234 567.89',
+        );
+        expect(
+          formatter('1234567.89', style: NumberGroupingStyle.spaceComma),
+          '1 234 567,89',
+        );
+        expect(
+          formatter('1234567.89', style: NumberGroupingStyle.none),
+          '1234567.89',
+        );
+        expect(
+          formatter('-1000', style: NumberGroupingStyle.dotComma),
+          '-1.000',
+        );
+        expect(formatter('1.25E15'), '1.25E15');
+        expect(
+          formatter('1.25E15', style: NumberGroupingStyle.dotComma),
+          '1,25E15',
+        );
+      },
+    );
+  });
+
+  group('CalculatorController', () {
+    test(
+      'evalúa 0.1 + 0.2 == 0.3 con vista previa, encadenamiento e historial',
+      () {
+        final container = createContainer();
+        addTearDown(container.dispose);
+
+        final ctrl = container.read(calculatorControllerProvider.notifier);
+        ctrl
+          ..inputDigit('0')
+          ..inputDecimal()
+          ..inputDigit('1')
+          ..inputOperator('+')
+          ..inputDigit('0')
+          ..inputDecimal()
+          ..inputDigit('2');
+
+        expect(container.read(calculatorControllerProvider).livePreview, '0.3');
+
+        ctrl.evaluate();
+        final state = container.read(calculatorControllerProvider);
+        expect(state.displayResult, '0.3');
+        expect(state.lastCompletedExpression, '0.1+0.2 =');
+        expect(state.justEvaluated, isTrue);
+        expect(state.recentHistory.length, 1);
+        expect(state.recentHistory.first.result, '0.3');
+
+        // Encadenar operación sobre el resultado previo.
+        ctrl
+          ..inputOperator('+')
+          ..inputDigit('0')
+          ..inputDecimal()
+          ..inputDigit('7')
+          ..evaluate();
+        expect(container.read(calculatorControllerProvider).displayResult, '1');
+      },
+    );
+
+    test('borra tokens de función completos (sin() en un solo DEL)', () {
+      final container = createContainer();
+      addTearDown(container.dispose);
+
+      final ctrl = container.read(calculatorControllerProvider.notifier);
+      ctrl
+        ..inputDigit('2')
+        ..inputFunction('sin');
+      expect(container.read(calculatorControllerProvider).expression, '2sin(');
+
+      ctrl.deleteLast();
+      expect(container.read(calculatorControllerProvider).expression, '2');
+    });
+
+    test('alterna modo científico y unidad angular DEG/RAD', () {
+      final container = createContainer();
+      addTearDown(container.dispose);
+
+      final ctrl = container.read(calculatorControllerProvider.notifier);
+      expect(
+        container.read(calculatorControllerProvider).mode,
+        CalculatorMode.basic,
+      );
+
+      ctrl.toggleMode();
+      expect(
+        container.read(calculatorControllerProvider).mode,
+        CalculatorMode.scientific,
+      );
+
+      ctrl
+        ..inputFunction('sin')
+        ..inputDigit('3')
+        ..inputDigit('0')
+        ..inputParenthesis(')')
+        ..evaluate();
+      expect(container.read(calculatorControllerProvider).displayResult, '0.5');
+
+      ctrl
+        ..toggleAngleUnit()
+        ..clearAll()
+        ..inputFunction('sin')
+        ..inputConstant('π')
+        ..inputOperator('÷')
+        ..inputDigit('2')
+        ..inputParenthesis(')')
+        ..evaluate();
+      expect(
+        container.read(calculatorControllerProvider).angleUnit,
+        AngleUnit.radians,
+      );
+      expect(container.read(calculatorControllerProvider).displayResult, '1');
+    });
+
+    test('gestiona memoria exacta MC, MR, M+, M−', () {
+      final container = createContainer();
+      addTearDown(container.dispose);
+
+      final ctrl = container.read(calculatorControllerProvider.notifier);
+      ctrl
+        ..inputDigit('1')
+        ..inputDigit('5')
+        ..memoryAdd();
+      expect(
+        container.read(calculatorControllerProvider).memoryValue,
+        Decimal.fromInt(15),
+      );
+      expect(container.read(calculatorControllerProvider).hasMemory, isTrue);
+
+      ctrl
+        ..clearAll()
+        ..inputDigit('4')
+        ..memorySubtract();
+      expect(
+        container.read(calculatorControllerProvider).memoryValue,
+        Decimal.fromInt(11),
+      );
+
+      ctrl
+        ..clearAll()
+        ..memoryRecall();
+      expect(container.read(calculatorControllerProvider).expression, '11');
+
+      ctrl.memoryClear();
+      expect(container.read(calculatorControllerProvider).hasMemory, isFalse);
+    });
+
+    test(
+      'emite reacciones desacopladas a la mascota en error y magnitud grande',
+      () async {
+        final container = createContainer();
+        addTearDown(container.dispose);
+
+        // Monta el controlador de mascota para escuchar el bus.
+        expect(container.read(catCompanionControllerProvider), CatMood.happy);
+
+        final ctrl = container.read(calculatorControllerProvider.notifier);
+
+        // División entre cero -> mascota confundida.
+        ctrl
+          ..inputDigit('5')
+          ..inputOperator('÷')
+          ..inputDigit('0')
+          ..evaluate();
+        await Future<void>.delayed(Duration.zero);
+        expect(
+          container.read(calculatorControllerProvider).errorType,
+          MathErrorType.divisionByZero,
+        );
+        expect(
+          container.read(catCompanionControllerProvider),
+          CatMood.confused,
+        );
+
+        // Resultado grande (>= 1,000,000) -> mascota sorprendida.
+        ctrl
+          ..clearAll()
+          ..inputDigit('1')
+          ..inputDigit('0')
+          ..inputOperator('^')
+          ..inputDigit('7')
+          ..evaluate();
+        await Future<void>.delayed(Duration.zero);
+        expect(
+          container.read(catCompanionControllerProvider),
+          CatMood.surprised,
+        );
+      },
+    );
+
+    test(
+      'dispara sonido de tecla en cada pulsación consecutiva cuando está activo',
+      () {
+        final soundRecorder = _RecordingSoundService();
+        final container = createContainer(soundService: soundRecorder);
+        addTearDown(container.dispose);
+
+        container
+            .read(settingsControllerProvider.notifier)
+            .setSoundEnabled(true);
+        final ctrl = container.read(calculatorControllerProvider.notifier);
+
+        ctrl
+          ..inputDigit('1')
+          ..inputDigit('2')
+          ..inputOperator('+')
+          ..inputDigit('3')
+          ..evaluate();
+
+        expect(
+          soundRecorder.played,
+          equals(<CatSoundEffect>[
+            CatSoundEffect.keyTap,
+            CatSoundEffect.keyTap,
+            CatSoundEffect.keyTap,
+            CatSoundEffect.keyTap,
+            CatSoundEffect.equalsChime,
+          ]),
+        );
+      },
+    );
+  });
+}

@@ -1,0 +1,101 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/math_engine/models/angle_unit.dart';
+import '../../../../core/platform/platform_providers.dart';
+import '../../../../core/theme/cat_appearance.dart';
+import '../../../../core/theme/theme_providers.dart';
+import '../../data/settings_repository_impl.dart';
+import '../../domain/entities/app_settings.dart';
+import '../../domain/entities/number_grouping_style.dart';
+import '../../domain/repositories/settings_repository.dart';
+
+final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
+  return InMemorySettingsRepository();
+});
+
+final class SettingsController extends Notifier<AppSettings> {
+  @override
+  AppSettings build() {
+    final repository = ref.watch(settingsRepositoryProvider);
+    final loaded = repository.load();
+    unawaited(
+      ref
+          .read(screenAwakeServiceProvider)
+          .setKeepScreenOn(enabled: loaded.keepScreenOn),
+    );
+    return loaded;
+  }
+
+  void setThemePreference(AppThemePreference preference) {
+    _update(state.copyWith(themePreference: preference));
+    ref.read(themePreferenceProvider.notifier).setPreference(preference);
+  }
+
+  void cycleThemePreference() {
+    final next = switch (state.themePreference) {
+      AppThemePreference.system => AppThemePreference.light,
+      AppThemePreference.light => AppThemePreference.dark,
+      AppThemePreference.dark => AppThemePreference.system,
+    };
+    setThemePreference(next);
+  }
+
+  void setCatAppearance(CatAppearance appearance) {
+    _update(state.copyWith(catAppearance: appearance));
+  }
+
+  void toggleProfessionalMode() {
+    _update(state.copyWith(professionalMode: !state.professionalMode));
+  }
+
+  void setProfessionalMode(bool enabled) {
+    _update(state.copyWith(professionalMode: enabled));
+  }
+
+  void setKeepScreenOn(bool enabled) {
+    _update(state.copyWith(keepScreenOn: enabled));
+    unawaited(
+      ref.read(screenAwakeServiceProvider).setKeepScreenOn(enabled: enabled),
+    );
+  }
+
+  void setSoundEnabled(bool enabled) {
+    _update(state.copyWith(soundEnabled: enabled));
+  }
+
+  void setHapticsEnabled(bool enabled) {
+    _update(state.copyWith(hapticsEnabled: enabled));
+  }
+
+  void setDefaultAngleUnit(AngleUnit angleUnit) {
+    _update(state.copyWith(defaultAngleUnit: angleUnit));
+  }
+
+  void setNumberGroupingStyle(NumberGroupingStyle style) {
+    _update(state.copyWith(numberGroupingStyle: style));
+  }
+
+  void completeOnboarding() {
+    if (state.onboardingCompleted) return;
+    _update(state.copyWith(onboardingCompleted: true));
+  }
+
+  void completeFeatureTour() {
+    if (state.featureTourCompleted) return;
+    _update(state.copyWith(featureTourCompleted: true));
+  }
+
+  void resetFeatureTour() {
+    _update(state.copyWith(featureTourCompleted: false));
+  }
+
+  void _update(AppSettings next) {
+    state = next;
+    unawaited(ref.read(settingsRepositoryProvider).save(next));
+  }
+}
+
+final settingsControllerProvider =
+    NotifierProvider<SettingsController, AppSettings>(SettingsController.new);

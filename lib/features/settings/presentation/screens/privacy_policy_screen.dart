@@ -1,0 +1,160 @@
+import 'package:flutter/material.dart';
+
+/// Pantalla nativa 100 % offline con la Política de Privacidad de Catculadora.
+class PrivacyPolicyScreen extends StatelessWidget {
+  const PrivacyPolicyScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return PopScope(
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Política de privacidad')),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 720),
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: colorScheme.primary.withValues(
+                                alpha: 0.16,
+                              ),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              '100 % Offline • Sin anuncios • Sin rastreo',
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: colorScheme.primary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'Tu privacidad es total',
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            'Catculadora es una aplicación gratuita y de funcionamiento completamente sin conexión a internet. No recopilamos, almacenamos en servidores externos ni compartimos ningún dato personal o de uso.',
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  const _PolicySectionCard(
+                    icon: Icons.block_rounded,
+                    title: '1. Datos que recopilamos',
+                    body:
+                        'Ninguno. Catculadora no solicita registro, no utiliza cuentas de usuario, no integra SDKs de analítica ni publicidad y no declara permiso de acceso a internet.',
+                  ),
+                  const SizedBox(height: 10),
+                  const _PolicySectionCard(
+                    icon: Icons.smartphone_rounded,
+                    title: '2. Almacenamiento local en tu dispositivo',
+                    body:
+                        'Tus preferencias (tema, color de gato, formato numérico, sonidos, vibración, unidad angular y mantener pantalla encendida) y tu historial de cálculos se guardan únicamente en el almacenamiento privado de tu dispositivo. Nunca salen de tu teléfono y puedes borrarlos en cualquier momento.',
+                  ),
+                  const SizedBox(height: 10),
+                  const _PolicySectionCard(
+                    icon: Icons.verified_user_outlined,
+                    title: '3. Permisos del dispositivo',
+                    body:
+                        'Catculadora no solicita permisos sensibles (cámara, ubicación, contactos, micrófono, archivos externos ni internet). Solo usa capacidades locales estándar como vibración háptica, audio local incluido en la app, portapapeles al copiar un resultado y mantener la pantalla activa si activas esa opción.',
+                  ),
+                  const SizedBox(height: 10),
+                  const _PolicySectionCard(
+                    icon: Icons.campaign_outlined,
+                    title: '4. Servicios de terceros y anuncios',
+                    body:
+                        'Catculadora no muestra anuncios, no incluye compras dentro de la aplicación y no envía información a servicios de terceros.',
+                  ),
+                  const SizedBox(height: 10),
+                  const _PolicySectionCard(
+                    icon: Icons.family_restroom_rounded,
+                    title: '5. Privacidad infantil',
+                    body:
+                        'Al no recopilar ningún dato personal ni conectarse a internet, Catculadora es segura para personas de todas las edades.',
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PolicySectionCard extends StatelessWidget {
+  const _PolicySectionCard({
+    required this.icon,
+    required this.title,
+    required this.body,
+  });
+
+  final IconData icon;
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: colorScheme.primary.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, size: 19, color: colorScheme.primary),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(body, style: theme.textTheme.bodyMedium),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

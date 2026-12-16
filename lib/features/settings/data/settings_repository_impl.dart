@@ -1,0 +1,113 @@
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../core/math_engine/models/angle_unit.dart';
+import '../../../core/theme/app_theme_preference.dart';
+import '../../../core/theme/cat_appearance.dart';
+import '../domain/entities/app_settings.dart';
+import '../domain/entities/number_grouping_style.dart';
+import '../domain/repositories/settings_repository.dart';
+
+/// Repositorio en memoria útil para pruebas y arranque sin plugin inicializado.
+///
+/// Por defecto inicia con `onboardingCompleted: true` para que las pruebas
+/// existentes entren directamente a la calculadora, salvo que se especifique
+/// un [initial] personalizado (por ejemplo `const AppSettings()` para probar
+/// el flujo de primer arranque).
+final class InMemorySettingsRepository implements SettingsRepository {
+  InMemorySettingsRepository({
+    AppSettings initial = const AppSettings(
+      onboardingCompleted: true,
+      featureTourCompleted: true,
+    ),
+  }) : _current = initial;
+
+  AppSettings _current;
+
+  @override
+  AppSettings load() => _current;
+
+  @override
+  Future<void> save(AppSettings settings) async {
+    _current = settings;
+  }
+}
+
+/// Persistencia 100 % offline de [AppSettings] sobre [SharedPreferences].
+final class SharedPreferencesSettingsRepository implements SettingsRepository {
+  const SharedPreferencesSettingsRepository(this._prefs);
+
+  static const String _kTheme = 'settings.theme_preference';
+  static const String _kCatAppearance = 'settings.cat_appearance';
+  static const String _kProfessionalMode = 'settings.professional_mode';
+  static const String _kKeepScreenOn = 'settings.keep_screen_on';
+  static const String _kSoundEnabled = 'settings.sound_enabled';
+  static const String _kHapticsEnabled = 'settings.haptics_enabled';
+  static const String _kAngleUnit = 'settings.default_angle_unit';
+  static const String _kGroupingStyle = 'settings.number_grouping_style';
+  static const String _kOnboardingCompleted = 'settings.onboarding_completed';
+  static const String _kFeatureTourCompleted =
+      'settings.feature_tour_completed';
+  static const String _kLegacyThousandsSeparator =
+      'settings.thousands_separator';
+
+  final SharedPreferences _prefs;
+
+  @override
+  AppSettings load() {
+    final themeName = _prefs.getString(_kTheme);
+    final catName = _prefs.getString(_kCatAppearance);
+    final angleName = _prefs.getString(_kAngleUnit);
+    final groupingName = _prefs.getString(_kGroupingStyle);
+
+    final NumberGroupingStyle groupingStyle;
+    if (groupingName != null) {
+      groupingStyle = NumberGroupingStyle.values.firstWhere(
+        (value) => value.name == groupingName,
+        orElse: () => NumberGroupingStyle.commaDot,
+      );
+    } else {
+      final legacyEnabled = _prefs.getBool(_kLegacyThousandsSeparator) ?? true;
+      groupingStyle = legacyEnabled
+          ? NumberGroupingStyle.commaDot
+          : NumberGroupingStyle.none;
+    }
+
+    return AppSettings(
+      themePreference: AppThemePreference.values.firstWhere(
+        (value) => value.name == themeName,
+        orElse: () => AppThemePreference.system,
+      ),
+      catAppearance: CatAppearance.values.firstWhere(
+        (value) => value.name == catName,
+        orElse: () => CatAppearance.blackCat,
+      ),
+      professionalMode: _prefs.getBool(_kProfessionalMode) ?? false,
+      keepScreenOn: _prefs.getBool(_kKeepScreenOn) ?? false,
+      soundEnabled: _prefs.getBool(_kSoundEnabled) ?? false,
+      hapticsEnabled: _prefs.getBool(_kHapticsEnabled) ?? true,
+      defaultAngleUnit: AngleUnit.values.firstWhere(
+        (value) => value.name == angleName,
+        orElse: () => AngleUnit.degrees,
+      ),
+      numberGroupingStyle: groupingStyle,
+      onboardingCompleted: _prefs.getBool(_kOnboardingCompleted) ?? false,
+      featureTourCompleted: _prefs.getBool(_kFeatureTourCompleted) ?? false,
+    );
+  }
+
+  @override
+  Future<void> save(AppSettings settings) async {
+    await Future.wait([
+      _prefs.setString(_kTheme, settings.themePreference.name),
+      _prefs.setString(_kCatAppearance, settings.catAppearance.name),
+      _prefs.setBool(_kProfessionalMode, settings.professionalMode),
+      _prefs.setBool(_kKeepScreenOn, settings.keepScreenOn),
+      _prefs.setBool(_kSoundEnabled, settings.soundEnabled),
+      _prefs.setBool(_kHapticsEnabled, settings.hapticsEnabled),
+      _prefs.setString(_kAngleUnit, settings.defaultAngleUnit.name),
+      _prefs.setString(_kGroupingStyle, settings.numberGroupingStyle.name),
+      _prefs.setBool(_kOnboardingCompleted, settings.onboardingCompleted),
+      _prefs.setBool(_kFeatureTourCompleted, settings.featureTourCompleted),
+    ]);
+  }
+}

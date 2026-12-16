@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Catculador — Gato Blanco (Tema Oscuro / AMOLED / Contraste Inverso)
+       Jerarquía y coordenadas idénticas a cat_black_layered.svg para reutilizar
+       la misma máquina de estados en Rive Editor.
+       Artboard recomendado: 256x256 | State Machine: CatStateMachine | Input: mood (Number 0..4) -->
+  <g id="cat_root">
+    <!-- Cola detrás del cuerpo (pivote sugerido en x=174, y=198) -->
+    <g id="tail">
+      <path id="tail_path"
+            d="M174 198 C206 196 226 170 218 142 C214 128 200 124 196 134 C192 144 202 152 198 164 C194 176 184 182 170 184 Z"
+            fill="#F4F0FF" stroke="#D9D0EC" stroke-width="3" stroke-linejoin="round" />
+    </g>
+
+    <!-- Cuerpo minimalista y patitas -->
+    <g id="body">
+      <ellipse id="torso" cx="128" cy="196" rx="54" ry="38" fill="#F4F0FF" stroke="#D9D0EC" stroke-width="3" />
+      <ellipse id="belly_patch" cx="128" cy="202" rx="26" ry="20" fill="#EAE2FA" />
+      <ellipse id="paw_left" cx="96" cy="222" rx="16" ry="11" fill="#F4F0FF" stroke="#D9D0EC" stroke-width="3" />
+      <ellipse id="paw_right" cx="160" cy="222" rx="16" ry="11" fill="#F4F0FF" stroke="#D9D0EC" stroke-width="3" />
+      <circle id="paw_pad_left" cx="96" cy="223" r="4" fill="#E5B8D9" opacity="0.85" />
+      <circle id="paw_pad_right" cx="160" cy="223" r="4" fill="#E5B8D9" opacity="0.85" />
+    </g>
+
+    <!-- Grupo de cabeza (pivote sugerido en x=128, y=126) -->
+    <g id="head_group">
+      <!-- Oreja izquierda (pivote sugerido en x=74, y=94) -->
+      <g id="ear_left">
+        <path id="ear_left_outer" d="M64 106 L56 44 L106 74 Z" fill="#F4F0FF" stroke="#D9D0EC" stroke-width="3" stroke-linejoin="round" />
+        <path id="ear_left_inner" d="M70 96 L66 58 L96 78 Z" fill="#E5B8D9" />
+      </g>
+
+      <!-- Oreja derecha (pivote sugerido en x=182, y=94) -->
+      <g id="ear_right">
+        <path id="ear_right_outer" d="M192 106 L200 44 L150 74 Z" fill="#F4F0FF" stroke="#D9D0EC" stroke-width="3" stroke-linejoin="round" />
+        <path id="ear_right_inner" d="M186 96 L190 58 L160 78 Z" fill="#E5B8D9" />
+      </g>
+
+      <!-- Base de la cabeza -->
+      <ellipse id="head_base" cx="128" cy="126" rx="74" ry="62" fill="#F4F0FF" stroke="#D9D0EC" stroke-width="3" />
+
+      <!-- Mejillas sonrojadas -->
+      <g id="cheeks">
+        <ellipse id="cheek_left" cx="80" cy="140" rx="12" ry="7" fill="#D5A8E0" opacity="0.55" />
+        <ellipse id="cheek_right" cx="176" cy="140" rx="12" ry="7" fill="#D5A8E0" opacity="0.55" />
+      </g>
+
+      <!-- Bigotes izquierdos -->
+      <g id="whiskers_left">
+        <path d="M40 124 L68 128" stroke="#C5B9E0" stroke-width="4" stroke-linecap="round" />
+        <path d="M42 140 L68 138" stroke="#C5B9E0" stroke-width="4" stroke-linecap="round" />
+      </g>
+
+      <!-- Bigotes derechos -->
+      <g id="whiskers_right">
+        <path d="M216 124 L188 128" stroke="#C5B9E0" stroke-width="4" stroke-linecap="round" />
+        <path d="M214 140 L188 138" stroke="#C5B9E0" stroke-width="4" stroke-linecap="round" />
+      </g>
+
+      <!-- Nariz -->
+      <path id="nose" d="M121 132 L135 132 L128 140 Z" fill="#E5B8D9" stroke="#E5B8D9" stroke-width="2" stroke-linejoin="round" />
+
+      <!-- OJOS: Estado 0 — happy (visible por defecto) -->
+      <g id="eyes_happy" opacity="1">
+        <circle id="eye_left_happy" cx="98" cy="120" r="11.5" fill="#9674CC" />
+        <circle id="eye_left_shine" cx="101.5" cy="116" r="4" fill="#FFFFFF" />
+        <circle id="eye_right_happy" cx="158" cy="120" r="11.5" fill="#9674CC" />
+        <circle id="eye_right_shine" cx="161.5" cy="116" r="4" fill="#FFFFFF" />
+      </g>
+
+      <!-- OJOS: Estado 1 — confused -->
+      <g id="eyes_confused" opacity="0">
+        <circle cx="98" cy="120" r="12" fill="#9674CC" />
+        <circle cx="98" cy="120" r="5" fill="#23212D" />
+        <path d="M146 113 L170 127" stroke="#9674CC" stroke-width="6" stroke-linecap="round" />
+        <path d="M146 127 L170 113" stroke="#9674CC" stroke-width="6" stroke-linecap="round" />
+      </g>
+
+      <!-- OJOS: Estado 2 — sleepy -->
+      <g id="eyes_sleepy" opacity="0">
+        <path d="M85 122 Q98 133 111 122" fill="none" stroke="#9674CC" stroke-width="6" stroke-linecap="round" />
+        <path d="M145 122 Q158 133 171 122" fill="none" stroke="#9674CC" stroke-width="6" stroke-linecap="round" />
+      </g>
+
+      <!-- OJOS: Estado 3 — surprised -->
+      <g id="eyes_surprised" opacity="0">
+        <circle cx="98" cy="118" r="15" fill="#9674CC" />
+        <circle cx="98" cy="118" r="7" fill="#23212D" />
+        <circle cx="102" cy="113" r="3.5" fill="#FFFFFF" />
+        <circle cx="158" cy="118" r="15" fill="#9674CC" />
+        <circle cx="158" cy="118" r="7" fill="#23212D" />
+        <circle cx="162" cy="113" r="3.5" fill="#FFFFFF" />
+      </g>
+
+      <!-- OJOS: Estado 4 — playful -->
+      <g id="eyes_playful" opacity="0">
+        <path d="M85 122 Q98 108 111 122" fill="none" stroke="#9674CC" stroke-width="6.5" stroke-linecap="round" />
+        <path d="M145 122 Q158 108 171 122" fill="none" stroke="#9674CC" stroke-width="6.5" stroke-linecap="round" />
+      </g>
+
+      <!-- BOCA: happy / playful -->
+      <g id="mouth_happy" opacity="1">
+        <path d="M113 144 Q120.5 154 128 144 Q135.5 154 143 144" fill="none" stroke="#C79EC4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+
+      <!-- BOCA: confused -->
+      <g id="mouth_confused" opacity="0">
+        <path d="M114 148 Q121 142 128 148 Q135 154 142 148" fill="none" stroke="#C79EC4" stroke-width="5" stroke-linecap="round" />
+      </g>
+
+      <!-- BOCA: surprised -->
+      <g id="mouth_surprised" opacity="0">
+        <ellipse cx="128" cy="149" rx="8" ry="10" fill="#E5B8D9" />
+      </g>
+    </g>
+
+    <!-- Insignias vectoriales puras por estado emocional -->
+    <g id="badges">
+      <!-- Corazón para playful (mood=4) -->
+      <g id="badge_heart" opacity="0">
+        <path d="M204 58 C204 49 216 45 221 53 C226 45 238 49 238 58 C238 70 221 82 221 82 C221 82 204 70 204 58 Z"
+              fill="#9674CC" />
+      </g>
+
+      <!-- Exclamación para surprised (mood=3) -->
+      <g id="badge_exclamation" opacity="0">
+        <path d="M220 34 L220 62" stroke="#9674CC" stroke-width="8" stroke-linecap="round" />
+        <circle cx="220" cy="76" r="5" fill="#9674CC" />
+      </g>
+
+      <!-- Interrogación vectorial para confused (mood=1) -->
+      <g id="badge_question" opacity="0">
+        <path d="M208 46 C208 36 216 32 223 32 C231 32 237 37 237 44 C237 51 230 54 225 58 C222 60 221 63 221 66"
+              fill="none" stroke="#F28B82" stroke-width="7" stroke-linecap="round" />
+        <circle cx="221" cy="79" r="4.5" fill="#F28B82" />
+      </g>
+
+      <!-- Zzz vectorial para sleepy (mood=2) -->
+      <g id="badge_zzz" opacity="0">
+        <path d="M196 58 L212 58 L196 74 L212 74" fill="none" stroke="#9674CC" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M218 36 L238 36 L218 56 L238 56" fill="none" stroke="#9674CC" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+    </g>
+  </g>
+</svg>

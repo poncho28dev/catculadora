@@ -1,11 +1,50 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Pantalla nativa 100 % offline con la Política de Privacidad de Catculadora.
-class PrivacyPolicyScreen extends StatelessWidget {
+import '../../../../core/platform/platform.dart';
+
+/// Pantalla nativa 100 % offline con la Política de Privacidad de Catculadora
+/// y enlace directo (clickable y copiable) a su versión pública en GitHub Pages.
+class PrivacyPolicyScreen extends ConsumerWidget {
   const PrivacyPolicyScreen({super.key});
 
+  static const String privacyPolicyUrl =
+      'https://poncho28dev.github.io/catculadora/';
+  static const String contactEmail = 'catculadora1@gmail.com';
+
+  Future<void> _openOnlinePolicy(BuildContext context, WidgetRef ref) async {
+    final launched = await ref
+        .read(externalLinkServiceProvider)
+        .openUrl(privacyPolicyUrl);
+    if (!launched && context.mounted) {
+      await _copyUrl(
+        context,
+        message:
+            'No se pudo abrir el navegador. Enlace copiado al portapapeles.',
+      );
+    }
+  }
+
+  Future<void> _copyUrl(
+    BuildContext context, {
+    String message = 'Enlace copiado al portapapeles',
+  }) async {
+    await Clipboard.setData(const ClipboardData(text: privacyPolicyUrl));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(milliseconds: 1800),
+        ),
+      );
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -61,6 +100,105 @@ class PrivacyPolicyScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 12),
+                  // Tarjeta con enlace público visible, clickable y copiable
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                width: 34,
+                                height: 34,
+                                decoration: BoxDecoration(
+                                  color: colorScheme.primary.withValues(
+                                    alpha: 0.14,
+                                  ),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Icon(
+                                  Icons.public_rounded,
+                                  size: 19,
+                                  color: colorScheme.primary,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  'Versión pública en línea',
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          InkWell(
+                            key: const ValueKey('privacy_policy_url_link'),
+                            borderRadius: BorderRadius.circular(10),
+                            onTap: () => _openOnlinePolicy(context, ref),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 6,
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      privacyPolicyUrl,
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(
+                                            color: colorScheme.primary,
+                                            fontWeight: FontWeight.w700,
+                                            decoration:
+                                                TextDecoration.underline,
+                                            decorationColor:
+                                                colorScheme.primary,
+                                          ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Icon(
+                                    Icons.open_in_new_rounded,
+                                    size: 18,
+                                    color: colorScheme.primary,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Wrap(
+                            spacing: 10,
+                            runSpacing: 8,
+                            children: [
+                              FilledButton.tonalIcon(
+                                key: const ValueKey('open_privacy_url_button'),
+                                onPressed: () =>
+                                    _openOnlinePolicy(context, ref),
+                                icon: const Icon(
+                                  Icons.open_in_browser_rounded,
+                                  size: 18,
+                                ),
+                                label: const Text('Abrir en navegador'),
+                              ),
+                              OutlinedButton.icon(
+                                key: const ValueKey('copy_privacy_url_button'),
+                                onPressed: () => _copyUrl(context),
+                                icon: const Icon(Icons.copy_rounded, size: 17),
+                                label: const Text('Copiar enlace'),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
                   const _PolicySectionCard(
                     icon: Icons.block_rounded,
                     title: '1. Datos que recopilamos',
@@ -100,7 +238,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                     icon: Icons.mail_outline_rounded,
                     title: '6. Contacto',
                     body:
-                        'Si tienes preguntas sobre esta Política de Privacidad o sobre Catculadora, puedes escribir a catculadora1@gmail.com.',
+                        'Si tienes preguntas sobre esta Política de Privacidad o sobre Catculadora, puedes escribir a $contactEmail.',
                   ),
                 ],
               ),

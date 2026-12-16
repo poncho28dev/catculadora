@@ -184,8 +184,7 @@ class SettingsScreen extends ConsumerWidget {
                             color: colorScheme.primary,
                           ),
                           title: 'Política de privacidad',
-                          subtitle:
-                              '100 % offline • Cero recopilación de datos',
+                          subtitle: 'Ver política offline y enlace web',
                           onTap: () =>
                               _open(context, const PrivacyPolicyScreen()),
                         ),

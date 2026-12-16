@@ -11,6 +11,7 @@ import 'package:catculador/features/settings/presentation/screens/cat_companion_
 import 'package:catculador/features/settings/presentation/screens/privacy_policy_screen.dart';
 import 'package:catculador/features/settings/presentation/screens/settings_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -36,6 +37,16 @@ final class _FakeScreenAwakeService implements ScreenAwakeService {
   }
 }
 
+final class _FakeExternalLinkService implements ExternalLinkService {
+  final List<String> openedUrls = <String>[];
+
+  @override
+  Future<bool> openUrl(String url) async {
+    openedUrls.add(url);
+    return true;
+  }
+}
+
 void main() {
   group('SettingsScreen por subpantallas y Política de privacidad', () {
     testWidgets(
@@ -45,6 +56,7 @@ void main() {
         tester.view.devicePixelRatio = 1.0;
         tester.view.physicalSize = const Size(360, 640);
         final fakeScreenAwake = _FakeScreenAwakeService();
+        final fakeExternalLink = _FakeExternalLinkService();
 
         await tester.pumpWidget(
           ProviderScope(
@@ -52,6 +64,7 @@ void main() {
               hapticServiceProvider.overrideWithValue(_NoopHapticService()),
               soundServiceProvider.overrideWithValue(_NoopSoundService()),
               screenAwakeServiceProvider.overrideWithValue(fakeScreenAwake),
+              externalLinkServiceProvider.overrideWithValue(fakeExternalLink),
             ],
             child: const CatculadorApp(),
           ),
@@ -171,7 +184,54 @@ void main() {
 
         expect(find.byType(PrivacyPolicyScreen), findsOneWidget);
         expect(find.text('Tu privacidad es total'), findsOneWidget);
-        expect(find.text('1. Datos que recopilamos'), findsOneWidget);
+        expect(find.text(PrivacyPolicyScreen.privacyPolicyUrl), findsOneWidget);
+
+        final openUrlButton = find.byKey(
+          const ValueKey('open_privacy_url_button'),
+        );
+        await tester.ensureVisible(openUrlButton);
+        await tester.pumpAndSettle();
+        await tester.tap(openUrlButton);
+        await tester.pumpAndSettle();
+        expect(fakeExternalLink.openedUrls, <String>[
+          PrivacyPolicyScreen.privacyPolicyUrl,
+        ]);
+
+        String? copiedClipboardText;
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          (call) async {
+            if (call.method == 'Clipboard.setData') {
+              copiedClipboardText =
+                  (call.arguments as Map<dynamic, dynamic>)['text'] as String?;
+            }
+            return null;
+          },
+        );
+        addTearDown(() {
+          tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            SystemChannels.platform,
+            null,
+          );
+        });
+
+        final copyUrlButton = find.byKey(
+          const ValueKey('copy_privacy_url_button'),
+        );
+        await tester.ensureVisible(copyUrlButton);
+        await tester.pumpAndSettle();
+        await tester.tap(copyUrlButton);
+        await tester.pumpAndSettle();
+        expect(copiedClipboardText, PrivacyPolicyScreen.privacyPolicyUrl);
+        expect(find.text('Enlace copiado al portapapeles'), findsOneWidget);
+
+        final section1 = find.text('1. Datos que recopilamos');
+        await tester.scrollUntilVisible(
+          section1,
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        expect(section1, findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

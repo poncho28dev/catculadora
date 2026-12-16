@@ -1,3 +1,4 @@
+export 'external_link_service.dart';
 export 'haptic_service.dart';
 export 'platform_providers.dart';
 export 'screen_awake_service.dart';

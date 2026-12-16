@@ -1,6 +1,9 @@
 package com.poncho28dev.catculadora
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -12,6 +15,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     companion object {
         private const val SCREEN_AWAKE_CHANNEL = "com.poncho28dev.catculadora/screen_awake"
+        private const val EXTERNAL_LINK_CHANNEL = "com.poncho28dev.catculadora/external_link"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,6 +46,33 @@ class MainActivity : FlutterActivity() {
                     }
                 }
                 result.success(null)
+            } else {
+                result.notImplemented()
+            }
+        }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            EXTERNAL_LINK_CHANNEL,
+        ).setMethodCallHandler { call, result ->
+            if (call.method == "openExternalUrl") {
+                val rawUrl = call.argument<String>("url")?.trim()
+                val uri = rawUrl?.let { Uri.parse(it) }
+                if (uri == null || uri.scheme?.lowercase() != "https") {
+                    result.success(false)
+                    return@setMethodCallHandler
+                }
+                try {
+                    val intent = Intent(Intent.ACTION_VIEW, uri).apply {
+                        addCategory(Intent.CATEGORY_BROWSABLE)
+                    }
+                    startActivity(intent)
+                    result.success(true)
+                } catch (_: ActivityNotFoundException) {
+                    result.success(false)
+                } catch (_: Exception) {
+                    result.success(false)
+                }
             } else {
                 result.notImplemented()
             }

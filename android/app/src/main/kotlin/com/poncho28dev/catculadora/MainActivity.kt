@@ -1,4 +1,4 @@
-package com.catculador.catculador
+package com.poncho28dev.catculadora
 
 import android.graphics.Color
 import android.os.Build
@@ -11,7 +11,7 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     companion object {
-        private const val SCREEN_AWAKE_CHANNEL = "com.catculador.catculador/screen_awake"
+        private const val SCREEN_AWAKE_CHANNEL = "com.poncho28dev.catculadora/screen_awake"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -105,8 +105,8 @@ Catculadora does not request internet permission, shows no ads, uses no analytic
 | **Seguridad de datos (*Data Safety*)** | **No**, esta app no recopila ni comparte datos de usuarios |
 | **Clasificación de contenido (IARC)** | Responder «No» a violencia, sexualidad, lenguaje, compras, interacción entre usuarios → clasificación **Para todos / PEGI 3** |
 | **Público objetivo** | Puedes seleccionar **13+** (más sencillo) o incluir menores (si marcas menores, asegúrate de enlazar `privacy_policy.html` y que no haya anuncios ni enlaces externos) |
-| **Correo de contacto** | Tu correo de soporte para usuarios |
-| **URL de política de privacidad** | URL pública donde hospedes `store/privacy_policy.html` (por ejemplo GitHub Pages) |
+| **Correo de contacto** | `catculadora1@gmail.com` |
+| **URL de política de privacidad** | `https://poncho28dev.github.io/catculadora/` (publicada en la rama `gh-pages`) |
 
 ---
 

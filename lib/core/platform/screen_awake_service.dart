@@ -11,7 +11,7 @@ final class PlatformScreenAwakeService implements ScreenAwakeService {
   const PlatformScreenAwakeService();
 
   static const MethodChannel _channel = MethodChannel(
-    'com.catculador.catculador/screen_awake',
+    'com.poncho28dev.catculadora/screen_awake',
   );
 
   @override

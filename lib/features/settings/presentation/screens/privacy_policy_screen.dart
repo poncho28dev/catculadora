@@ -95,6 +95,13 @@ class PrivacyPolicyScreen extends StatelessWidget {
                     body:
                         'Al no recopilar ningún dato personal ni conectarse a internet, Catculadora es segura para personas de todas las edades.',
                   ),
+                  const SizedBox(height: 10),
+                  const _PolicySectionCard(
+                    icon: Icons.mail_outline_rounded,
+                    title: '6. Contacto',
+                    body:
+                        'Si tienes preguntas sobre esta Política de Privacidad o sobre Catculadora, puedes escribir a catculadora1@gmail.com.',
+                  ),
                 ],
               ),
             ),

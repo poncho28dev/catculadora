@@ -177,7 +177,7 @@ void main() {
         );
         await tester.ensureVisible(privacyTile);
         await tester.pumpAndSettle();
-        expect(find.text(SettingsScreen.privacyPolicyUrl), findsOneWidget);
+        expect(find.text(SettingsScreen.privacyPolicyUrl), findsNothing);
         await tester.tap(privacyTile);
         await tester.pumpAndSettle();
 

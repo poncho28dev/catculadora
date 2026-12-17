@@ -71,6 +71,26 @@ void main() {
       expect(expectSuccess('0 × -5').formatted, '0');
       expect(expectSuccess('3.500 + 0.500').formatted, '4');
     });
+
+    test(
+      'aritmética racional exacta en pasos intermedios ((1 ÷ 3) × 3 == 1)',
+      () {
+        expect(expectSuccess('(1 ÷ 3) × 3').formatted, '1');
+        expect(expectSuccess('(1 ÷ 7) × 7').formatted, '1');
+        expect(expectSuccess('(2 ÷ 3) + (1 ÷ 3)').formatted, '1');
+        expect(expectSuccess('1 ÷ (1 ÷ 3)').formatted, '3');
+        expect(expectSuccess('(1 ÷ 3) ^ 2 × 9').formatted, '1');
+        expect(expectSuccess('sin(90 ÷ 3)').formatted, '0.5');
+        // Redondeo correcto half-up en decimales periódicos finales
+        expect(expectSuccess('2 ÷ 3').formatted, '0.666666666666667');
+        // Decimales periódicos muy pequeños no se truncan a 0
+        final tinyRepeating = expectSuccess('1 ÷ (3 × 10 ^ 15)');
+        expect(
+          tinyRepeating.value.toDouble(),
+          closeTo(3.3333333333e-16, 1e-24),
+        );
+      },
+    );
   });
 
   group('Precedencia PEMDAS, asociatividad y operadores unarios', () {
@@ -183,6 +203,20 @@ void main() {
           expectSuccess('cos(π / 2)', angleUnit: AngleUnit.radians).formatted,
           '0',
         );
+      });
+
+      test('ángulos muy pequeños no sufren redondeo prematuro a cero', () {
+        final tinySinDeg = expectSuccess('sin(0.00000000001) × 10 ^ 13');
+        expect(tinySinDeg.value.toDouble(), closeTo(1.74532925199433, 1e-10));
+
+        final tinyTanDeg = expectSuccess('tan(0.00000000001) × 10 ^ 13');
+        expect(tinyTanDeg.value.toDouble(), closeTo(1.74532925199433, 1e-10));
+
+        final tinySinRad = expectSuccess(
+          'sin(0.00000000001) × 10 ^ 13',
+          angleUnit: AngleUnit.radians,
+        );
+        expect(tinySinRad.value.toDouble(), closeTo(100.0, 1e-10));
       });
 
       test('ln, log base 10 y raíz cuadrada', () {

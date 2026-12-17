@@ -8,10 +8,8 @@ import 'package:catculador/features/settings/presentation/screens/appearance_set
 import 'package:catculador/features/settings/presentation/screens/audio_haptics_settings_screen.dart';
 import 'package:catculador/features/settings/presentation/screens/calculation_settings_screen.dart';
 import 'package:catculador/features/settings/presentation/screens/cat_companion_settings_screen.dart';
-import 'package:catculador/features/settings/presentation/screens/privacy_policy_screen.dart';
 import 'package:catculador/features/settings/presentation/screens/settings_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -170,7 +168,7 @@ void main() {
         await tester.pageBack();
         await tester.pumpAndSettle();
 
-        // 5. Subpantalla Política de privacidad (100 % offline)
+        // 5. Enlace directo a Política de privacidad (GitHub Pages)
         final privacyTile = find.byKey(const ValueKey('settings_nav_privacy'));
         await tester.scrollUntilVisible(
           privacyTile,
@@ -179,59 +177,13 @@ void main() {
         );
         await tester.ensureVisible(privacyTile);
         await tester.pumpAndSettle();
+        expect(find.text(SettingsScreen.privacyPolicyUrl), findsOneWidget);
         await tester.tap(privacyTile);
         await tester.pumpAndSettle();
 
-        expect(find.byType(PrivacyPolicyScreen), findsOneWidget);
-        expect(find.text('Tu privacidad es total'), findsOneWidget);
-        expect(find.text(PrivacyPolicyScreen.privacyPolicyUrl), findsOneWidget);
-
-        final openUrlButton = find.byKey(
-          const ValueKey('open_privacy_url_button'),
-        );
-        await tester.ensureVisible(openUrlButton);
-        await tester.pumpAndSettle();
-        await tester.tap(openUrlButton);
-        await tester.pumpAndSettle();
         expect(fakeExternalLink.openedUrls, <String>[
-          PrivacyPolicyScreen.privacyPolicyUrl,
+          SettingsScreen.privacyPolicyUrl,
         ]);
-
-        String? copiedClipboardText;
-        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-          SystemChannels.platform,
-          (call) async {
-            if (call.method == 'Clipboard.setData') {
-              copiedClipboardText =
-                  (call.arguments as Map<dynamic, dynamic>)['text'] as String?;
-            }
-            return null;
-          },
-        );
-        addTearDown(() {
-          tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-            SystemChannels.platform,
-            null,
-          );
-        });
-
-        final copyUrlButton = find.byKey(
-          const ValueKey('copy_privacy_url_button'),
-        );
-        await tester.ensureVisible(copyUrlButton);
-        await tester.pumpAndSettle();
-        await tester.tap(copyUrlButton);
-        await tester.pumpAndSettle();
-        expect(copiedClipboardText, PrivacyPolicyScreen.privacyPolicyUrl);
-        expect(find.text('Enlace copiado al portapapeles'), findsOneWidget);
-
-        final section1 = find.text('1. Datos que recopilamos');
-        await tester.scrollUntilVisible(
-          section1,
-          200,
-          scrollable: find.byType(Scrollable).last,
-        );
-        expect(section1, findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

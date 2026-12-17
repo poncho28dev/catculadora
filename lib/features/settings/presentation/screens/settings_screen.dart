@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/math_engine/models/angle_unit.dart';
+import '../../../../core/platform/platform.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../cat_companion/presentation/widgets/cat_avatar_widget.dart';
 import '../../../onboarding/onboarding.dart';
@@ -10,7 +12,6 @@ import 'appearance_settings_screen.dart';
 import 'audio_haptics_settings_screen.dart';
 import 'calculation_settings_screen.dart';
 import 'cat_companion_settings_screen.dart';
-import 'privacy_policy_screen.dart';
 
 /// Menú principal limpio de Ajustes de Catculadora.
 ///
@@ -24,8 +25,32 @@ class SettingsScreen extends ConsumerWidget {
     super.key,
   });
 
+  static const String privacyPolicyUrl =
+      'https://poncho28dev.github.io/catculadora/';
+
   final bool showBackButton;
   final VoidCallback? onReplayTour;
+
+  Future<void> _openPrivacyPolicy(BuildContext context, WidgetRef ref) async {
+    final launched = await ref
+        .read(externalLinkServiceProvider)
+        .openUrl(privacyPolicyUrl);
+    if (!launched && context.mounted) {
+      await Clipboard.setData(const ClipboardData(text: privacyPolicyUrl));
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text(
+              'No se pudo abrir el navegador. Enlace copiado al portapapeles.',
+            ),
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(milliseconds: 1800),
+          ),
+        );
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -184,9 +209,9 @@ class SettingsScreen extends ConsumerWidget {
                             color: colorScheme.primary,
                           ),
                           title: 'Política de privacidad',
-                          subtitle: 'Ver política offline y enlace web',
-                          onTap: () =>
-                              _open(context, const PrivacyPolicyScreen()),
+                          subtitle: privacyPolicyUrl,
+                          trailingIcon: Icons.open_in_new_rounded,
+                          onTap: () => _openPrivacyPolicy(context, ref),
                         ),
                       ],
                     ),
@@ -227,6 +252,7 @@ class _SettingsNavTile extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
+    this.trailingIcon = Icons.chevron_right_rounded,
   });
 
   final Key tileKey;
@@ -234,6 +260,7 @@ class _SettingsNavTile extends StatelessWidget {
   final String title;
   final String subtitle;
   final VoidCallback onTap;
+  final IconData trailingIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -242,7 +269,7 @@ class _SettingsNavTile extends StatelessWidget {
       leading: leading,
       title: Text(title),
       subtitle: Text(subtitle),
-      trailing: const Icon(Icons.chevron_right_rounded),
+      trailing: Icon(trailingIcon),
       onTap: onTap,
     );
   }

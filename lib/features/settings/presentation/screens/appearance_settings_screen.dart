@@ -37,7 +37,7 @@ class AppearanceSettingsScreen extends ConsumerWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Elige entre modo claro, oscuro o seguir el tema del sistema',
+                            'Elige entre modo claro, oscuro o seguir el tema y la paleta de colores del sistema',
                             style: theme.textTheme.bodyMedium,
                           ),
                           const SizedBox(height: 14),

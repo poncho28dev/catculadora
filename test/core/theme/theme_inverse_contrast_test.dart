@@ -127,5 +127,84 @@ void main() {
         expect(find.bySemanticsLabel(RegExp('Gato naranja')), findsOneWidget);
       },
     );
+
+    testWidgets(
+      'Tema Sistema aplica la paleta dinámica del SO y Claro/Oscuro conservan las paletas oficiales',
+      (tester) async {
+        addTearDown(tester.view.reset);
+        tester.view.devicePixelRatio = 1.0;
+        tester.view.physicalSize = const Size(390, 844);
+        tester.platformDispatcher.platformBrightnessTestValue =
+            Brightness.light;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+
+        const mockSystemPalette = SystemDynamicPalette(
+          accent1: Color(0xFF006D77),
+          accent2: Color(0xFF83C5BE),
+          accent3: Color(0xFFE29578),
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              initialSystemPaletteProvider.overrideWithValue(mockSystemPalette),
+              hapticServiceProvider.overrideWithValue(_NoopHapticService()),
+              soundServiceProvider.overrideWithValue(_NoopSoundService()),
+            ],
+            child: const CatculadorApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Con Sistema activo -> usa paleta dinámica derivada del SO (no la crema oficial).
+        final systemTheme = Theme.of(tester.element(find.text('Catculadora')));
+        expect(systemTheme.colorScheme.primary, isNot(AppColors.lightAccent));
+        expect(
+          systemTheme.colorScheme.surface,
+          isNot(AppColors.lightBackground),
+        );
+        expect(
+          systemTheme.extension<CatThemeExtension>()?.equalsKeySurface,
+          systemTheme.colorScheme.primary,
+        );
+
+        // Cambiar a Claro explícito -> vuelve a la paleta crema oficial de Catculadora.
+        await tester.tap(find.byKey(const ValueKey('open_settings_button')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('settings_nav_appearance')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Claro'));
+        await tester.pumpAndSettle();
+
+        final lightExplicitTheme = Theme.of(
+          tester.element(find.text('Apariencia y Pantalla')),
+        );
+        expect(lightExplicitTheme.colorScheme.primary, AppColors.lightAccent);
+        expect(
+          lightExplicitTheme.colorScheme.surface,
+          AppColors.lightBackground,
+        );
+
+        // Cambiar a Oscuro explícito -> usa la paleta AMOLED oficial.
+        await tester.tap(find.text('Oscuro'));
+        await tester.pumpAndSettle();
+        final darkExplicitTheme = Theme.of(
+          tester.element(find.text('Apariencia y Pantalla')),
+        );
+        expect(darkExplicitTheme.colorScheme.primary, AppColors.darkAccent);
+        expect(darkExplicitTheme.colorScheme.surface, AppColors.darkBackground);
+
+        // Volver a Sistema -> reactiva la paleta dinámica del sistema.
+        await tester.tap(find.text('Sistema'));
+        await tester.pumpAndSettle();
+        final backToSystemTheme = Theme.of(
+          tester.element(find.text('Apariencia y Pantalla')),
+        );
+        expect(
+          backToSystemTheme.colorScheme.primary,
+          isNot(AppColors.lightAccent),
+        );
+      },
+    );
   });
 }

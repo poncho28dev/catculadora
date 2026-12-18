@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -16,6 +17,7 @@ class MainActivity : FlutterActivity() {
     companion object {
         private const val SCREEN_AWAKE_CHANNEL = "com.poncho28dev.catculadora/screen_awake"
         private const val EXTERNAL_LINK_CHANNEL = "com.poncho28dev.catculadora/external_link"
+        private const val SYSTEM_PALETTE_CHANNEL = "com.poncho28dev.catculadora/system_palette"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -72,6 +74,39 @@ class MainActivity : FlutterActivity() {
                     result.success(false)
                 } catch (_: Exception) {
                     result.success(false)
+                }
+            } else {
+                result.notImplemented()
+            }
+        }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            SYSTEM_PALETTE_CHANNEL,
+        ).setMethodCallHandler { call, result ->
+            if (call.method == "getSystemPalette") {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    try {
+                        val palette = mapOf(
+                            "accent1" to ContextCompat.getColor(
+                                this,
+                                android.R.color.system_accent1_500,
+                            ),
+                            "accent2" to ContextCompat.getColor(
+                                this,
+                                android.R.color.system_accent2_500,
+                            ),
+                            "accent3" to ContextCompat.getColor(
+                                this,
+                                android.R.color.system_accent3_500,
+                            ),
+                        )
+                        result.success(palette)
+                    } catch (_: Exception) {
+                        result.success(null)
+                    }
+                } else {
+                    result.success(null)
                 }
             } else {
                 result.notImplemented()

@@ -35,6 +35,28 @@ final class CatThemeExtension extends ThemeExtension<CatThemeExtension> {
     required this.catBlushColor,
   });
 
+  /// Construye tokens semánticos de calculadora derivados dinámicamente de la
+  /// paleta Material You del sistema operativo (cuando el usuario elige Sistema).
+  factory CatThemeExtension.fromColorScheme(ColorScheme scheme) {
+    final isDark = scheme.brightness == Brightness.dark;
+    final baseCat = isDark ? dark : light;
+    return CatThemeExtension(
+      catAppearance: CatAppearanceBrightness.fromBrightness(scheme.brightness),
+      displaySurface: scheme.surfaceContainerLow,
+      digitKeySurface: scheme.surfaceContainerHigh,
+      operatorKeySurface: scheme.secondaryContainer,
+      scientificKeySurface: scheme.surfaceContainerLow,
+      actionKeySurface: scheme.tertiaryContainer,
+      actionKeyForeground: scheme.onTertiaryContainer,
+      equalsKeySurface: scheme.primary,
+      equalsKeyForeground: scheme.onPrimary,
+      catFurColor: baseCat.catFurColor,
+      catInnerEarColor: baseCat.catInnerEarColor,
+      catEyeColor: baseCat.catEyeColor,
+      catBlushColor: baseCat.catBlushColor,
+    );
+  }
+
   static const CatThemeExtension light = CatThemeExtension(
     catAppearance: CatAppearance.blackCat,
     displaySurface: AppColors.lightSurfaceLowest,

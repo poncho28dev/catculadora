@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../platform/system_palette_service.dart';
 import 'app_colors.dart';
 import 'app_typography.dart';
 import 'cat_theme_extension.dart';
@@ -13,8 +14,25 @@ abstract final class AppTheme {
     },
   );
 
-  /// Tema Claro: paleta pastel cálida/crema + Gato Negro.
-  static ThemeData light({bool useGoogleFonts = true}) {
+  /// Tema Claro: paleta pastel cálida/crema (o paleta dinámica Material You si
+  /// [systemPalette] está presente al usar el tema del Sistema).
+  static ThemeData light({
+    bool useGoogleFonts = true,
+    SystemDynamicPalette? systemPalette,
+  }) {
+    if (systemPalette != null) {
+      final dynamicScheme = ColorScheme.fromSeed(
+        seedColor: systemPalette.accent1,
+        secondary: systemPalette.accent2,
+        tertiary: systemPalette.accent3,
+      );
+      return _buildTheme(
+        colorScheme: dynamicScheme,
+        catExtension: CatThemeExtension.fromColorScheme(dynamicScheme),
+        useGoogleFonts: useGoogleFonts,
+      );
+    }
+
     const colorScheme = ColorScheme(
       brightness: Brightness.light,
       primary: AppColors.lightAccent,
@@ -50,8 +68,26 @@ abstract final class AppTheme {
     );
   }
 
-  /// Tema Oscuro: paleta oscura/AMOLED + Gato Blanco.
-  static ThemeData dark({bool useGoogleFonts = true}) {
+  /// Tema Oscuro: paleta oscura/AMOLED (o paleta dinámica Material You si
+  /// [systemPalette] está presente al usar el tema del Sistema).
+  static ThemeData dark({
+    bool useGoogleFonts = true,
+    SystemDynamicPalette? systemPalette,
+  }) {
+    if (systemPalette != null) {
+      final dynamicScheme = ColorScheme.fromSeed(
+        seedColor: systemPalette.accent1,
+        secondary: systemPalette.accent2,
+        tertiary: systemPalette.accent3,
+        brightness: Brightness.dark,
+      );
+      return _buildTheme(
+        colorScheme: dynamicScheme,
+        catExtension: CatThemeExtension.fromColorScheme(dynamicScheme),
+        useGoogleFonts: useGoogleFonts,
+      );
+    }
+
     const colorScheme = ColorScheme(
       brightness: Brightness.dark,
       primary: AppColors.darkAccent,

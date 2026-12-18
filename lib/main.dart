@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
-import 'core/platform/system_ui_config.dart';
+import 'core/platform/platform.dart';
 import 'core/theme/app_typography.dart';
 import 'features/history/data/history_database.dart';
 import 'features/history/data/history_repository_impl.dart';
@@ -20,12 +20,16 @@ Future<void> main() async {
   // Edge-to-Edge obligatorio en Android.
   await SystemUiConfig.enableEdgeToEdge();
 
-  // Pre-carga de preferencias locales para evitar parpadeo de tema al arrancar.
+  // Pre-carga de preferencias locales y paleta del sistema (Android 12+) para
+  // evitar cualquier parpadeo de tema/colores al arrancar.
   final prefs = await SharedPreferences.getInstance();
+  final systemPalette = await const PlatformSystemPaletteService()
+      .loadPalette();
 
   runApp(
     ProviderScope(
       overrides: [
+        initialSystemPaletteProvider.overrideWithValue(systemPalette),
         settingsRepositoryProvider.overrideWithValue(
           SharedPreferencesSettingsRepository(prefs),
         ),

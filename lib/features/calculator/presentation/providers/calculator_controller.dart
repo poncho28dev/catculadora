@@ -186,6 +186,30 @@ final class CalculatorController extends Notifier<CalculatorState> {
     _updateExpression('$base$paren');
   }
 
+  /// Inserta `(` o `)` de forma inteligente según el contexto de la expresión:
+  /// - Cierra con `)` si hay paréntesis abiertos sin cerrar y el último token
+  ///   puede cerrar una subexpresión.
+  /// - En otro caso abre `(` (compatible con multiplicación implícita, ej. `2(3+4)`).
+  void inputSmartParenthesis() {
+    _triggerFeedback(CatHapticType.operatorKey, CatSoundEffect.keyTap);
+    _notifyUserInteracted();
+
+    final base = state.justEvaluated || state.hasError ? '' : state.expression;
+    final openCount = _countChar(base, '(');
+    final closeCount = _countChar(base, ')');
+
+    if (openCount > closeCount && base.isNotEmpty) {
+      final lastChar = base[base.length - 1];
+      final canClose = !_binaryOperators.contains(lastChar) && lastChar != '(';
+      if (canClose) {
+        _updateExpression('$base)');
+        return;
+      }
+    }
+
+    _updateExpression('$base(');
+  }
+
   void deleteLast() {
     _triggerFeedback(CatHapticType.operatorKey, CatSoundEffect.keyTap);
     _notifyUserInteracted();

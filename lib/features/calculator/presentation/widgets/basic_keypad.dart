@@ -30,13 +30,11 @@ class BasicKeypad extends ConsumerWidget {
               SizedBox(width: spacing),
               Expanded(
                 child: CalculatorKeyButton(
-                  key: const ValueKey('key_backspace'),
-                  label: 'Borrar',
-                  icon: Icons.backspace_outlined,
-                  semanticLabel: 'Borrar último',
-                  variant: CalculatorKeyVariant.action,
-                  onPressed: controller.deleteLast,
-                  onLongPress: controller.clearAll,
+                  key: const ValueKey('key_smart_parenthesis'),
+                  label: '( )',
+                  semanticLabel: 'Paréntesis',
+                  variant: CalculatorKeyVariant.operatorKey,
+                  onPressed: controller.inputSmartParenthesis,
                 ),
               ),
               SizedBox(width: spacing),
@@ -183,10 +181,10 @@ class BasicKeypad extends ConsumerWidget {
             children: [
               Expanded(
                 child: CalculatorKeyButton(
-                  label: '00',
-                  semanticLabel: 'Doble cero',
+                  label: '.',
+                  semanticLabel: 'Punto decimal',
                   isNumericLabel: true,
-                  onPressed: () => controller.inputDigit('00'),
+                  onPressed: controller.inputDecimal,
                 ),
               ),
               SizedBox(width: spacing),
@@ -200,10 +198,13 @@ class BasicKeypad extends ConsumerWidget {
               SizedBox(width: spacing),
               Expanded(
                 child: CalculatorKeyButton(
-                  label: '.',
-                  semanticLabel: 'Punto decimal',
-                  isNumericLabel: true,
-                  onPressed: controller.inputDecimal,
+                  key: const ValueKey('key_backspace'),
+                  label: 'Borrar',
+                  icon: Icons.backspace_outlined,
+                  semanticLabel: 'Borrar último',
+                  variant: CalculatorKeyVariant.action,
+                  onPressed: controller.deleteLast,
+                  onLongPress: controller.clearAll,
                 ),
               ),
               SizedBox(width: spacing),

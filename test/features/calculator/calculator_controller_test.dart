@@ -283,5 +283,56 @@ void main() {
         );
       },
     );
+
+    test(
+      'paréntesis inteligente ( ) abre, cierra, anida y permite multiplicación implícita',
+      () {
+        final container = createContainer();
+        addTearDown(container.dispose);
+
+        final ctrl = container.read(calculatorControllerProvider.notifier);
+
+        // (2 + 3) × 4 = 20
+        ctrl
+          ..inputSmartParenthesis()
+          ..inputDigit('2')
+          ..inputOperator('+')
+          ..inputDigit('3')
+          ..inputSmartParenthesis()
+          ..inputOperator('×')
+          ..inputDigit('4');
+        expect(
+          container.read(calculatorControllerProvider).expression,
+          '(2+3)×4',
+        );
+        ctrl.evaluate();
+        expect(
+          container.read(calculatorControllerProvider).displayResult,
+          '20',
+        );
+
+        // Multiplicación implícita y anidación: 2(3+(4×1)) = 14
+        ctrl
+          ..inputDigit('2')
+          ..inputSmartParenthesis()
+          ..inputDigit('3')
+          ..inputOperator('+')
+          ..inputSmartParenthesis()
+          ..inputDigit('4')
+          ..inputOperator('×')
+          ..inputDigit('1')
+          ..inputSmartParenthesis()
+          ..inputSmartParenthesis();
+        expect(
+          container.read(calculatorControllerProvider).expression,
+          '2(3+(4×1))',
+        );
+        ctrl.evaluate();
+        expect(
+          container.read(calculatorControllerProvider).displayResult,
+          '14',
+        );
+      },
+    );
   });
 }

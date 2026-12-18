@@ -41,6 +41,21 @@ void main() {
 
         expect(find.text('DEL'), findsNothing);
         expect(find.byIcon(Icons.backspace_outlined), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('key_smart_parenthesis')),
+          findsOneWidget,
+        );
+
+        // Orden de fila inferior: [.] [0] [⌫] [=]
+        final dotX = tester.getCenter(find.text('.')).dx;
+        final zeroX = tester.getCenter(find.text('0').last).dx;
+        final backX = tester
+            .getCenter(find.byKey(const ValueKey('key_backspace')))
+            .dx;
+        final eqX = tester.getCenter(find.text('=')).dx;
+        expect(dotX, lessThan(zeroX));
+        expect(zeroX, lessThan(backX));
+        expect(backX, lessThan(eqX));
 
         await tester.tap(find.text('7'));
         await tester.tap(find.text('8'));
@@ -51,6 +66,19 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('78'), findsNothing);
         expect(find.text('7'), findsWidgets);
+
+        // Probar botón inteligente ( ) en teclado básico: (2+3)×4 = 20
+        await tester.tap(find.text('AC'));
+        await tester.tap(find.byKey(const ValueKey('key_smart_parenthesis')));
+        await tester.tap(find.text('2'));
+        await tester.tap(find.text('+'));
+        await tester.tap(find.text('3'));
+        await tester.tap(find.byKey(const ValueKey('key_smart_parenthesis')));
+        await tester.tap(find.text('×'));
+        await tester.tap(find.text('4'));
+        await tester.tap(find.text('='));
+        await tester.pumpAndSettle();
+        expect(find.text('20'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

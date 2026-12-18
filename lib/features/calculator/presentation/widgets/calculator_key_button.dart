@@ -20,6 +20,7 @@ class CalculatorKeyButton extends StatelessWidget {
   const CalculatorKeyButton({
     required this.label,
     required this.onPressed,
+    this.icon,
     this.variant = CalculatorKeyVariant.digit,
     this.semanticLabel,
     this.isNumericLabel = false,
@@ -30,6 +31,7 @@ class CalculatorKeyButton extends StatelessWidget {
   });
 
   final String label;
+  final IconData? icon;
   final VoidCallback onPressed;
   final VoidCallback? onLongPress;
   final CalculatorKeyVariant variant;
@@ -151,12 +153,18 @@ class CalculatorKeyButton extends StatelessWidget {
                   ),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      softWrap: false,
-                      style: textStyle,
-                    ),
+                    child: icon != null
+                        ? Icon(
+                            icon,
+                            size: baseFontSize + 6,
+                            color: foregroundColor,
+                          )
+                        : Text(
+                            label,
+                            maxLines: 1,
+                            softWrap: false,
+                            style: textStyle,
+                          ),
                   ),
                 ),
               ],

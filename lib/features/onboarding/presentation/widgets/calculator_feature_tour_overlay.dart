@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/platform/platform.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
 import '../../domain/entities/feature_tour_step.dart';
+import '../screens/memory_guide_screen.dart';
 
 /// Overlay interactivo (*spotlight / coach marks*) que resalta y explica las
 /// funciones principales directamente sobre la pantalla de la calculadora la
@@ -440,6 +441,30 @@ class _TourTooltipCard extends StatelessWidget {
                         color: colorScheme.onSurfaceVariant,
                       ),
                     ),
+                    if (target == FeatureTourTarget.memoryBar) ...[
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: FilledButton.tonalIcon(
+                          key: const ValueKey('tour_open_memory_guide_button'),
+                          style: FilledButton.styleFrom(
+                            visualDensity: VisualDensity.compact,
+                          ),
+                          onPressed: () {
+                            Navigator.of(context).push<void>(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const MemoryGuideScreen(),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.play_arrow_rounded, size: 17),
+                          label: const FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text('Probar guía interactiva'),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

@@ -30,7 +30,9 @@ class BasicKeypad extends ConsumerWidget {
               SizedBox(width: spacing),
               Expanded(
                 child: CalculatorKeyButton(
-                  label: 'DEL',
+                  key: const ValueKey('key_backspace'),
+                  label: 'Borrar',
+                  icon: Icons.backspace_outlined,
                   semanticLabel: 'Borrar último',
                   variant: CalculatorKeyVariant.action,
                   onPressed: controller.deleteLast,

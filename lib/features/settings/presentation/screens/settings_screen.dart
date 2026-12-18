@@ -203,6 +203,19 @@ class SettingsScreen extends ConsumerWidget {
                         ),
                         const Divider(height: 1),
                         _SettingsNavTile(
+                          tileKey: const ValueKey('settings_memory_guide'),
+                          leading: _IconBadge(
+                            icon: Icons.memory_rounded,
+                            color: colorScheme.primary,
+                          ),
+                          title: 'Guía interactiva de memoria',
+                          subtitle:
+                              'Aprende practicando cómo usar MC, MR, M+ y M−',
+                          onTap: () =>
+                              _open(context, const MemoryGuideScreen()),
+                        ),
+                        const Divider(height: 1),
+                        _SettingsNavTile(
                           tileKey: const ValueKey('settings_nav_privacy'),
                           leading: _IconBadge(
                             icon: Icons.privacy_tip_outlined,

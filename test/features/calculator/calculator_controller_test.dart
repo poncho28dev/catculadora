@@ -5,6 +5,7 @@ import 'package:catculador/features/calculator/domain/usecases/format_display_nu
 import 'package:catculador/features/calculator/presentation/providers/calculator_controller.dart';
 import 'package:catculador/features/cat_companion/domain/entities/cat_mood.dart';
 import 'package:catculador/features/cat_companion/presentation/providers/cat_companion_providers.dart';
+import 'package:catculador/features/history/presentation/providers/history_providers.dart';
 import 'package:catculador/features/settings/domain/entities/number_grouping_style.dart';
 import 'package:catculador/features/settings/presentation/providers/settings_providers.dart';
 import 'package:decimal/decimal.dart';
@@ -81,7 +82,7 @@ void main() {
   group('CalculatorController', () {
     test(
       'evalúa 0.1 + 0.2 == 0.3 con vista previa, encadenamiento e historial',
-      () {
+      () async {
         final container = createContainer();
         addTearDown(container.dispose);
 
@@ -102,8 +103,11 @@ void main() {
         expect(state.displayResult, '0.3');
         expect(state.lastCompletedExpression, '0.1+0.2 =');
         expect(state.justEvaluated, isTrue);
-        expect(state.recentHistory.length, 1);
-        expect(state.recentHistory.first.result, '0.3');
+        await container.read(historyControllerProvider.future);
+        final history = await container
+            .read(historyRepositoryProvider)
+            .getEntries();
+        expect(history.single.result, '0.3');
 
         // Encadenar operación sobre el resultado previo.
         ctrl

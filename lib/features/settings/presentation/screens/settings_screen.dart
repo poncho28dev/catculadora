@@ -209,7 +209,7 @@ class SettingsScreen extends ConsumerWidget {
                             color: colorScheme.primary,
                           ),
                           title: 'Política de privacidad',
-                          subtitle: 'Consulta nuestra política en línea',
+                          subtitle: 'Se abre en el navegador externo',
                           trailingIcon: Icons.open_in_new_rounded,
                           onTap: () => _openPrivacyPolicy(context, ref),
                         ),

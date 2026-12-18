@@ -59,14 +59,13 @@ final class HistoryController extends AsyncNotifier<List<HistoryEntry>> {
   Future<void> clearAll() async {
     final repository = ref.read(historyRepositoryProvider);
     await repository.clearAll();
-    state = const AsyncData(<HistoryEntry>[]);
+    await _reload();
   }
 
   Future<void> _reload() async {
-    final repository = ref.read(historyRepositoryProvider);
-    final query = ref.read(historySearchQueryProvider);
-    final entries = await repository.getEntries(query: query);
-    state = AsyncData(entries);
+    // Invalidar también las consultas en curso previas al borrado.
+    ref.invalidateSelf();
+    await future;
   }
 }
 

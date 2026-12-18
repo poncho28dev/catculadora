@@ -1,6 +1,6 @@
 # Ficha de Google Play Store — Catculadora
 
-Textos revisados y listos para copiar y pegar en **Google Play Console** (cumplen estrictamente los límites de caracteres y políticas de metadatos de Google Play).
+Borrador para Google Play Console. Verifica los textos y las declaraciones con la versión que vayas a distribuir.
 
 ---
 
@@ -43,8 +43,8 @@ HISTORIAL LOCAL Y PERSONALIZACIÓN
 • Respuesta háptica y sonidos suaves de teclas 100 % offline.
 • Diseño adaptable para teléfonos verticales, horizontales, plegables y tablets.
 
-PRIVACIDAD TOTAL Y CERO ANUNCIOS
-Catculadora no solicita permiso de internet, no muestra publicidad, no usa rastreadores y no recopila ni comparte ningún dato personal. Todo ocurre únicamente en tu dispositivo.
+CÁLCULOS SIN CONEXIÓN Y SIN ANUNCIOS
+Catculadora guarda el historial y los ajustes localmente. Puedes borrar una operación o vaciar el historial. La app no envía tus cálculos al desarrollador ni incluye rastreadores. La política de privacidad se abre en el navegador.
 ```
 
 ---
@@ -87,8 +87,8 @@ LOCAL HISTORY & CUSTOMIZATION
 • Optional haptic feedback and soft offline key sounds.
 • Responsive layout for phones, landscape mode, foldables, and tablets.
 
-100% PRIVATE & AD-FREE
-Catculadora does not request internet permission, shows no ads, uses no analytics trackers, and collects zero personal data. Everything stays strictly on your device.
+OFFLINE CALCULATIONS WITHOUT ADS
+Catculadora stores your history and preferences locally. Delete individual calculations or clear your history. The app does not send calculations to the developer or include trackers. The privacy policy opens in your browser.
 ```
 
 ---
@@ -102,9 +102,9 @@ Catculadora does not request internet permission, shows no ads, uses no analytic
 | **Categoría** | Herramientas (*Tools*) |
 | **Etiquetas sugeridas** | Calculadora, Productividad, Utilidades, Matemáticas |
 | **¿Contiene anuncios?** | **No**, mi app no contiene anuncios |
-| **Seguridad de datos (*Data Safety*)** | **No**, esta app no recopila ni comparte datos de usuarios |
-| **Clasificación de contenido (IARC)** | Responder «No» a violencia, sexualidad, lenguaje, compras, interacción entre usuarios → clasificación **Para todos / PEGI 3** |
-| **Público objetivo** | Puedes seleccionar **13+** (más sencillo) o incluir menores (si marcas menores, asegúrate de enlazar `privacy_policy.html` y que no haya anuncios ni enlaces externos) |
+| **Seguridad de datos** | Verificar el paquete final y sus SDK antes de declarar la recopilación y el intercambio de datos. Distinguir el almacenamiento local del contacto voluntario por correo. |
+| **Clasificación de contenido (IARC)** | Contesta el cuestionario según las funciones de la versión publicada. |
+| **Público objetivo** | Indica las edades a las que va dirigida la aplicación y verifica los requisitos de Familias si incluye menores. |
 | **Correo de contacto** | `catculadora1@gmail.com` |
 | **URL de política de privacidad** | `https://poncho28dev.github.io/catculadora/` (publicada en la rama `gh-pages`) |
 

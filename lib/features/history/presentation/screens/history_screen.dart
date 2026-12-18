@@ -232,6 +232,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     );
 
     if (confirmed ?? false) {
+      if (!mounted) return;
+      _searchController.clear();
+      ref.read(historySearchQueryProvider.notifier).clear();
       await ref.read(historyControllerProvider.notifier).clearAll();
     }
   }

@@ -37,8 +37,6 @@ final class CalculatorController extends Notifier<CalculatorState> {
 
   static const Set<String> _binaryOperators = <String>{'+', '−', '×', '÷', '^'};
 
-  static const int _maxSessionHistory = 40;
-
   @override
   CalculatorState build() {
     final defaultAngle = ref.read(settingsControllerProvider).defaultAngleUnit;
@@ -254,15 +252,6 @@ final class CalculatorController extends Notifier<CalculatorState> {
         );
         final evaluatedExpression = state.expression;
         final evaluatedAngle = state.angleUnit;
-        final updatedHistory = <SessionHistoryItem>[
-          SessionHistoryItem(
-            expression: evaluatedExpression,
-            result: formatted,
-            angleUnit: evaluatedAngle,
-          ),
-          ...state.recentHistory,
-        ].take(_maxSessionHistory).toList(growable: false);
-
         state = state.copyWith(
           lastCompletedExpression: '$evaluatedExpression =',
           expression: formatted,
@@ -270,7 +259,6 @@ final class CalculatorController extends Notifier<CalculatorState> {
           livePreview: '',
           errorType: null,
           justEvaluated: true,
-          recentHistory: updatedHistory,
         );
 
         // Persistencia local asíncrona en historial sin bloquear la UI.

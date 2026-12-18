@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/theme.dart';
 import '../../../cat_companion/presentation/widgets/kawaii_paw_mark.dart';
+import '../../../history/domain/entities/history_entry.dart';
 import '../../../history/presentation/providers/history_providers.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
 import '../providers/calculator_controller.dart';
@@ -15,9 +16,6 @@ class QuickHistoryPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final persistentAsync = ref.watch(historyControllerProvider);
-    final sessionFallback = ref.watch(
-      calculatorControllerProvider.select((state) => state.recentHistory),
-    );
     final groupingStyle = ref.watch(
       settingsControllerProvider.select((s) => s.numberGroupingStyle),
     );
@@ -28,17 +26,8 @@ class QuickHistoryPanel extends ConsumerWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    final items = persistentAsync.when(
-      data: (entries) => entries
-          .map((e) => (expression: e.expression, result: e.result))
-          .toList(growable: false),
-      loading: () => sessionFallback
-          .map((e) => (expression: e.expression, result: e.result))
-          .toList(growable: false),
-      error: (_, _) => sessionFallback
-          .map((e) => (expression: e.expression, result: e.result))
-          .toList(growable: false),
-    );
+    // Nunca mostrar copias de operaciones eliminadas durante una recarga.
+    final items = persistentAsync.asData?.value ?? const <HistoryEntry>[];
 
     return Container(
       decoration: BoxDecoration(
@@ -62,7 +51,11 @@ class QuickHistoryPanel extends ConsumerWidget {
                       const SizedBox(height: 6),
                     ],
                     Text(
-                      'Tus cálculos recientes aparecerán aquí',
+                      persistentAsync.hasError
+                          ? 'No se pudo cargar el historial'
+                          : persistentAsync.isLoading
+                          ? 'Cargando historial…'
+                          : 'Tus cálculos recientes aparecerán aquí',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium,
                     ),

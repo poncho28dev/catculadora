@@ -235,6 +235,8 @@ final class CalculatorController extends Notifier<CalculatorState> {
 
   void evaluate() {
     if (state.expression.trim().isEmpty) {
+      _triggerFeedback(CatHapticType.equalsOrClear, CatSoundEffect.keyTap);
+      _notifyUserInteracted();
       return;
     }
 

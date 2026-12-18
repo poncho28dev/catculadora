@@ -259,6 +259,7 @@ void main() {
         final ctrl = container.read(calculatorControllerProvider.notifier);
 
         ctrl
+          ..evaluate()
           ..inputDigit('1')
           ..inputDigit('2')
           ..inputOperator('+')
@@ -268,6 +269,7 @@ void main() {
         expect(
           soundRecorder.played,
           equals(<CatSoundEffect>[
+            CatSoundEffect.keyTap,
             CatSoundEffect.keyTap,
             CatSoundEffect.keyTap,
             CatSoundEffect.keyTap,

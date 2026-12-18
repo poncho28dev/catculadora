@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 
 /// Efectos sonoros 100 % offline reproducibles por Catculador.
 enum CatSoundEffect {
@@ -20,14 +21,13 @@ abstract interface class SoundService {
   Future<void> dispose();
 }
 
-/// Implementación 100 % offline basada en [AudioPool] por efecto.
-///
-/// Usa un pool de reproductores pre-cargados en `PlayerMode.mediaPlayer` con
-/// `AndroidAudioFocus.none` (sonificación UI sin pausar música de fondo),
-/// garantizando que cada pulsación consecutiva de tecla suene siempre de forma
-/// fiable, incluso al teclear rápido.
+/// Los clics breves usan SoundPool en Android. Los demás efectos
+/// se reciclan mediante el evento de fin de reproducción de MediaPlayer.
 final class OfflineSoundService implements SoundService {
-  OfflineSoundService();
+  OfflineSoundService({Future<AudioPool> Function(CatSoundEffect)? createPool})
+    : _createPool = createPool ?? _defaultPool;
+
+  final Future<AudioPool> Function(CatSoundEffect) _createPool;
 
   static final AudioContext _uiSoundContext = AudioContext(
     android: const AudioContextAndroid(
@@ -43,32 +43,53 @@ final class OfflineSoundService implements SoundService {
 
   @override
   Future<void> play(CatSoundEffect effect, {required bool enabled}) async {
-    if (!enabled || _disposed) {
-      return;
-    }
-    try {
-      final pool = await _getOrCreatePool(effect);
-      if (_disposed) {
+    if (!enabled) return;
+    final attempts = effect == CatSoundEffect.keyTap ? 2 : 1;
+    for (var i = 0; i < attempts && !_disposed; i++) {
+      final pending = _poolFutures.putIfAbsent(
+        effect,
+        () => Future.sync(() => _createPool(effect)),
+      );
+      try {
+        final pool = await pending;
+        if (_disposed) return;
+        final stop = await pool.start(volume: _volumeFor(effect));
+        if (pool.playerMode == PlayerMode.lowLatency) {
+          // SoundPool no notifica el final. El WAV dura 48 ms.
+          unawaited(_returnPlayer(stop));
+        }
         return;
+      } catch (error) {
+        debugPrint('Audio ${effect.name}: $error');
+        // Varias pulsaciones pueden compartir la misma carga fallida.
+        if (identical(_poolFutures[effect], pending)) {
+          unawaited(_evictPool(effect));
+        }
       }
-      await pool.start(volume: _volumeFor(effect));
-    } catch (_) {
-      // Si el pool falla en algún dispositivo o entorno de pruebas, intenta
-      // limpiar la entrada para reintentar limpiamente la próxima vez.
-      unawaited(_evictPool(effect));
     }
   }
 
-  Future<AudioPool> _getOrCreatePool(CatSoundEffect effect) {
-    return _poolFutures.putIfAbsent(effect, () {
-      final isKeyTap = effect == CatSoundEffect.keyTap;
-      return AudioPool.create(
-        source: AssetSource(effect.assetPath),
-        minPlayers: isKeyTap ? 2 : 1,
-        maxPlayers: isKeyTap ? 6 : 3,
-        audioContext: _uiSoundContext,
-      );
-    });
+  Future<void> _returnPlayer(Future<void> Function() stop) async {
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    if (_disposed) return;
+    try {
+      await stop();
+    } catch (error) {
+      debugPrint('Error al devolver reproductor: $error');
+    }
+  }
+
+  static Future<AudioPool> _defaultPool(CatSoundEffect effect) {
+    final isKeyTap = effect == CatSoundEffect.keyTap;
+    return AudioPool.create(
+      source: AssetSource(effect.assetPath),
+      playerMode: isKeyTap && defaultTargetPlatform == TargetPlatform.android
+          ? PlayerMode.lowLatency
+          : PlayerMode.mediaPlayer,
+      minPlayers: isKeyTap ? 2 : 1,
+      maxPlayers: isKeyTap ? 6 : 3,
+      audioContext: _uiSoundContext,
+    );
   }
 
   double _volumeFor(CatSoundEffect effect) {

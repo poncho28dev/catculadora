@@ -57,6 +57,7 @@ catculador/
 │   ├── core/
 │   │   ├── l10n/                  # Extensiones context.l10n y mapeo de entidades de dominio
 │   │   ├── math_engine/           # 100 % Dart puro (0 imports de Flutter)
+│   │   ├── monetization/          # ProPolicy (Dart puro), PlayBillingProService, ProPurchaseController
 │   │   │   ├── math_engine.dart
 │   │   │   ├── math_engine_service.dart
 │   │   │   ├── models/            # angle_unit, math_error, math_result, token
@@ -124,6 +125,9 @@ catculador/
 │       │       └── widgets/       # onboarding_welcome_hero, onboarding_features_preview,
 │       │                          # onboarding_personalize_panel, onboarding_page_indicator,
 │       │                          # calculator_feature_tour_overlay
+│       ├── pro/
+│       │   ├── pro.dart
+│       │   └── presentation/      # pro_upgrade_screen, pro_badge
 │       └── settings/
 │           ├── domain/
 │           │   ├── entities/      # app_settings, number_grouping_style
@@ -135,7 +139,7 @@ catculador/
 │               └── screens/       # settings_screen + 4 subpantallas dedicadas
 │                                  # (cat_companion, appearance, audio_haptics, calculation)
 │   ├── l10n/                      # Archivos ARB (es, en, pt, fr, ja) y clases generadas
-└── test/                          # 18 archivos de pruebas (105 tests totales)
+└── test/                          # 19 archivos de pruebas (110 tests totales)
     ├── widget_test.dart
     ├── core/
     │   ├── math_engine/           # math_engine_service_test

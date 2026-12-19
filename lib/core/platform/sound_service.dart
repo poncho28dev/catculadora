@@ -3,9 +3,14 @@ import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 
-/// Efectos sonoros 100 % offline reproducibles por Catculador.
+import '../monetization/pro_policy.dart';
+
+/// Efectos sonoros 100 % offline reproducibles por Catculadora.
 enum CatSoundEffect {
   keyTap('audio/key_tap.wav'),
+  keyTapSoft('audio/key_tap_soft.wav'),
+  keyTapMechanical('audio/key_tap_mechanical.wav'),
+  keyTapMarimba('audio/key_tap_marimba.wav'),
   equalsChime('audio/equals_chime.wav'),
   catPurr('audio/cat_purr.wav'),
   errorSoft('audio/error_soft.wav');
@@ -13,6 +18,19 @@ enum CatSoundEffect {
   const CatSoundEffect(this.assetPath);
 
   final String assetPath;
+
+  bool get isKeyTapEffect =>
+      this == CatSoundEffect.keyTap ||
+      this == CatSoundEffect.keyTapSoft ||
+      this == CatSoundEffect.keyTapMechanical ||
+      this == CatSoundEffect.keyTapMarimba;
+
+  static CatSoundEffect forKeyStyle(KeySoundStyle style) => switch (style) {
+    KeySoundStyle.classic => CatSoundEffect.keyTap,
+    KeySoundStyle.soft => CatSoundEffect.keyTapSoft,
+    KeySoundStyle.mechanical => CatSoundEffect.keyTapMechanical,
+    KeySoundStyle.marimba => CatSoundEffect.keyTapMarimba,
+  };
 }
 
 /// Contrato del servicio de audio offline.
@@ -44,7 +62,7 @@ final class OfflineSoundService implements SoundService {
   @override
   Future<void> play(CatSoundEffect effect, {required bool enabled}) async {
     if (!enabled) return;
-    final attempts = effect == CatSoundEffect.keyTap ? 2 : 1;
+    final attempts = effect.isKeyTapEffect ? 2 : 1;
     for (var i = 0; i < attempts && !_disposed; i++) {
       final pending = _poolFutures.putIfAbsent(
         effect,
@@ -80,7 +98,7 @@ final class OfflineSoundService implements SoundService {
   }
 
   static Future<AudioPool> _defaultPool(CatSoundEffect effect) {
-    final isKeyTap = effect == CatSoundEffect.keyTap;
+    final isKeyTap = effect.isKeyTapEffect;
     return AudioPool.create(
       source: AssetSource(effect.assetPath),
       playerMode: isKeyTap && defaultTargetPlatform == TargetPlatform.android
@@ -95,6 +113,9 @@ final class OfflineSoundService implements SoundService {
   double _volumeFor(CatSoundEffect effect) {
     return switch (effect) {
       CatSoundEffect.keyTap => 0.85,
+      CatSoundEffect.keyTapSoft => 0.85,
+      CatSoundEffect.keyTapMechanical => 0.85,
+      CatSoundEffect.keyTapMarimba => 0.85,
       CatSoundEffect.equalsChime => 0.9,
       CatSoundEffect.catPurr => 0.95,
       CatSoundEffect.errorSoft => 0.85,

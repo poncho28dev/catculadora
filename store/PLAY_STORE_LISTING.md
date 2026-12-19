@@ -14,13 +14,13 @@ Catculadora
 
 ### Descripción breve (máx. 80 caracteres)
 ```text
-Calculadora exacta, básica y científica, gratis, sin anuncios y 100 % offline.
+Calculadora exacta con gato interactivo, sin anuncios y cálculo offline.
 ```
-*(78 caracteres)*
+*(72 caracteres)*
 
 ### Descripción completa (máx. 4000 caracteres)
 ```text
-Catculadora es una calculadora moderna, precisa y 100 % gratuita para Android con un diseño limpio, minimalista y kawaii acompañado por un gato interactivo. Funciona completamente sin conexión a internet, sin anuncios y sin compras dentro de la aplicación.
+Catculadora es una calculadora moderna, precisa y sin anuncios para Android con un diseño limpio, minimalista y kawaii acompañado por un gato interactivo. Sus cálculos funcionan 100 % sin conexión a internet y cuenta con una mejora opcional de pago único (Catculadora Pro, sin suscripciones).
 
 PRECISIÓN DECIMAL EXACTA
 Olvídate de los clásicos errores de punto flotante: en Catculadora, 0.1 + 0.2 siempre es exactamente 0.3. Su motor matemático evalúa expresiones completas respetando la jerarquía de operaciones (PEMDAS), paréntesis, multiplicación implícita, porcentajes relativos y resultados en vivo mientras escribes.
@@ -31,16 +31,16 @@ MODO BÁSICO Y MODO CIENTÍFICO
 • Copia rápida: mantén presionada la pantalla de resultado para copiar el número al portapapeles al instante.
 
 TU GATO INTERACTIVO (Y MODO PROFESIONAL)
-• Elige entre 6 colores de gato (Negro, Blanco, Naranja, Gris, Siamés y Calicó) independientemente del tema visual.
-• Acarícialo tocándolo: reacciona con animaciones suaves a tus cálculos grandes, errores matemáticos y momentos de inactividad sin retrasar nunca el teclado.
+• Incluye los pelajes Negro y Blanco gratis; desbloquea Naranja, Gris, Siamés y Calicó con Catculadora Pro.
+• Acarícialo tocándolo: reacciona con animaciones suaves a tus cálculos grandes, errores matemáticos y momentos de inactividad sin retrasar nunca el teclado (en Pro puedes activar o desactivar cada estado individualmente o en conjunto).
 • ¿Prefieres una interfaz completamente sobria para el trabajo o un examen? Activa el Modo Profesional en Ajustes para ocultar la mascota y las decoraciones con un solo toque.
 
-HISTORIAL LOCAL Y PERSONALIZACIÓN
-• Historial persistente en tu dispositivo con búsqueda rápida y reutilización de resultados.
+HISTORIAL LOCAL, IDIOMAS Y PERSONALIZACIÓN
+• Disponible en 5 idiomas (Español, Inglés, Portugués, Francés y Japonés) con selector manual.
 • Temas Claro (crema cálido), Oscuro (AMOLED lavanda) o Sistema con la paleta dinámica de colores de tu dispositivo (Material You en Android 12+).
-• Formato numérico configurable (elige separador de miles y decimales a tu gusto: 1,234.56, 1.234,56, 1 234.56, 1 234,56 o sin separador).
-• Opción para mantener la pantalla encendida mientras haces cuentas largas.
-• Respuesta háptica y sonidos suaves de teclas 100 % offline.
+• Historial local (últimos 10 cálculos gratis; historial ilimitado y búsqueda instantánea en Pro).
+• Opción para permitir o bloquear el giro de pantalla, respuesta háptica y sonidos suaves de teclas 100 % offline (estilos Suave, Mecánico y Marimba en Pro).
+• En Catculadora Pro (pago único vitalicio, sin suscripciones): 5 estilos de separador de miles/decimal y opción para mantener la pantalla encendida.
 • Diseño adaptable para teléfonos verticales, horizontales, plegables y tablets.
 
 CÁLCULOS SIN CONEXIÓN Y SIN ANUNCIOS
@@ -58,13 +58,13 @@ Catculadora
 
 ### Short Description (max 80 chars)
 ```text
-Exact basic & scientific calculator with a cute cat. Free, ad-free & offline.
+Exact basic & scientific calculator with a cute cat. Ad-free & offline.
 ```
-*(77 chars)*
+*(71 chars)*
 
 ### Full Description (max 4000 chars)
 ```text
-Catculadora is a modern, accurate, and 100% free calculator for Android featuring a clean minimalist-kawaii design and an interactive cat companion. It works completely offline with zero ads and zero in-app purchases.
+Catculadora is a modern, accurate, and ad-free calculator for Android featuring a clean minimalist-kawaii design and an interactive cat companion. Calculations run 100% offline with zero ads and zero subscriptions (optional one-time Catculadora Pro unlock).
 
 EXACT DECIMAL PRECISION
 No more floating-point glitches: in Catculadora, 0.1 + 0.2 is always 0.3. The math engine evaluates full expressions with proper PEMDAS precedence, parentheses, implicit multiplication, smart percentages, and instant live previews as you type.
@@ -75,16 +75,16 @@ BASIC & SCIENTIFIC MODES
 • Quick Copy: long-press the display to copy the result to your clipboard.
 
 INTERACTIVE CAT COMPANION (OR PROFESSIONAL MODE)
-• Pick from 6 cat coats (Black, White, Orange, Gray, Siamese, and Calico) independently of your app theme.
-• Pet your cat anytime—it reacts to big results, math errors, and idle time without ever slowing down the keypad.
+• Includes Black and White coats for free; unlock Orange, Gray, Siamese, and Calico with Catculadora Pro.
+• Pet your cat anytime—it reacts to big results, math errors, and idle time without ever slowing down the keypad (toggle moods individually or all together in Pro).
 • Need a distraction-free look for work or class? Turn on Professional Mode in Settings to hide the cat and decorations in one tap.
 
-LOCAL HISTORY & CUSTOMIZATION
-• Persistent on-device calculation history with instant search and one-tap result reuse.
+LOCAL HISTORY, LANGUAGES & CUSTOMIZATION
+• Available in 5 languages (Spanish, English, Portuguese, French, and Japanese) with manual language selector.
 • Light (warm cream), Dark (AMOLED lavender), and System theme with Material You dynamic colors on Android 12+.
-• Customizable number formatting (thousands & decimal separators).
-• Keep-screen-on option for long calculation sessions.
-• Optional haptic feedback and soft offline key sounds.
+• On-device history (last 10 calculations free; unlimited history & instant search in Pro).
+• Screen rotation toggle, haptic feedback, and 100% offline key sounds (Soft, Mechanical, and Marimba styles in Pro).
+• Catculadora Pro (one-time purchase, no subscriptions): 5 customizable number formatting styles and Keep-screen-awake option.
 • Responsive layout for phones, landscape mode, foldables, and tablets.
 
 OFFLINE CALCULATIONS WITHOUT ADS
@@ -98,10 +98,11 @@ Catculadora stores your history and preferences locally. Delete individual calcu
 | Sección en Play Console | Valor recomendado |
 |---|---|
 | **Tipo de app** | Aplicación |
-| **Precio** | Gratis |
+| **Precio** | Gratis (con compra única opcional `catculadora_pro`, sin suscripciones) |
 | **Categoría** | Herramientas (*Tools*) |
 | **Etiquetas sugeridas** | Calculadora, Productividad, Utilidades, Matemáticas |
 | **¿Contiene anuncios?** | **No**, mi app no contiene anuncios |
+| **¿Contiene compras dentro de la app?** | **Sí** (producto único no consumible `catculadora_pro`) |
 | **Seguridad de datos** | Verificar el paquete final y sus SDK antes de declarar la recopilación y el intercambio de datos. Distinguir el almacenamiento local del contacto voluntario por correo. |
 | **Clasificación de contenido (IARC)** | Contesta el cuestionario según las funciones de la versión publicada. |
 | **Público objetivo** | Indica las edades a las que va dirigida la aplicación y verifica los requisitos de Familias si incluye menores. |

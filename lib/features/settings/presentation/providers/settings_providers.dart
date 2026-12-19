@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/math_engine/models/angle_unit.dart';
+import '../../../../core/monetization/pro_policy.dart';
 import '../../../../core/platform/platform_providers.dart';
 import '../../../../core/theme/cat_appearance.dart';
 import '../../../../core/theme/theme_providers.dart';
@@ -25,7 +26,7 @@ final class SettingsController extends Notifier<AppSettings> {
     unawaited(
       ref
           .read(screenAwakeServiceProvider)
-          .setKeepScreenOn(enabled: loaded.keepScreenOn),
+          .setKeepScreenOn(enabled: loaded.effectiveKeepScreenOn),
     );
     unawaited(
       ref
@@ -88,10 +89,26 @@ final class SettingsController extends Notifier<AppSettings> {
     _update(state.copyWith(professionalMode: enabled));
   }
 
+  void setProUnlocked(bool unlocked) {
+    if (state.isPro == unlocked) return;
+    _update(state.copyWith(isPro: unlocked));
+    unawaited(
+      ref
+          .read(screenAwakeServiceProvider)
+          .setKeepScreenOn(enabled: state.effectiveKeepScreenOn),
+    );
+  }
+
+  void setKeySoundStyle(KeySoundStyle style) {
+    _update(state.copyWith(keySoundStyle: style));
+  }
+
   void setKeepScreenOn(bool enabled) {
     _update(state.copyWith(keepScreenOn: enabled));
     unawaited(
-      ref.read(screenAwakeServiceProvider).setKeepScreenOn(enabled: enabled),
+      ref
+          .read(screenAwakeServiceProvider)
+          .setKeepScreenOn(enabled: state.effectiveKeepScreenOn),
     );
   }
 

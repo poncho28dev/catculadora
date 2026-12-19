@@ -460,6 +460,9 @@ final class CalculatorController extends Notifier<CalculatorState> {
 
   void _triggerFeedback(CatHapticType haptic, CatSoundEffect sound) {
     final settings = ref.read(settingsControllerProvider);
+    final resolvedSound = sound == CatSoundEffect.keyTap
+        ? CatSoundEffect.forKeyStyle(settings.effectiveKeySoundStyle)
+        : sound;
     unawaited(
       ref
           .read(hapticServiceProvider)
@@ -468,7 +471,7 @@ final class CalculatorController extends Notifier<CalculatorState> {
     unawaited(
       ref
           .read(soundServiceProvider)
-          .play(sound, enabled: settings.soundEnabled),
+          .play(resolvedSound, enabled: settings.soundEnabled),
     );
   }
 }

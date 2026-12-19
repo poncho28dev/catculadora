@@ -1,6 +1,6 @@
 # Catculadora
 
-Aplicación de calculadora moderna y profesional para Android construida con **Flutter** y **Dart**, con estética minimalista-kawaii de gatos, **100 % gratuita** (sin anuncios ni compras integradas) y **100 % offline** (sin permiso `INTERNET` ni respaldos en la nube).
+Aplicación de calculadora moderna y profesional para Android construida con **Flutter** y **Dart**, con estética minimalista-kawaii de gatos, **sin anuncios ni suscripciones** (modelo freemium con actualización única opcional **Catculadora Pro**) y cálculos **100 % offline**.
 
 ## Temas e Identidad Visual (Material 3)
 - **Claro (`Light`):** Paleta pastel cálido/crema (`#FFF3E2`, `#FFE2BC`, acento `#E99B4D`, texto `#2D241E`).
@@ -11,13 +11,15 @@ Aplicación de calculadora moderna y profesional para Android construida con **F
 ## Módulos Principales (Feature-First + Clean Architecture)
 - `lib/core/math_engine/`: Motor matemático 100 % Dart puro con aritmética exacta `Rational`/`Decimal` en pasos intermedios (`0.1 + 0.2 = 0.3`, `(1 ÷ 3) × 3 = 1`), parser PEMDAS, multiplicación implícita, funciones científicas `DEG`/`RAD` sin redondeo prematuro, porcentajes relativos inteligentes y errores sellados.
 - `lib/core/theme/`: Material 3 (`Claro`, `Oscuro` y `Sistema` con Material You), `CatThemeExtension` y tipografía 100 % offline empaquetada en `assets/google_fonts/` (`Nunito` + `JetBrains Mono` con `FontFeature.tabularFigures()`).
-- `lib/core/platform/`: `Edge-to-Edge`, `HapticFeedback`, audio offline con `AudioPool` (`assets/audio/`: `key_tap.wav`, `equals_chime.wav`, `cat_purr.wav`, `error_soft.wav`) y 3 canales nativos Android (`screen_awake`, `external_link`, `system_palette`).
+- `lib/core/monetization/`: Modelo Freemium de pago único (`Catculadora Pro`, `productId: catculadora_pro`) sobre Google Play Billing (`in_app_purchase`) con caché offline local y botón de restaurar compras.
+- `lib/core/platform/`: `Edge-to-Edge`, `HapticFeedback`, audio offline con `AudioPool` y 4 estilos de sonido de teclas (`assets/audio/`: `key_tap.wav`, `key_tap_soft.wav`, `key_tap_mechanical.wav`, `key_tap_marimba.wav`, `equals_chime.wav`, `cat_purr.wav`, `error_soft.wav`) y canales nativos Android (`screen_awake`, `external_link`, `system_palette`).
 - `lib/core/responsive/`: Diseño 100 % responsive con `LayoutBuilder` (`Compact < 600dp`, `Medium 600–840dp`, `Expanded > 840dp` y altura compacta horizontal).
 - `lib/features/calculator/`: Calculadora Básica (teclado 5×4 con `AC`, paréntesis inteligente `( )`, `%`, `.`, `0`, `⌫` y `=`) y Científica intercambiable, vista previa en vivo, copia rápida y barra de memoria (`MC`, `MR`, `M+`, `M−`).
 - `lib/features/cat_companion/`: Mascota interactiva desacoplada por bus de eventos reactivo, renderizada en SVG vectorial ligero dentro de `RepaintBoundary`.
 - `lib/features/history/`: Historial persistente local en SQLite con búsqueda, reutilización directa y protección contra lecturas obsoletas tras borrado.
 - `lib/features/onboarding/`: Bienvenida inicial en 3 pasos, recorrido *spotlight* de funciones en el primer uso y **Guía interactiva de memoria** (5 pasos + práctica libre).
-- `lib/features/settings/`: Menú principal con 4 subpantallas dedicadas (Mascota y Color con control individual y en conjunto de estados reactivos, Apariencia y Pantalla con selector manual de 5 idiomas —ES, EN, PT, FR, JA— y bloqueo de rotación, Sonido y Vibración, Cálculo y Formato), mantener pantalla encendida, 5 estilos de separador de miles/decimal y acceso externo a la política de privacidad.
+- `lib/features/pro/`: Pantalla **Catculadora Pro** y `ProBadge` para desbloquear las 6 funciones Pro de pago único (4 pelajes extra, historial ilimitado + búsqueda, control de estados del gato, 4 estilos de sonido de teclas, 5 formatos numéricos y mantener pantalla encendida).
+- `lib/features/settings/`: Menú principal con banner Pro y 4 subpantallas dedicadas (Mascota y Color con control individual y en conjunto de estados reactivos, Apariencia y Pantalla con selector manual de 5 idiomas —ES, EN, PT, FR, JA— y bloqueo de rotación, Sonido y Vibración con estilos de sonido de teclas, Cálculo y Formato), mantener pantalla encendida, 5 estilos de separador de miles/decimal y acceso externo a la política de privacidad.
 
 ## Firma Release en Android
 1. Copia `android/key.properties.example` a `android/key.properties` (ignorado en Git) y completa las credenciales de tu keystore.

@@ -374,11 +374,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not open browser. Link copied to clipboard.';
 
   @override
-  String get settingsAboutTitle => 'Catculadora • 100% Free & Offline';
+  String get settingsAboutTitle => 'Catculadora • Ad-Free & Offline';
 
   @override
   String get settingsAboutSubtitle =>
-      'No ads, no in-app purchases, and no internet connection.';
+      'No ads, no subscriptions. 100% offline calculations with an optional one-time Pro upgrade.';
 
   @override
   String get catSettingsColorTitle => 'Your cat\'s coat';
@@ -529,7 +529,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingStepWelcomeSubtitle =>
-      'Your exact, 100% free and offline calculator with an interactive cat that reacts to your results.';
+      'Your exact, ad-free, 100% offline calculator with an interactive cat that reacts to your results.';
 
   @override
   String get onboardingStepFeaturesTitle =>
@@ -553,7 +553,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingBadgeOffline => '100% Offline';
 
   @override
-  String get onboardingBadgeFree => 'Free & ad-free';
+  String get onboardingBadgeFree => 'Ad-free';
 
   @override
   String get onboardingPreviewModes => 'Basic • Scientific';
@@ -782,4 +782,141 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memoryGuideStep5Feedback => 'Completed! Memory is back to 0.';
+
+  @override
+  String get proBadge => 'PRO';
+
+  @override
+  String get proScreenTitle => 'Catculadora Pro';
+
+  @override
+  String get proHeroSubtitle =>
+      'Pay once, keep it forever. No ads, no subscriptions, and works 100% offline once unlocked.';
+
+  @override
+  String get proActiveBannerTitle => 'Catculadora Pro active!';
+
+  @override
+  String get proActiveBannerSubtitle =>
+      'All Pro features are unlocked forever. Thank you for supporting the app!';
+
+  @override
+  String proBuyButtonWithPrice(String price) {
+    return 'Unlock Pro • $price';
+  }
+
+  @override
+  String get proBuyButtonDefault => 'Unlock Catculadora Pro (one-time)';
+
+  @override
+  String get proRestoreButton => 'Restore purchases';
+
+  @override
+  String get proOneTimeNote =>
+      'One-time purchase via Google Play • No subscriptions or recurring fees.';
+
+  @override
+  String get proStoreUnavailable =>
+      'Google Play is currently unavailable. Connect to the internet to buy or restore.';
+
+  @override
+  String get proProductNotFound =>
+      'Catculadora Pro is not yet published in Google Play Console.';
+
+  @override
+  String get proPurchasePending =>
+      'Your purchase is pending confirmation from Google Play.';
+
+  @override
+  String get proPurchaseCancelled => 'Purchase cancelled.';
+
+  @override
+  String get proPurchaseError =>
+      'Could not complete purchase. Please try again.';
+
+  @override
+  String get proPurchaseUnlocked => 'Done! Catculadora Pro is unlocked.';
+
+  @override
+  String get proFeatureCoatsTitle => '4 extra cat coats';
+
+  @override
+  String get proFeatureCoatsDesc =>
+      'Unlock Orange, Gray, Siamese, and Calico in addition to Black and White.';
+
+  @override
+  String get proFeatureHistoryTitle => 'Unlimited history & search';
+
+  @override
+  String get proFeatureHistoryDesc =>
+      'Access all saved calculations and search instantly beyond the 10-item limit.';
+
+  @override
+  String get proFeatureMoodsTitle => 'Cat mood controls';
+
+  @override
+  String get proFeatureMoodsDesc =>
+      'Turn reactive moods on or off individually or all together.';
+
+  @override
+  String get proFeatureSoundsTitle => 'Customizable key sounds';
+
+  @override
+  String get proFeatureSoundsDesc =>
+      'Switch key sounds between Classic, Soft, Mechanical, and Marimba.';
+
+  @override
+  String get proFeatureFormattingTitle => '5 number format styles';
+
+  @override
+  String get proFeatureFormattingDesc =>
+      'Customize thousands and decimal separators (1,234.56, 1.234,56, 1 234.56 & more).';
+
+  @override
+  String get proFeatureScreenAwakeTitle => 'Keep screen awake';
+
+  @override
+  String get proFeatureScreenAwakeDesc =>
+      'Prevents the screen from turning off during long calculation sessions.';
+
+  @override
+  String get settingsProCardTitle => 'Catculadora Pro';
+
+  @override
+  String get settingsProCardActiveSubtitle =>
+      'Unlocked • All Pro features active';
+
+  @override
+  String get settingsProCardLockedSubtitle =>
+      'One-time unlock • Extra coats, key sounds, unlimited history & more';
+
+  @override
+  String get audioKeySoundStyleTitle => 'Key sound style';
+
+  @override
+  String get audioKeySoundStyleSubtitle =>
+      'Pick a 100% offline key click style (Classic free; extra styles in Pro)';
+
+  @override
+  String get keySoundClassic => 'Classic';
+
+  @override
+  String get keySoundSoft => 'Soft';
+
+  @override
+  String get keySoundMechanical => 'Mechanical';
+
+  @override
+  String get keySoundMarimba => 'Marimba';
+
+  @override
+  String get historyProSearchLockedHint => 'History search (Pro)';
+
+  @override
+  String historyFreeLimitBanner(int limit) {
+    return 'Showing the last $limit calculations. Unlock unlimited history & search with Pro.';
+  }
+
+  @override
+  String get historyUnlockProAction => 'View Pro';
 }

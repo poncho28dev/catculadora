@@ -7,6 +7,7 @@ import '../../../../core/math_engine/models/angle_unit.dart';
 import '../../../../core/platform/platform.dart';
 import '../../../cat_companion/presentation/widgets/cat_avatar_widget.dart';
 import '../../../onboarding/onboarding.dart';
+import '../../../pro/pro.dart';
 import '../../domain/entities/app_language_preference.dart';
 import '../providers/settings_providers.dart';
 import 'appearance_settings_screen.dart';
@@ -64,7 +65,7 @@ class SettingsScreen extends ConsumerWidget {
       l10n.settingsThemeSummary(themeLabel),
       if (settings.languagePreference != AppLanguagePreference.system)
         l10n.languageLabel(settings.languagePreference),
-      if (settings.keepScreenOn) l10n.settingsScreenAwakeTag,
+      if (settings.effectiveKeepScreenOn) l10n.settingsScreenAwakeTag,
       if (!settings.allowRotation) l10n.settingsPortraitOnlyTag,
     ];
     final appearanceSubtitle = appearanceParts.join(' • ');
@@ -76,7 +77,8 @@ class SettingsScreen extends ConsumerWidget {
     final angleLabel = settings.defaultAngleUnit == AngleUnit.degrees
         ? 'DEG'
         : 'RAD';
-    final calcSubtitle = '$angleLabel • ${settings.numberGroupingStyle.label}';
+    final calcSubtitle =
+        '$angleLabel • ${settings.effectiveNumberGroupingStyle.label}';
 
     return PopScope(
       child: Scaffold(
@@ -91,6 +93,27 @@ class SettingsScreen extends ConsumerWidget {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
+                  Card(
+                    color: settings.isPro
+                        ? colorScheme.primary.withValues(alpha: 0.12)
+                        : null,
+                    child: _SettingsNavTile(
+                      tileKey: const ValueKey('settings_nav_pro'),
+                      leading: _IconBadge(
+                        icon: Icons.workspace_premium_rounded,
+                        color: colorScheme.primary,
+                      ),
+                      title: l10n.settingsProCardTitle,
+                      subtitle: settings.isPro
+                          ? l10n.settingsProCardActiveSubtitle
+                          : l10n.settingsProCardLockedSubtitle,
+                      trailingIcon: settings.isPro
+                          ? Icons.verified_rounded
+                          : Icons.chevron_right_rounded,
+                      onTap: () => openProUpgradeScreen(context),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
                   Text(
                     l10n.settingsSectionConfig,
                     style: theme.textTheme.titleMedium,

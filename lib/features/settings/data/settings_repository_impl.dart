@@ -1,6 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/math_engine/models/angle_unit.dart';
+import '../../../core/monetization/pro_policy.dart';
 import '../../../core/theme/app_theme_preference.dart';
 import '../../../core/theme/cat_appearance.dart';
 import '../../cat_companion/domain/entities/cat_mood.dart';
@@ -19,6 +20,7 @@ final class InMemorySettingsRepository implements SettingsRepository {
   InMemorySettingsRepository({
     AppSettings initial = const AppSettings(
       languagePreference: AppLanguagePreference.es,
+      isPro: true,
       onboardingCompleted: true,
       featureTourCompleted: true,
     ),
@@ -43,6 +45,8 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
   static const String _kLanguage = 'settings.language_preference';
   static const String _kCatAppearance = 'settings.cat_appearance';
   static const String _kDisabledCatMoods = 'settings.disabled_cat_moods';
+  static const String _kIsProUnlocked = 'settings.is_pro_unlocked';
+  static const String _kKeySoundStyle = 'settings.key_sound_style';
   static const String _kProfessionalMode = 'settings.professional_mode';
   static const String _kKeepScreenOn = 'settings.keep_screen_on';
   static const String _kAllowRotation = 'settings.allow_rotation';
@@ -65,6 +69,7 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
     final catName = _prefs.getString(_kCatAppearance);
     final angleName = _prefs.getString(_kAngleUnit);
     final groupingName = _prefs.getString(_kGroupingStyle);
+    final keySoundName = _prefs.getString(_kKeySoundStyle);
 
     final NumberGroupingStyle groupingStyle;
     if (groupingName != null) {
@@ -101,6 +106,11 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
         orElse: () => CatAppearance.blackCat,
       ),
       disabledCatMoods: disabledMoods,
+      isPro: _prefs.getBool(_kIsProUnlocked) ?? false,
+      keySoundStyle: KeySoundStyle.values.firstWhere(
+        (value) => value.name == keySoundName,
+        orElse: () => KeySoundStyle.classic,
+      ),
       professionalMode: _prefs.getBool(_kProfessionalMode) ?? false,
       keepScreenOn: _prefs.getBool(_kKeepScreenOn) ?? false,
       allowRotation: _prefs.getBool(_kAllowRotation) ?? true,
@@ -129,6 +139,8 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
             .map((mood) => mood.name)
             .toList(growable: false),
       ),
+      _prefs.setBool(_kIsProUnlocked, settings.isPro),
+      _prefs.setString(_kKeySoundStyle, settings.keySoundStyle.name),
       _prefs.setBool(_kProfessionalMode, settings.professionalMode),
       _prefs.setBool(_kKeepScreenOn, settings.keepScreenOn),
       _prefs.setBool(_kAllowRotation, settings.allowRotation),

@@ -1,10 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/monetization/pro_policy.dart';
+import '../../../../core/platform/platform.dart';
+import '../../../pro/pro.dart';
 import '../providers/settings_providers.dart';
 
-/// Subpantalla dedicada a la respuesta háptica y sonidos 100 % offline.
+/// Subpantalla dedicada a la respuesta háptica, sonidos 100 % offline y
+/// estilos de sonido de teclas (Pro).
 class AudioHapticsSettingsScreen extends ConsumerWidget {
   const AudioHapticsSettingsScreen({super.key});
 
@@ -12,6 +18,8 @@ class AudioHapticsSettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsControllerProvider);
     final controller = ref.read(settingsControllerProvider.notifier);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final l10n = context.l10n;
 
     return PopScope(
@@ -43,6 +51,86 @@ class AudioHapticsSettingsScreen extends ConsumerWidget {
                           onChanged: controller.setSoundEnabled,
                         ),
                       ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  l10n.audioKeySoundStyleTitle,
+                                  style: theme.textTheme.titleMedium,
+                                ),
+                              ),
+                              if (!settings.isPro) const ProBadge(),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            l10n.audioKeySoundStyleSubtitle,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: KeySoundStyle.values
+                                .map((style) {
+                                  final isLocked =
+                                      !settings.isPro &&
+                                      !ProPolicy.isKeySoundStyleFree(style);
+                                  final isSelected =
+                                      settings.effectiveKeySoundStyle == style;
+                                  return ChoiceChip(
+                                    key: ValueKey(
+                                      'key_sound_style_${style.name}',
+                                    ),
+                                    selected: isSelected,
+                                    label: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(l10n.keySoundLabel(style)),
+                                        if (isLocked) ...[
+                                          const SizedBox(width: 4),
+                                          Icon(
+                                            Icons.lock_outline_rounded,
+                                            size: 13,
+                                            color: colorScheme.primary,
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                    onSelected: (_) {
+                                      if (isLocked) {
+                                        openProUpgradeScreen(
+                                          context,
+                                          highlightedFeature:
+                                              ProFeature.keySoundStyles,
+                                        );
+                                        return;
+                                      }
+                                      controller.setKeySoundStyle(style);
+                                      unawaited(
+                                        ref
+                                            .read(soundServiceProvider)
+                                            .play(
+                                              CatSoundEffect.forKeyStyle(style),
+                                              enabled: true,
+                                            ),
+                                      );
+                                    },
+                                  );
+                                })
+                                .toList(growable: false),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],

@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/monetization/pro_policy.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../cat_companion/data/cat_asset_registry.dart';
 import '../../../cat_companion/domain/entities/cat_mood.dart';
 import '../../../cat_companion/presentation/providers/cat_companion_providers.dart';
 import '../../../cat_companion/presentation/widgets/cat_avatar_widget.dart';
+import '../../../pro/pro.dart';
 import '../providers/settings_providers.dart';
 
 /// Subpantalla dedicada a la mascota interactiva, selección de los 6 colores
@@ -95,6 +97,9 @@ class CatCompanionSettingsScreen extends ConsumerWidget {
                                     );
                                     final isSelected =
                                         settings.catAppearance == coat;
+                                    final isLocked =
+                                        !settings.isPro &&
+                                        !ProPolicy.isCatCoatFree(coat);
                                     return ChoiceChip(
                                       key: ValueKey('cat_color_${coat.name}'),
                                       selected: isSelected,
@@ -109,9 +114,31 @@ class CatCompanionSettingsScreen extends ConsumerWidget {
                                           ),
                                         ),
                                       ),
-                                      label: Text(l10n.catCoatShort(coat)),
-                                      onSelected: (_) =>
-                                          controller.setCatAppearance(coat),
+                                      label: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(l10n.catCoatShort(coat)),
+                                          if (isLocked) ...[
+                                            const SizedBox(width: 4),
+                                            Icon(
+                                              Icons.lock_outline_rounded,
+                                              size: 13,
+                                              color: colorScheme.primary,
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                      onSelected: (_) {
+                                        if (isLocked) {
+                                          openProUpgradeScreen(
+                                            context,
+                                            highlightedFeature:
+                                                ProFeature.extraCatCoats,
+                                          );
+                                          return;
+                                        }
+                                        controller.setCatAppearance(coat);
+                                      },
                                     );
                                   })
                                   .toList(growable: false),
@@ -133,9 +160,16 @@ class CatCompanionSettingsScreen extends ConsumerWidget {
                   ),
                   if (!settings.professionalMode) ...[
                     const SizedBox(height: 18),
-                    Text(
-                      l10n.catSettingsMoodsSectionTitle,
-                      style: theme.textTheme.titleMedium,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n.catSettingsMoodsSectionTitle,
+                            style: theme.textTheme.titleMedium,
+                          ),
+                        ),
+                        if (!settings.isPro) const ProBadge(),
+                      ],
                     ),
                     const SizedBox(height: 8),
                     Card(
@@ -160,7 +194,17 @@ class CatCompanionSettingsScreen extends ConsumerWidget {
                                     ),
                             ),
                             value: settings.anyReactiveCatMoodEnabled,
-                            onChanged: controller.setAllReactiveCatMoodsEnabled,
+                            onChanged: (enabled) {
+                              if (!settings.isPro) {
+                                openProUpgradeScreen(
+                                  context,
+                                  highlightedFeature:
+                                      ProFeature.catMoodControls,
+                                );
+                                return;
+                              }
+                              controller.setAllReactiveCatMoodsEnabled(enabled);
+                            },
                           ),
                           const Divider(height: 1),
                           for (var i = 0; i < CatMood.values.length; i++) ...[
@@ -169,12 +213,25 @@ class CatCompanionSettingsScreen extends ConsumerWidget {
                               isEnabled: settings.isCatMoodEnabled(
                                 CatMood.values[i],
                               ),
+                              isProLocked:
+                                  !settings.isPro &&
+                                  !CatMood.values[i].isBaseMood,
                               onChanged: CatMood.values[i].isBaseMood
                                   ? null
-                                  : (enabled) => controller.setCatMoodEnabled(
-                                      CatMood.values[i],
-                                      enabled,
-                                    ),
+                                  : (enabled) {
+                                      if (!settings.isPro) {
+                                        openProUpgradeScreen(
+                                          context,
+                                          highlightedFeature:
+                                              ProFeature.catMoodControls,
+                                        );
+                                        return;
+                                      }
+                                      controller.setCatMoodEnabled(
+                                        CatMood.values[i],
+                                        enabled,
+                                      );
+                                    },
                               svgMarkup: registry.buildFallbackSvg(
                                 appearance: settings.catAppearance,
                                 mood: CatMood.values[i],
@@ -208,6 +265,7 @@ class _CatMoodGuideRow extends StatelessWidget {
   const _CatMoodGuideRow({
     required this.mood,
     required this.isEnabled,
+    required this.isProLocked,
     required this.onChanged,
     required this.svgMarkup,
     required this.badgeBackground,
@@ -216,6 +274,7 @@ class _CatMoodGuideRow extends StatelessWidget {
 
   final CatMood mood;
   final bool isEnabled;
+  final bool isProLocked;
   final ValueChanged<bool>? onChanged;
   final String svgMarkup;
   final Color badgeBackground;
@@ -286,6 +345,13 @@ class _CatMoodGuideRow extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                 ),
               ),
+            )
+          else if (isProLocked)
+            Icon(
+              Icons.lock_outline_rounded,
+              key: ValueKey('cat_mood_lock_${mood.name}'),
+              size: 20,
+              color: colorScheme.primary,
             )
           else
             Switch(

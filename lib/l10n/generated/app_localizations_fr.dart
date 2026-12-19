@@ -375,11 +375,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible d\'ouvrir le navigateur. Lien copié.';
 
   @override
-  String get settingsAboutTitle => 'Catculadora • 100 % Gratuit et Hors ligne';
+  String get settingsAboutTitle => 'Catculadora • Sans pub et Hors ligne';
 
   @override
   String get settingsAboutSubtitle =>
-      'Sans publicité, sans achat intégré et sans connexion internet.';
+      'Sans publicité ni abonnement. Calculs 100 % hors ligne avec option Pro en paiement unique.';
 
   @override
   String get catSettingsColorTitle => 'Couleur de votre chat';
@@ -531,7 +531,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingStepWelcomeSubtitle =>
-      'Votre calculatrice exacte, 100 % gratuite et hors ligne, accompagnée d\'un chat interactif qui réagit à vos résultats.';
+      'Votre calculatrice exacte, sans publicité et 100 % hors ligne, accompagnée d\'un chat interactif qui réagit à vos résultats.';
 
   @override
   String get onboardingStepFeaturesTitle =>
@@ -555,7 +555,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onboardingBadgeOffline => '100 % Hors ligne';
 
   @override
-  String get onboardingBadgeFree => 'Gratuit et sans pub';
+  String get onboardingBadgeFree => 'Sans pub';
 
   @override
   String get onboardingPreviewModes => 'Basique • Scientifique';
@@ -786,4 +786,143 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get memoryGuideStep5Feedback =>
       'Terminé ! La mémoire est revenue à 0.';
+
+  @override
+  String get proBadge => 'PRO';
+
+  @override
+  String get proScreenTitle => 'Catculadora Pro';
+
+  @override
+  String get proHeroSubtitle =>
+      'Un paiement unique à vie. Sans pub, sans abonnement et 100 % hors ligne une fois débloqué.';
+
+  @override
+  String get proActiveBannerTitle => 'Catculadora Pro actif !';
+
+  @override
+  String get proActiveBannerSubtitle =>
+      'Toutes les fonctions Pro sont débloquées à vie. Merci pour votre soutien !';
+
+  @override
+  String proBuyButtonWithPrice(String price) {
+    return 'Débloquer Pro • $price';
+  }
+
+  @override
+  String get proBuyButtonDefault =>
+      'Débloquer Catculadora Pro (paiement unique)';
+
+  @override
+  String get proRestoreButton => 'Restaurer les achats';
+
+  @override
+  String get proOneTimeNote =>
+      'Paiement unique via Google Play • Sans abonnement ni frais récurrents.';
+
+  @override
+  String get proStoreUnavailable =>
+      'Google Play est indisponible pour le moment. Connectez-vous pour acheter ou restaurer.';
+
+  @override
+  String get proProductNotFound =>
+      'Le produit Catculadora Pro n\'est pas encore publié sur Google Play Console.';
+
+  @override
+  String get proPurchasePending =>
+      'Votre achat est en attente de confirmation Google Play.';
+
+  @override
+  String get proPurchaseCancelled => 'Achat annulé.';
+
+  @override
+  String get proPurchaseError =>
+      'Impossible de finaliser l\'achat. Veuillez réessayer.';
+
+  @override
+  String get proPurchaseUnlocked =>
+      'C\'est fait ! Catculadora Pro est débloqué.';
+
+  @override
+  String get proFeatureCoatsTitle => '4 pelages de chat supplémentaires';
+
+  @override
+  String get proFeatureCoatsDesc =>
+      'Débloquez Roux, Gris, Siamois et Calico en plus de Noir et Blanc.';
+
+  @override
+  String get proFeatureHistoryTitle => 'Historique illimité et recherche';
+
+  @override
+  String get proFeatureHistoryDesc =>
+      'Consultez tous vos calculs enregistrés et recherchez sans limite de 10.';
+
+  @override
+  String get proFeatureMoodsTitle => 'Contrôle des humeurs du chat';
+
+  @override
+  String get proFeatureMoodsDesc =>
+      'Activez ou désactivez chaque humeur réactive séparément ou ensemble.';
+
+  @override
+  String get proFeatureSoundsTitle => 'Sons des touches personnalisables';
+
+  @override
+  String get proFeatureSoundsDesc =>
+      'Changez le son des touches entre Classique, Doux, Mécanique et Marimba.';
+
+  @override
+  String get proFeatureFormattingTitle => '5 styles de format numérique';
+
+  @override
+  String get proFeatureFormattingDesc =>
+      'Personnalisez les séparateurs de milliers et décimaux (1,234.56, 1.234,56, 1 234.56…).';
+
+  @override
+  String get proFeatureScreenAwakeTitle => 'Garder l\'écran allumé';
+
+  @override
+  String get proFeatureScreenAwakeDesc =>
+      'Empêche la mise en veille pendant vos longues sessions de calcul.';
+
+  @override
+  String get settingsProCardTitle => 'Catculadora Pro';
+
+  @override
+  String get settingsProCardActiveSubtitle =>
+      'Débloqué • Toutes les fonctions Pro actives';
+
+  @override
+  String get settingsProCardLockedSubtitle =>
+      'Paiement unique • Pelages, sons, historique illimité et plus';
+
+  @override
+  String get audioKeySoundStyleTitle => 'Son des touches';
+
+  @override
+  String get audioKeySoundStyleSubtitle =>
+      'Choisissez un clic 100 % hors ligne (Classique gratuit ; autres styles en Pro)';
+
+  @override
+  String get keySoundClassic => 'Classique';
+
+  @override
+  String get keySoundSoft => 'Doux';
+
+  @override
+  String get keySoundMechanical => 'Mécanique';
+
+  @override
+  String get keySoundMarimba => 'Marimba';
+
+  @override
+  String get historyProSearchLockedHint => 'Recherche d\'historique (Pro)';
+
+  @override
+  String historyFreeLimitBanner(int limit) {
+    return 'Affichage des $limit derniers calculs. Débloquez l\'historique illimité et la recherche avec Pro.';
+  }
+
+  @override
+  String get historyUnlockProAction => 'Voir Pro';
 }

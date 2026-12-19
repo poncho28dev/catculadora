@@ -79,7 +79,9 @@ class _MemoryGuideScreenState extends ConsumerState<MemoryGuideScreen> {
       ref
           .read(soundServiceProvider)
           .play(
-            positive ? CatSoundEffect.equalsChime : CatSoundEffect.keyTap,
+            positive
+                ? CatSoundEffect.equalsChime
+                : CatSoundEffect.forKeyStyle(settings.effectiveKeySoundStyle),
             enabled: settings.soundEnabled,
           ),
     );

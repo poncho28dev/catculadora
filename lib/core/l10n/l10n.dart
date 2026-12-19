@@ -9,6 +9,7 @@ import '../../features/settings/domain/entities/number_grouping_style.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../l10n/generated/app_localizations_es.dart';
 import '../math_engine/models/math_error.dart';
+import '../monetization/pro_policy.dart';
 import '../theme/app_theme_preference.dart';
 import '../theme/cat_appearance.dart';
 
@@ -76,6 +77,13 @@ extension AppLocalizationsDomain on AppLocalizations {
       preference == AppLanguagePreference.system
       ? languageSystem
       : preference.nativeLabel;
+
+  String keySoundLabel(KeySoundStyle style) => switch (style) {
+    KeySoundStyle.classic => keySoundClassic,
+    KeySoundStyle.soft => keySoundSoft,
+    KeySoundStyle.mechanical => keySoundMechanical,
+    KeySoundStyle.marimba => keySoundMarimba,
+  };
 
   String groupingDescription(NumberGroupingStyle style) => switch (style) {
     NumberGroupingStyle.commaDot => groupingCommaDotDesc,

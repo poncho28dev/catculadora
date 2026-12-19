@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/monetization/pro_policy.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../pro/pro.dart';
 import '../../domain/entities/app_language_preference.dart';
 import '../providers/settings_providers.dart';
 
@@ -131,10 +133,28 @@ class AppearanceSettingsScreen extends ConsumerWidget {
                       children: [
                         SwitchListTile(
                           key: const ValueKey('settings_keep_screen_on_switch'),
-                          title: Text(l10n.appearanceKeepScreenOnTitle),
+                          title: Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(l10n.appearanceKeepScreenOnTitle),
+                              if (!settings.isPro)
+                                const ProBadge(compact: true),
+                            ],
+                          ),
                           subtitle: Text(l10n.appearanceKeepScreenOnSubtitle),
-                          value: settings.keepScreenOn,
-                          onChanged: controller.setKeepScreenOn,
+                          value: settings.effectiveKeepScreenOn,
+                          onChanged: (enabled) {
+                            if (!settings.isPro) {
+                              openProUpgradeScreen(
+                                context,
+                                highlightedFeature: ProFeature.keepScreenOn,
+                              );
+                              return;
+                            }
+                            controller.setKeepScreenOn(enabled);
+                          },
                         ),
                         const Divider(height: 1),
                         SwitchListTile(

@@ -66,7 +66,7 @@ final class CatCompanionController extends Notifier<CatMood> {
       (_, _) => _syncWithSettings(policy, bus),
     );
     ref.listen<Set<CatMood>>(
-      settingsControllerProvider.select((s) => s.disabledCatMoods),
+      settingsControllerProvider.select((s) => s.effectiveDisabledCatMoods),
       (_, _) => _syncWithSettings(policy, bus),
     );
 
@@ -102,7 +102,7 @@ final class CatCompanionController extends Notifier<CatMood> {
     bool updateState = true,
   }) {
     final settings = ref.read(settingsControllerProvider);
-    final disabledMoods = settings.disabledCatMoods;
+    final disabledMoods = settings.effectiveDisabledCatMoods;
     final anyReactiveEnabled = CatMood.reactiveMoods.any(
       (mood) => policy.isMoodEnabled(mood, disabledMoods),
     );
@@ -128,7 +128,7 @@ final class CatCompanionController extends Notifier<CatMood> {
 
   void _handleEvent(CatReactionEvent event, CatMoodPolicy policy) {
     final settings = ref.read(settingsControllerProvider);
-    final disabledMoods = settings.disabledCatMoods;
+    final disabledMoods = settings.effectiveDisabledCatMoods;
     final transition = policy.nextFor(
       state,
       event,

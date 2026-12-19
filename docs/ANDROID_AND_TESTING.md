@@ -48,7 +48,7 @@ Catculadora integra tres canales nativos livianos sin dependencias externas:
 
 ## 2. Estrategia y Cobertura de Pruebas
 
-La suite actual cuenta con **105 pruebas repartidas en 18 archivos** bajo `test/`:
+La suite actual cuenta con **110 pruebas repartidas en 19 archivos** bajo `test/`:
 
 ```mermaid
 flowchart BT
@@ -97,5 +97,5 @@ flowchart BT
 Antes de cada commit o compilación de lanzamiento (`.aab` / `.apk`):
 1. `dart format --output=none --set-exit-if-changed lib test` → **0 archivos fuera de formato**.
 2. `flutter analyze --no-pub` → **No issues found!**.
-3. `flutter test --no-pub` → **100 % de pruebas en verde (105/105)**.
+3. `flutter test --no-pub` → **100 % de pruebas en verde (110/110)**.
 4. Compilación de verificación release: `flutter build appbundle --release`.

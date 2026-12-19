@@ -200,9 +200,15 @@ void main() {
         await tester.pumpAndSettle();
 
         // 4. Subpantalla Cálculo y Formato
-        await tester.tap(
-          find.byKey(const ValueKey('settings_nav_calculation')),
+        final calcNav = find.byKey(const ValueKey('settings_nav_calculation'));
+        await tester.scrollUntilVisible(
+          calcNav,
+          200,
+          scrollable: find.byType(Scrollable).first,
         );
+        await tester.ensureVisible(calcNav);
+        await tester.pumpAndSettle();
+        await tester.tap(calcNav);
         await tester.pumpAndSettle();
         expect(find.byType(CalculationSettingsScreen), findsOneWidget);
 
@@ -275,7 +281,7 @@ void main() {
           find.descendant(of: navigationRail, matching: find.text('Ajustes')),
         );
         await tester.pumpAndSettle();
-        final offlineTile = find.text('Catculadora • 100 % Gratis y Offline');
+        final offlineTile = find.text('Catculadora • Sin anuncios y Offline');
         await tester.scrollUntilVisible(
           offlineTile,
           200,

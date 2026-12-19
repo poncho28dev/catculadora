@@ -2,7 +2,7 @@
 
 ## 1. Visión y Propósito del Producto
 
-**Catculadora** es una aplicación nativa de calculadora para Android construida con Flutter y Dart que combina la precisión y fluidez de una calculadora moderna profesional con una estética **minimalista-kawaii de gatos**. Su objetivo es ofrecer una herramienta diaria confiable, rápida, accesible y visualmente cuidada, **100 % gratuita** (sin anuncios, suscripciones ni compras integradas) y **100 % offline** (privacidad total, sin permisos de red).
+**Catculadora** es una aplicación nativa de calculadora para Android construida con Flutter y Dart que combina la precisión y fluidez de una calculadora moderna profesional con una estética **minimalista-kawaii de gatos**. Su objetivo es ofrecer una herramienta diaria confiable, rápida, accesible y visualmente cuidada, **sin anuncios ni suscripciones** (modelo **Freemium de pago único vitalicio** con **Catculadora Pro**) y de cálculo **100 % offline**.
 
 ---
 
@@ -15,7 +15,7 @@
 | **Temas adaptables + Material You** | Paletas oficiales **Claro** (pastel cálido) y **Oscuro** (AMOLED lavanda), además de modo **Sistema** que adopta la paleta dinámica del sistema operativo en Android 12+. |
 | **Velocidad instantánea** | Las animaciones vectoriales de la mascota jamás bloquean, retrasan ni interfieren con la pulsación de teclas o el cálculo. |
 | **Adaptabilidad total** | Diseño 100 % responsive para teléfonos compactos, pantallas grandes, modo horizontal (*Landscape*), plegables y tablets. |
-| **Cero fricción / Cero monetización** | Sin cuentas, sin red, sin banners, sin funciones bloqueadas ni copias en la nube de los cálculos. |
+| **Sin anuncios / Sin suscripciones** | Núcleo de cálculo gratuito sin banners; actualización opcional **Catculadora Pro** de pago único vitalicio mediante Google Play Billing. |
 
 ---
 
@@ -87,6 +87,17 @@ Organizada en un menú principal limpio con **4 subpantallas dedicadas** (todas 
 
 Además incluye accesos directos para volver a ver la guía de bienvenida, repetir el recorrido de funciones, abrir la guía interactiva de memoria y consultar la **Política de privacidad** en el navegador externo (`https://poncho28dev.github.io/catculadora/`).
 
+### 4.6 Modelo Freemium de Pago Único (**Catculadora Pro** — `catculadora_pro`)
+
+- **Incluido gratis:** calculadora Básica y Científica completa (`Rational`/`Decimal`), paréntesis `( )`, memoria (`MC/MR/M+/M−`), 2 pelajes clásicos (`Negro`, `Blanco`), temas Claro/Oscuro/Sistema (Material You), 5 idiomas con selector manual, rotación de pantalla, Modo Profesional, sonido clásico de teclas, últimos 10 cálculos del historial y todas las guías interactivas.
+- **Desbloqueado para siempre con Catculadora Pro (pago único vitalicio vía Google Play Billing, con caché offline local y botón Restaurar compras):**
+  1. **4 pelajes extra:** `Naranja`, `Gris`, `Siamés` y `Calicó`.
+  2. **Historial ilimitado y búsqueda instantánea** (sin límite de 10 cálculos).
+  3. **Control de estados del gato** (activar/desactivar estados reactivos individualmente o en conjunto).
+  4. **Estilos personalizables de sonido de teclas:** `Suave`, `Mecánico` y `Marimba` (además de `Clásico`), 100 % offline.
+  5. **5 estilos de separador de miles y decimal** configurables.
+  6. **Mantener pantalla encendida** (`FLAG_KEEP_SCREEN_ON`).
+
 ---
 
 ## 5. Requisitos No Funcionales
@@ -103,4 +114,4 @@ Además incluye accesos directos para volver a ver la guía de bienvenida, repet
 - Sincronización en la nube, cuentas de usuario o copias de seguridad remotas.
 - Conversor de unidades o divisas (retirado para mantener foco estricto en la calculadora).
 - Gráficos 2D/3D avanzados o álgebra simbólica (CAS) en la versión v1.0.
-- Monetización, anuncios, analíticas o rastreadores de terceros.
+- Anuncios, suscripciones recurrentes, analíticas o rastreadores de terceros.

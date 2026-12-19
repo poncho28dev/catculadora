@@ -1,4 +1,5 @@
 import '../../../../core/math_engine/models/angle_unit.dart';
+import '../../../../core/monetization/pro_policy.dart';
 import '../../../../core/theme/app_theme_preference.dart';
 import '../../../../core/theme/cat_appearance.dart';
 import '../../../cat_companion/domain/entities/cat_mood.dart';
@@ -12,6 +13,8 @@ final class AppSettings {
     this.languagePreference = AppLanguagePreference.system,
     this.catAppearance = CatAppearance.blackCat,
     this.disabledCatMoods = const <CatMood>{},
+    this.isPro = false,
+    this.keySoundStyle = KeySoundStyle.classic,
     this.professionalMode = false,
     this.keepScreenOn = false,
     this.allowRotation = true,
@@ -27,6 +30,8 @@ final class AppSettings {
   final AppLanguagePreference languagePreference;
   final CatAppearance catAppearance;
   final Set<CatMood> disabledCatMoods;
+  final bool isPro;
+  final KeySoundStyle keySoundStyle;
   final bool professionalMode;
   final bool keepScreenOn;
   final bool allowRotation;
@@ -38,10 +43,21 @@ final class AppSettings {
   final bool featureTourCompleted;
 
   bool get thousandsSeparator =>
-      numberGroupingStyle != NumberGroupingStyle.none;
+      effectiveNumberGroupingStyle != NumberGroupingStyle.none;
+
+  bool get effectiveKeepScreenOn => isPro && keepScreenOn;
+
+  KeySoundStyle get effectiveKeySoundStyle =>
+      isPro ? keySoundStyle : KeySoundStyle.classic;
+
+  NumberGroupingStyle get effectiveNumberGroupingStyle =>
+      isPro ? numberGroupingStyle : NumberGroupingStyle.commaDot;
+
+  Set<CatMood> get effectiveDisabledCatMoods =>
+      isPro ? disabledCatMoods : const <CatMood>{};
 
   bool isCatMoodEnabled(CatMood mood) =>
-      mood.isBaseMood || !disabledCatMoods.contains(mood);
+      mood.isBaseMood || !effectiveDisabledCatMoods.contains(mood);
 
   bool get anyReactiveCatMoodEnabled =>
       CatMood.reactiveMoods.any(isCatMoodEnabled);
@@ -57,6 +73,8 @@ final class AppSettings {
     AppLanguagePreference? languagePreference,
     CatAppearance? catAppearance,
     Set<CatMood>? disabledCatMoods,
+    bool? isPro,
+    KeySoundStyle? keySoundStyle,
     bool? professionalMode,
     bool? keepScreenOn,
     bool? allowRotation,
@@ -72,6 +90,8 @@ final class AppSettings {
       languagePreference: languagePreference ?? this.languagePreference,
       catAppearance: catAppearance ?? this.catAppearance,
       disabledCatMoods: disabledCatMoods ?? this.disabledCatMoods,
+      isPro: isPro ?? this.isPro,
+      keySoundStyle: keySoundStyle ?? this.keySoundStyle,
       professionalMode: professionalMode ?? this.professionalMode,
       keepScreenOn: keepScreenOn ?? this.keepScreenOn,
       allowRotation: allowRotation ?? this.allowRotation,
@@ -92,6 +112,8 @@ final class AppSettings {
             other.languagePreference == languagePreference &&
             other.catAppearance == catAppearance &&
             _setEquals(other.disabledCatMoods, disabledCatMoods) &&
+            other.isPro == isPro &&
+            other.keySoundStyle == keySoundStyle &&
             other.professionalMode == professionalMode &&
             other.keepScreenOn == keepScreenOn &&
             other.allowRotation == allowRotation &&
@@ -109,6 +131,8 @@ final class AppSettings {
     languagePreference,
     catAppearance,
     Object.hashAllUnordered(disabledCatMoods),
+    isPro,
+    keySoundStyle,
     professionalMode,
     keepScreenOn,
     allowRotation,

@@ -797,13 +797,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAboutTitle.
   ///
   /// In es, this message translates to:
-  /// **'Catculadora • 100 % Gratis y Offline'**
+  /// **'Catculadora • Sin anuncios y Offline'**
   String get settingsAboutTitle;
 
   /// No description provided for @settingsAboutSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Sin anuncios, sin compras integradas y sin conexión a internet.'**
+  /// **'Sin anuncios ni suscripciones. Cálculos 100 % offline con actualización Pro opcional de pago único.'**
   String get settingsAboutSubtitle;
 
   /// No description provided for @catSettingsColorTitle.
@@ -1073,7 +1073,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingStepWelcomeSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Tu calculadora exacta, 100 % gratuita y sin conexión, acompañada por un gato interactivo que reacciona a tus resultados.'**
+  /// **'Tu calculadora exacta, sin anuncios y de cálculo 100 % offline, acompañada por un gato interactivo que reacciona a tus resultados.'**
   String get onboardingStepWelcomeSubtitle;
 
   /// No description provided for @onboardingStepFeaturesTitle.
@@ -1115,7 +1115,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBadgeFree.
   ///
   /// In es, this message translates to:
-  /// **'Gratis y sin anuncios'**
+  /// **'Sin anuncios'**
   String get onboardingBadgeFree;
 
   /// No description provided for @onboardingPreviewModes.
@@ -1505,6 +1505,240 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'¡Completado! La memoria volvió a 0.'**
   String get memoryGuideStep5Feedback;
+
+  /// No description provided for @proBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'PRO'**
+  String get proBadge;
+
+  /// No description provided for @proScreenTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Catculadora Pro'**
+  String get proScreenTitle;
+
+  /// No description provided for @proHeroSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Un solo pago para siempre. Sin anuncios, sin suscripciones y funciona 100 % offline una vez desbloqueado.'**
+  String get proHeroSubtitle;
+
+  /// No description provided for @proActiveBannerTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Catculadora Pro activo!'**
+  String get proActiveBannerTitle;
+
+  /// No description provided for @proActiveBannerSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes todas las funciones Pro desbloqueadas para siempre. ¡Gracias por apoyar el proyecto!'**
+  String get proActiveBannerSubtitle;
+
+  /// No description provided for @proBuyButtonWithPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloquear Pro • {price}'**
+  String proBuyButtonWithPrice(String price);
+
+  /// No description provided for @proBuyButtonDefault.
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloquear Catculadora Pro (pago único)'**
+  String get proBuyButtonDefault;
+
+  /// No description provided for @proRestoreButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Restaurar compras'**
+  String get proRestoreButton;
+
+  /// No description provided for @proOneTimeNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago único mediante Google Play • Sin suscripciones ni cargos recurrentes.'**
+  String get proOneTimeNote;
+
+  /// No description provided for @proStoreUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'Google Play no está disponible en este momento. Conéctate a internet para comprar o restaurar.'**
+  String get proStoreUnavailable;
+
+  /// No description provided for @proProductNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'El producto Catculadora Pro aún no está publicado en Google Play Console.'**
+  String get proProductNotFound;
+
+  /// No description provided for @proPurchasePending.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu compra está pendiente de confirmación en Google Play.'**
+  String get proPurchasePending;
+
+  /// No description provided for @proPurchaseCancelled.
+  ///
+  /// In es, this message translates to:
+  /// **'Compra cancelada.'**
+  String get proPurchaseCancelled;
+
+  /// No description provided for @proPurchaseError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo completar la compra. Inténtalo de nuevo.'**
+  String get proPurchaseError;
+
+  /// No description provided for @proPurchaseUnlocked.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Listo! Catculadora Pro desbloqueado.'**
+  String get proPurchaseUnlocked;
+
+  /// No description provided for @proFeatureCoatsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'4 pelajes extra de gato'**
+  String get proFeatureCoatsTitle;
+
+  /// No description provided for @proFeatureCoatsDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloquea Naranja, Gris, Siamés y Calicó además de Negro y Blanco.'**
+  String get proFeatureCoatsDesc;
+
+  /// No description provided for @proFeatureHistoryTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial ilimitado y búsqueda'**
+  String get proFeatureHistoryTitle;
+
+  /// No description provided for @proFeatureHistoryDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Accede a todos tus cálculos guardados y busca al instante sin límite de 10.'**
+  String get proFeatureHistoryDesc;
+
+  /// No description provided for @proFeatureMoodsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Control de estados del gato'**
+  String get proFeatureMoodsTitle;
+
+  /// No description provided for @proFeatureMoodsDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Activa o desactiva cada estado reactivo individualmente o todos juntos.'**
+  String get proFeatureMoodsDesc;
+
+  /// No description provided for @proFeatureSoundsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sonidos personalizables de teclas'**
+  String get proFeatureSoundsTitle;
+
+  /// No description provided for @proFeatureSoundsDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambia el sonido de las teclas entre Clásico, Suave, Mecánico y Marimba.'**
+  String get proFeatureSoundsDesc;
+
+  /// No description provided for @proFeatureFormattingTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'5 estilos de formato numérico'**
+  String get proFeatureFormattingTitle;
+
+  /// No description provided for @proFeatureFormattingDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Personaliza separadores de miles y decimales (1,234.56, 1.234,56, 1 234.56 y más).'**
+  String get proFeatureFormattingDesc;
+
+  /// No description provided for @proFeatureScreenAwakeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantener pantalla encendida'**
+  String get proFeatureScreenAwakeTitle;
+
+  /// No description provided for @proFeatureScreenAwakeDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Evita que la pantalla se apague durante sesiones largas de cálculo.'**
+  String get proFeatureScreenAwakeDesc;
+
+  /// No description provided for @settingsProCardTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Catculadora Pro'**
+  String get settingsProCardTitle;
+
+  /// No description provided for @settingsProCardActiveSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloqueado • Todas las funciones Pro activas'**
+  String get settingsProCardActiveSubtitle;
+
+  /// No description provided for @settingsProCardLockedSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago único • Pelajes extra, sonidos, historial ilimitado y más'**
+  String get settingsProCardLockedSubtitle;
+
+  /// No description provided for @audioKeySoundStyleTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sonido de las teclas'**
+  String get audioKeySoundStyleTitle;
+
+  /// No description provided for @audioKeySoundStyleSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el estilo de clic 100 % offline (Clásico gratis; más estilos en Pro)'**
+  String get audioKeySoundStyleSubtitle;
+
+  /// No description provided for @keySoundClassic.
+  ///
+  /// In es, this message translates to:
+  /// **'Clásico'**
+  String get keySoundClassic;
+
+  /// No description provided for @keySoundSoft.
+  ///
+  /// In es, this message translates to:
+  /// **'Suave'**
+  String get keySoundSoft;
+
+  /// No description provided for @keySoundMechanical.
+  ///
+  /// In es, this message translates to:
+  /// **'Mecánico'**
+  String get keySoundMechanical;
+
+  /// No description provided for @keySoundMarimba.
+  ///
+  /// In es, this message translates to:
+  /// **'Marimba'**
+  String get keySoundMarimba;
+
+  /// No description provided for @historyProSearchLockedHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Búsqueda de historial (Pro)'**
+  String get historyProSearchLockedHint;
+
+  /// No description provided for @historyFreeLimitBanner.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrando los últimos {limit} cálculos. Desbloquea historial ilimitado y búsqueda con Pro.'**
+  String historyFreeLimitBanner(int limit);
+
+  /// No description provided for @historyUnlockProAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver Pro'**
+  String get historyUnlockProAction;
 }
 
 class _AppLocalizationsDelegate

@@ -364,10 +364,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsPrivacyCopyFallback => 'ブラウザを開けませんでした。リンクをコピーしました。';
 
   @override
-  String get settingsAboutTitle => 'Catculadora • 完全無料＆オフライン';
+  String get settingsAboutTitle => 'Catculadora • 広告なし＆オフライン';
 
   @override
-  String get settingsAboutSubtitle => '広告なし・課金なし・インターネット接続不要。';
+  String get settingsAboutSubtitle =>
+      '広告・サブスクなし。計算は100%オフライン、買い切りのProアップグレードに対応。';
 
   @override
   String get catSettingsColorTitle => '猫の毛色';
@@ -509,7 +510,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get onboardingStepWelcomeSubtitle =>
-      '完全無料・オフラインで正確な電卓。結果に反応するかわいい猫と楽しく計算できます。';
+      '広告なし・100%オフラインで正確な電卓。結果に反応するかわいい猫と楽しく計算できます。';
 
   @override
   String get onboardingStepFeaturesTitle => '正確さと使いやすさを両立';
@@ -532,7 +533,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onboardingBadgeOffline => '100% オフライン';
 
   @override
-  String get onboardingBadgeFree => '無料＆広告なし';
+  String get onboardingBadgeFree => '広告なし';
 
   @override
   String get onboardingPreviewModes => '基本 • 関数';
@@ -749,4 +750,128 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get memoryGuideStep5Feedback => '完了！メモリが 0 に戻りました。';
+
+  @override
+  String get proBadge => 'PRO';
+
+  @override
+  String get proScreenTitle => 'Catculadora Pro';
+
+  @override
+  String get proHeroSubtitle => '1回限りの買い切り。広告もサブスクもなく、解除後は100%オフラインで利用できます。';
+
+  @override
+  String get proActiveBannerTitle => 'Catculadora Pro 有効！';
+
+  @override
+  String get proActiveBannerSubtitle => 'すべてのPro機能が永久に利用可能です。ご支援ありがとうございます！';
+
+  @override
+  String proBuyButtonWithPrice(String price) {
+    return 'Proを解除 • $price';
+  }
+
+  @override
+  String get proBuyButtonDefault => 'Catculadora Pro を解除（買い切り）';
+
+  @override
+  String get proRestoreButton => '購入を復元';
+
+  @override
+  String get proOneTimeNote => 'Google Playでの1回限りの購入 • サブスクリプションや継続課金はありません。';
+
+  @override
+  String get proStoreUnavailable =>
+      '現在Google Playに接続できません。購入・復元にはインターネット接続が必要です。';
+
+  @override
+  String get proProductNotFound =>
+      'Catculadora Pro は Google Play Console でまだ公開されていません。';
+
+  @override
+  String get proPurchasePending => 'Google Playで購入の確認を待っています。';
+
+  @override
+  String get proPurchaseCancelled => '購入がキャンセルされました。';
+
+  @override
+  String get proPurchaseError => '購入を完了できませんでした。もう一度お試しください。';
+
+  @override
+  String get proPurchaseUnlocked => '完了！Catculadora Pro が解除されました。';
+
+  @override
+  String get proFeatureCoatsTitle => '追加の猫カラー4種類';
+
+  @override
+  String get proFeatureCoatsDesc => '黒・白に加えて茶トラ・グレー・シャム・三毛を解除できます。';
+
+  @override
+  String get proFeatureHistoryTitle => '無制限の履歴と検索';
+
+  @override
+  String get proFeatureHistoryDesc => '10件制限を解除し、すべての履歴表示と瞬時検索が使えます。';
+
+  @override
+  String get proFeatureMoodsTitle => '猫のリアクション管理';
+
+  @override
+  String get proFeatureMoodsDesc => '各リアクションを個別または一括でオン・オフできます。';
+
+  @override
+  String get proFeatureSoundsTitle => 'キー操作音のカスタマイズ';
+
+  @override
+  String get proFeatureSoundsDesc => 'クラシック・ソフト・メカニカル・マリンバからキー音を選べます。';
+
+  @override
+  String get proFeatureFormattingTitle => '5種類の数値表示形式';
+
+  @override
+  String get proFeatureFormattingDesc =>
+      '桁区切りと小数点を自由に設定できます（1,234.56 / 1.234,56 / 1 234.56など）。';
+
+  @override
+  String get proFeatureScreenAwakeTitle => '画面をオンのまま維持';
+
+  @override
+  String get proFeatureScreenAwakeDesc => '長時間の計算中でも画面が消灯しないようにします。';
+
+  @override
+  String get settingsProCardTitle => 'Catculadora Pro';
+
+  @override
+  String get settingsProCardActiveSubtitle => '解除済み • すべてのPro機能が有効';
+
+  @override
+  String get settingsProCardLockedSubtitle => '買い切り • 猫カラー・キー音・無制限履歴など';
+
+  @override
+  String get audioKeySoundStyleTitle => 'キー操作音のスタイル';
+
+  @override
+  String get audioKeySoundStyleSubtitle => '100%オフラインのクリック音を選択（クラシックは無料、他はPro）';
+
+  @override
+  String get keySoundClassic => 'クラシック';
+
+  @override
+  String get keySoundSoft => 'ソフト';
+
+  @override
+  String get keySoundMechanical => 'メカニカル';
+
+  @override
+  String get keySoundMarimba => 'マリンバ';
+
+  @override
+  String get historyProSearchLockedHint => '履歴検索（Pro）';
+
+  @override
+  String historyFreeLimitBanner(int limit) {
+    return '直近$limit件を表示中。Proで無制限の履歴と検索を解除できます。';
+  }
+
+  @override
+  String get historyUnlockProAction => 'Proを見る';
 }

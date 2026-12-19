@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/monetization/pro_policy.dart';
 import '../../../../core/platform/platform.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../cat_companion/data/cat_asset_registry.dart';
 import '../../../cat_companion/presentation/widgets/cat_avatar_widget.dart';
+import '../../../pro/pro.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
 
 /// Panel interactivo del Paso 3 que permite elegir en vivo el color de gato,
@@ -67,6 +69,8 @@ class OnboardingPersonalizePanel extends ConsumerWidget {
                 .map((coat) {
                   final palette = CatAssetRegistry.paletteFor(coat);
                   final isSelected = settings.catAppearance == coat;
+                  final isLocked =
+                      !settings.isPro && !ProPolicy.isCatCoatFree(coat);
                   return ChoiceChip(
                     key: ValueKey('onboarding_cat_${coat.name}'),
                     selected: isSelected,
@@ -80,12 +84,32 @@ class OnboardingPersonalizePanel extends ConsumerWidget {
                         border: Border.all(color: colorScheme.outline),
                       ),
                     ),
-                    label: Text(l10n.catCoatShort(coat)),
+                    label: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(l10n.catCoatShort(coat)),
+                        if (isLocked) ...[
+                          const SizedBox(width: 4),
+                          Icon(
+                            Icons.lock_outline_rounded,
+                            size: 12,
+                            color: colorScheme.primary,
+                          ),
+                        ],
+                      ],
+                    ),
                     onSelected: (_) {
                       haptics.trigger(
                         CatHapticType.digit,
                         enabled: settings.hapticsEnabled,
                       );
+                      if (isLocked) {
+                        openProUpgradeScreen(
+                          context,
+                          highlightedFeature: ProFeature.extraCatCoats,
+                        );
+                        return;
+                      }
                       controller.setCatAppearance(coat);
                     },
                   );

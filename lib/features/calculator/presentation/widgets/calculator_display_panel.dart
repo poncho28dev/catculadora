@@ -30,7 +30,7 @@ class CalculatorDisplayPanel extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final calcState = ref.watch(calculatorControllerProvider);
     final groupingStyle = ref.watch(
-      settingsControllerProvider.select((s) => s.numberGroupingStyle),
+      settingsControllerProvider.select((s) => s.effectiveNumberGroupingStyle),
     );
     final professionalMode = ref.watch(
       settingsControllerProvider.select((s) => s.professionalMode),

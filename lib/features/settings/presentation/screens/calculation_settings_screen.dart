@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/math_engine/models/angle_unit.dart';
+import '../../../../core/monetization/pro_policy.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../calculator/presentation/providers/calculator_controller.dart';
+import '../../../pro/pro.dart';
 import '../../domain/entities/number_grouping_style.dart';
 import '../providers/settings_providers.dart';
 
@@ -22,10 +24,8 @@ class CalculationSettingsScreen extends ConsumerWidget {
     final colorScheme = theme.colorScheme;
     final l10n = context.l10n;
 
-    final formattedSample = formatter(
-      '1234567.89',
-      style: settings.numberGroupingStyle,
-    );
+    final activeGroupingStyle = settings.effectiveNumberGroupingStyle;
+    final formattedSample = formatter('1234567.89', style: activeGroupingStyle);
 
     return PopScope(
       child: Scaffold(
@@ -97,6 +97,10 @@ class CalculationSettingsScreen extends ConsumerWidget {
                                   style: theme.textTheme.titleMedium,
                                 ),
                               ),
+                              if (!settings.isPro) ...[
+                                const SizedBox(width: 6),
+                                const ProBadge(compact: true),
+                              ],
                               const SizedBox(width: 8),
                               Container(
                                 padding: const EdgeInsets.symmetric(
@@ -129,9 +133,7 @@ class CalculationSettingsScreen extends ConsumerWidget {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            l10n.groupingDescription(
-                              settings.numberGroupingStyle,
-                            ),
+                            l10n.groupingDescription(activeGroupingStyle),
                             style: theme.textTheme.bodyMedium,
                           ),
                           const SizedBox(height: 12),
@@ -140,22 +142,46 @@ class CalculationSettingsScreen extends ConsumerWidget {
                             runSpacing: 8,
                             children: NumberGroupingStyle.values
                                 .map((style) {
+                                  final isLocked =
+                                      !settings.isPro &&
+                                      !ProPolicy.isGroupingStyleFree(style);
                                   return ChoiceChip(
                                     key: ValueKey(
                                       'grouping_style_${style.name}',
                                     ),
-                                    selected:
-                                        settings.numberGroupingStyle == style,
-                                    label: Text(
-                                      style.label,
-                                      style: AppTypography.numericStyle(
-                                        fontSize: 13,
-                                        color: colorScheme.onSurface,
-                                        useGoogleFonts: false,
-                                      ),
+                                    selected: activeGroupingStyle == style,
+                                    label: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          style.label,
+                                          style: AppTypography.numericStyle(
+                                            fontSize: 13,
+                                            color: colorScheme.onSurface,
+                                            useGoogleFonts: false,
+                                          ),
+                                        ),
+                                        if (isLocked) ...[
+                                          const SizedBox(width: 4),
+                                          Icon(
+                                            Icons.lock_outline_rounded,
+                                            size: 13,
+                                            color: colorScheme.primary,
+                                          ),
+                                        ],
+                                      ],
                                     ),
-                                    onSelected: (_) => controller
-                                        .setNumberGroupingStyle(style),
+                                    onSelected: (_) {
+                                      if (isLocked) {
+                                        openProUpgradeScreen(
+                                          context,
+                                          highlightedFeature:
+                                              ProFeature.numberGroupingStyles,
+                                        );
+                                        return;
+                                      }
+                                      controller.setNumberGroupingStyle(style);
+                                    },
                                   );
                                 })
                                 .toList(growable: false),

@@ -2,10 +2,11 @@
 
 ## 1. Objetivos y Alcance
 
-El módulo `lib/core/math_engine/` es un paquete **Dart puro** (cero imports de `flutter`), determinista, inmutable y completamente cubierto por pruebas unitarias. Garantiza:
-1. **Aritmética decimal exacta** para operaciones básicas (`0.1 + 0.2 == 0.3`, `1.15 * 100 == 115`, `0.3 - 0.1 == 0.2`).
-2. **Evaluación PEMDAS estricta** con soporte para funciones científicas, constantes, paréntesis anidados, operadores unarios y multiplicación implícita.
-3. **Cero excepciones no controladas:** toda entrada retorna un `MathResult` sellado (`MathSuccess` o `MathError`).
+El módulo `lib/core/math_engine/` es un paquete **Dart puro** (cero imports de `package:flutter`), determinista, inmutable y cubierto por pruebas unitarias. Garantiza:
+1. **Aritmética racional y decimal exacta** en operaciones algebraicas e intermedias (`0.1 + 0.2 == 0.3`, `0.3 - 0.1 == 0.2`, `19.99 * 3 == 59.97`, `(1 ÷ 3) × 3 == 1`).
+2. **Evaluación PEMDAS estricta** con funciones científicas, constantes, paréntesis anidados, operadores unarios y multiplicación implícita.
+3. **Funciones trascendentes sin redondeo prematuro** (`sin(0.00000000001°) × 10¹³ ≈ 1.74532925199433`).
+4. **Cero excepciones no controladas:** toda entrada retorna un `MathResult` sellado (`MathSuccess` o `MathError`).
 
 ---
 
@@ -16,8 +17,8 @@ flowchart LR
     Input["String expresión + AngleUnit"] --> Normalizer["InputNormalizer (símbolos Unicode -> internos)"]
     Normalizer --> Lexer["Lexer / Tokenizer"]
     Lexer --> ImplicitMul["ImplicitMultiplicationPass (2π -> 2*π)"]
-    ImplicitMul --> Parser["Recursive Descent Parser (PEMDAS -> AST)"]
-    Parser --> Evaluator["AstEvaluator (Decimal + Trascendentes controladas)"]
+    ImplicitMul --> Parser["RecursiveDescentParser (PEMDAS -> AST)"]
+    Parser --> Evaluator["AstEvaluator (Rational exacto + Trascendentes -> Decimal)"]
     Evaluator --> Formatter["NumberFormatter (limpieza ceros, notación científica)"]
     Formatter --> Output["MathResult (MathSuccess | MathError)"]
 ```
@@ -43,57 +44,58 @@ primary        := NUMBER
 ```
 
 ### Reglas Especiales de Sintaxis
-1. **Normalización de símbolos de entrada:**
+1. **Normalización de símbolos de entrada (`InputNormalizer`):**
    - `×`, `·` → `*`
    - `÷` → `/`
    - `−` (minus sign U+2212) → `-`
    - `pi`, `PI`, `π` → constante `π`
-   - `,` → si el usuario pega números, se rechaza o se trata consistentemente según configuración (en el motor base el separador decimal canónico es `.`).
-2. **Multiplicación implícita soportada:**
+   - Separador decimal canónico del motor: `.` (el formato regional con comas/espacios se aplica únicamente en la capa de presentación mediante `FormatDisplayNumberUseCase`).
+2. **Multiplicación implícita (`ImplicitMultiplicationPass`):**
    - Número seguido de constante, función o `(`: `2π`, `3sin(30)`, `2(3+4)` → `2 * π`, `3 * sin(30)`, `2 * (3+4)`.
    - `)` seguido de número, constante, función o `(`: `(2+3)(4+5)`, `(2)3`, `(2)π`.
    - Constante seguida de constante, función o `(`: `πe`, `2π(3)`.
    - Postfijo (`!`, `%`) seguido de número, constante, función o `(`: `3!2` → `3! * 2`.
 3. **Semántica del operador `%` (Porcentaje):**
-   - **Porcentaje directo / postfijo:** `50%` = `0.5`, `200 * 15%` = `30`, `200 / 50%` = `400`.
-   - **Porcentaje relativo en suma/resta (comportamiento esperado en calculadoras modernas):**
+   - **Porcentaje directo / postfijo:** `50% = 0.5`, `200 * 15% = 30`, `200 / 50% = 400`.
+   - **Porcentaje relativo en suma/resta:**
      - `A + B%` se evalúa como `A + (A * B / 100)` (ej.: `200 + 10% = 220`).
      - `A - B%` se evalúa como `A - (A * B / 100)` (ej.: `200 - 15% = 170`).
-     - Si `B%` está entre paréntesis explícitos (`200 + (10%)`), se evalúa como porcentaje directo (`200.1`).
-     - Esta regla debe documentarse claramente y cubrirse con tests específicos.
-4. **Auto-cierre de paréntesis en vista previa (opcional y explícito):**
-   - En modo *live preview* (`autoCloseParentheses: true`), los paréntesis abiertos sin cerrar al final (ej. `sin(30`) pueden cerrarse implícitamente para ofrecer una vista previa útil; en evaluación estricta o con paréntesis sobrantes (`2+3)`) se devuelve `MathErrorType.unbalancedParentheses`.
+     - Si `B%` está entre paréntesis explícitos (`200 + (10%)`), el parser lo envuelve en `GroupedNode` y se evalúa como porcentaje directo (`200.1`).
+4. **Auto-cierre de paréntesis en vista previa:**
+   - Con `autoCloseParentheses: true` (usado en vista previa en vivo), los paréntesis abiertos sin cerrar al final (ej. `sin(30`) se cierran implícitamente para ofrecer vista previa inmediata; con `autoCloseParentheses: false` o paréntesis de cierre sobrantes (`2+3)`), retorna `MathErrorType.unbalancedParentheses`.
 
 ---
 
-## 4. Estrategia de Precisión (Decimal Exacto + Funciones Científicas)
+## 4. Estrategia de Precisión (`Rational` Exacto + `Decimal`)
 
-### 4.1 Operaciones Exactas con `package:decimal`
-- **Suma (`+`), Resta (`-`), Multiplicación (`*`):** 100 % exactas usando `Decimal`.
-- **División (`/`):** Usa `Rational` (`a / b`) y convierte a `Decimal` con precisión máxima de **16 dígitos significativos / hasta 15 decimales** (`scaleOnInfinitePrecision: 15`), eliminando ceros finales innecesarios (`1 / 4 = 0.25`, `1 / 3 = 0.333333333333333`).
-- **Potencia entera (`a ^ n` donde `n` es entero en `[-1000, 1000]`):** Se calcula con `Decimal.pow(n)` / `Rational.pow(n)` para preservar exactitud decimal (ej. `0.1 ^ 2 == 0.01`, `10 ^ -2 == 0.01`), controlando previamente el tamaño estimado de dígitos para prevenir desbordamientos de memoria.
+### 4.1 Evaluación Interna en `Rational` (`package:rational` + `package:decimal`)
+- **Suma (`+`), Resta (`-`), Multiplicación (`*`) y División (`/`):** se evalúan internamente como fracciones racionales exactas (`Rational`), evitando truncamientos intermedios (por ejemplo, `(1 ÷ 3) × 3 == 1` exacto).
+- **Guarda de crecimiento (`_guardAndCheckBounds`):** para cadenas muy largas de operaciones que pudieran disparar el tamaño de numerador/denominador `BigInt`, si alguno supera `2000` bits (`_maxRationalBits`), se compacta manteniendo `30` dígitos decimales intermedios (`_intermediateGuardScale = 30`).
+- **Conversión final a `Decimal` (`_rationalToFinalDecimal`):**
+  - Si el resultado racional tiene representación decimal finita (`hasFinitePrecision`), se convierte exactamente sin pérdida.
+  - Si es un decimal periódico (ej. `1 ÷ 3` o `2 ÷ 3`), se redondea con **redondeo estándar *half-away-from-zero*** a **15 decimales** (`_finalDecimalScale = 15`), o con escala dinámica `max(15, -approxExp + 12)` para valores periódicos muy pequeños (`|x| < 1e-6`) para preservar cifras significativas.
+- **Potencia entera (`a ^ n` con `|n| <= 1000`):** se calcula de forma exacta con `Rational.pow(n)` tras estimar la magnitud logarítmica para prevenir desbordamiento (`1e308`).
 - **Factorial (`n!`):**
-  - Solo válido para enteros no negativos (`n >= 0` y `n == n.truncate()`).
-  - Límite superior: `n <= 170` (por encima supera rango seguro y retorna `MathErrorType.overflow`).
-  - Se calcula exactamente con `BigInt` → `Decimal.fromBigInt(...)` (ej. `20! = 2432902008176640000` exacto sin pérdida de precisión).
+  - Solo válido para enteros no negativos (`n >= 0` y `n.isInteger`).
+  - Límite superior: `n <= 170` (`171!` retorna `MathErrorType.overflow`).
+  - Calculado con `BigInt` exacto → `Rational(acc)` (`20! = 2432902008176640000`, `170! ≈ 7.257415615E306`).
 
 ### 4.2 Funciones Trascendentes y Raíces (`sin`, `cos`, `tan`, `ln`, `log`, `√`, `x^y` fraccionario)
-- **Conversión angular (`DEG` vs `RAD`):**
-  - En modo `DEG`, normalizar el ángulo módulo `360°` antes de convertir a radianes.
-  - **Valores exactos en ángulos notables (en `DEG`):**
-    - `sin(0°)`, `sin(180°)` → `0` exacto.
-    - `sin(90°)` → `1`, `sin(270°)` → `-1`.
-    - `sin(30°)`, `sin(150°)` → `0.5`; `sin(210°)`, `sin(330°)` → `-0.5`.
-    - `cos(90°)`, `cos(270°)` → `0` exacto.
-    - `cos(0°)` → `1`, `cos(180°)` → `-1`.
-    - `cos(60°)`, `cos(300°)` → `0.5`; `cos(120°)`, `cos(240°)` → `-0.5`.
-    - `tan(0°)`, `tan(180°)` → `0`; `tan(45°)`, `tan(225°)` → `1`; `tan(135°)`, `tan(315°)` → `-1`.
-    - `tan(90°)`, `tan(270°)` → `MathErrorType.domainError` (asíntota).
+- **Ángulos en `DEG`:**
+  - El ángulo se normaliza exactamente módulo `360°` en `Rational`.
+  - **Valores exactos simbólicos en ángulos notables:**
+    - `sin(0°)`, `sin(180°)` → `0`; `sin(90°)` → `1`; `sin(270°)` → `-1`; `sin(30°)`, `sin(150°)` → `0.5`; `sin(210°)`, `sin(330°)` → `-0.5`.
+    - `cos(90°)`, `cos(270°)` → `0`; `cos(0°)` → `1`; `cos(180°)` → `-1`; `cos(60°)`, `cos(300°)` → `0.5`; `cos(120°)`, `cos(240°)` → `-0.5`.
+    - `tan(0°)`, `tan(180°)` → `0`; `tan(45°)`, `tan(225°)` → `1`; `tan(135°)`, `tan(315°)` → `-1`; `tan(90°)`, `tan(270°)` → `MathErrorType.domainError` (asíntota).
+  - **Sin aplastamiento prematuro a cero:** dado que todos los ceros exactos en grados se resuelven simbólicamente, ángulos diminutos (ej. `sin(0.00000000001°)`) nunca se redondean a `0`.
+- **Ángulos en `RAD`:**
+  - `sin(0) = 0`, `cos(0) = 1`, `tan(0) = 0` exactos.
+  - La limpieza de residuo flotante (`_radianRootEpsilon = 1e-14`) se aplica en `sin`/`tan` únicamente cuando `|rad| >= 1.0` (para limpiar múltiplos de `π` como `sin(π) ≈ 0` sin destruir ángulos diminutos cercanos a `0`). En `cos`, limpia residuos `< 1e-14` y en `tan` lanza `domainError` si `|cos(rad)| < 1e-14`.
 - **Constantes:**
   - `π`: `Decimal.parse('3.141592653589793')`
   - `e`: `Decimal.parse('2.718281828459045')`
-- **Redondeo de retorno desde `double`:**
-  - Los resultados de `dart:math` (`sin`, `cos`, `tan`, `ln`, `log`, `sqrt`, `pow`) se verifican contra `isNaN` e `isInfinite`, se normalizan a **12 dígitos significativos** (eliminando artefactos tipo `0.9999999999999999` o `1.2246e-16` cuando `|x| < 1e-12` cerca de cero) y se convierten a `Decimal` limpio.
+- **Retorno desde `double` (`_fromDouble`):**
+  - Valida `isNaN` (`domainError`) e `isInfinite` (`overflow`) y convierte con `value.toStringAsPrecision(15)` a `Decimal` → `Rational`.
 
 ---
 
@@ -113,7 +115,7 @@ final class MathSuccess extends MathResult {
 
   final Decimal value;
   final String formatted;
-  final bool isLargeMagnitude; // true si |value| >= 1e6 o notación científica -> gato sorprendido
+  final bool isLargeMagnitude; // true si |value| >= 1,000,000 -> gato sorprendido
 }
 
 final class MathError extends MathResult {
@@ -133,27 +135,26 @@ enum MathErrorType {
   syntaxError,
   unbalancedParentheses,
   divisionByZero,
-  domainError,       // sqrt(-1), ln(0), log(-5), tan(90°), (-2)!, 2.5!, 0^0 opcional / 0^-1
-  overflow,          // > 1e100, factorial > 170, potencia desbordada
+  domainError,
+  overflow,
 }
 ```
 
-### Política para Casos Límite Conocidos
-- `x / 0` → `MathErrorType.divisionByZero`.
-- `0 ^ (-n)` → `MathErrorType.divisionByZero`.
-- `0 ^ 0` → `1` (convención estándar en calculadoras científicas y combinatoria) o documentado explícitamente: **adoptamos `0^0 = 1`** y lo validamos con test.
+### Política para Casos Límite
+- `x / 0` y `0 ^ (-n)` → `MathErrorType.divisionByZero`.
+- `0 ^ 0` → `1` (convención estándar validada con pruebas).
 - `√(x)` con `x < 0` → `MathErrorType.domainError`.
 - `ln(x)` o `log(x)` con `x <= 0` → `MathErrorType.domainError`.
 - `(-2) ^ 0.5` → `MathErrorType.domainError`.
 - `(-3)!` o `2.5!` → `MathErrorType.domainError`.
-- `171!` o `10^500` → `MathErrorType.overflow` (umbral máximo de magnitud de resultado: `1e308`, permitiendo hasta `170! ≈ 7.257E306` exacto con `BigInt`).
+- `171!` o `10^500` → `MathErrorType.overflow` (umbral máximo: `1e308`).
 
 ---
 
 ## 6. Formateo de Salida (`NumberFormatter`)
 
 - Elimina ceros decimales a la derecha (`3.500` → `3.5`, `4.0` → `4`).
-- Evita `-0` (si `value == Decimal.zero`, siempre se formatea como `0`).
-- **Notación estándar** para `0.0001 <= |value| < 1e12` (con separador de miles opcional en capa de presentación para lectura rápida sin alterar el valor crudo reutilizable).
-- **Notación científica limpia** (`1.23456789E15` o `1.23E-8`, usando `E` mayúscula para no colisionar con la constante de Euler `e`) cuando `|value| >= 1e12` o `0 < |value| < 1e-6`.
-- Flag `isLargeMagnitude`: se activa cuando `|value| >= 1e6` o se presenta en notación científica positiva, disparando el estado `CatMood.surprised` en la mascota.
+- Evita `-0` (`Decimal.zero` siempre se formatea como `0`).
+- **Notación estándar** para `1e-6 <= |value| < 1e12` (el agrupamiento de miles y el separador decimal preferido se aplican en UI vía `FormatDisplayNumberUseCase` sin alterar el valor crudo reutilizable).
+- **Notación científica limpia** (`1.23456789E15`, `2.5E-8`, hasta `10` cifras significativas con `E` mayúscula para no colisionar con la constante `e`) cuando `|value| >= 1e12` o `0 < |value| < 1e-6`.
+- Bandera `isLargeMagnitude`: `true` cuando `|value| >= 1,000,000`, disparando `CatMood.surprised`.

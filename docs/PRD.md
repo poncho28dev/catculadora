@@ -1,8 +1,8 @@
-# PRD — Catculador (Product Requirements Document)
+# PRD — Catculadora (Product Requirements Document)
 
 ## 1. Visión y Propósito del Producto
 
-**Catculador** es una aplicación nativa de calculadora para Android construida con Flutter que combina la precisión y fluidez de una calculadora moderna profesional con una estética **minimalista-kawaii de gatos**. Su objetivo es ofrecer una herramienta diaria confiable, rápida, accesible y visualmente encantadora, **100 % gratuita** (sin anuncios, suscripciones ni compras integradas) y **100 % offline** (privacidad total, sin permisos de red).
+**Catculadora** es una aplicación nativa de calculadora para Android construida con Flutter y Dart que combina la precisión y fluidez de una calculadora moderna profesional con una estética **minimalista-kawaii de gatos**. Su objetivo es ofrecer una herramienta diaria confiable, rápida, accesible y visualmente cuidada, **100 % gratuita** (sin anuncios, suscripciones ni compras integradas) y **100 % offline** (privacidad total, sin permisos de red).
 
 ---
 
@@ -10,20 +10,20 @@
 
 | Principio | Descripción |
 | :--- | :--- |
-| **Precisión sin concesiones** | Aritmética decimal exacta (`0.1 + 0.2 = 0.3`) y evaluación segura ante cualquier expresión. |
-| **Kawaii con criterio profesional** | Estética cuidada y minimalista; además incluye **Modo Profesional** para ocultar la mascota y adornos en entornos formales o exámenes. |
-| **Principio de Contraste Inverso** | La mascota contrasta siempre con el tema activo: **Gato Negro** en modo Claro, **Gato Blanco** en modo Oscuro. |
-| **Velocidad instantánea** | Las animaciones de la mascota jamás bloquean, retrasan ni interfieren con la pulsación de teclas o el cálculo. |
+| **Precisión sin concesiones** | Aritmética exacta con `Rational`/`Decimal` en pasos intermedios (`0.1 + 0.2 = 0.3`, `(1 ÷ 3) × 3 = 1`) y evaluación segura ante cualquier expresión. |
+| **Kawaii con criterio profesional** | Estética cuidada con 6 pelajes de gato seleccionables; además incluye **Modo Profesional** para ocultar la mascota y las decoraciones en entornos formales o exámenes. |
+| **Temas adaptables + Material You** | Paletas oficiales **Claro** (pastel cálido) y **Oscuro** (AMOLED lavanda), además de modo **Sistema** que adopta la paleta dinámica del sistema operativo en Android 12+. |
+| **Velocidad instantánea** | Las animaciones vectoriales de la mascota jamás bloquean, retrasan ni interfieren con la pulsación de teclas o el cálculo. |
 | **Adaptabilidad total** | Diseño 100 % responsive para teléfonos compactos, pantallas grandes, modo horizontal (*Landscape*), plegables y tablets. |
-| **Cero fricción / Cero monetización** | Sin pantallas de registro, sin red, sin banners, sin funciones bloqueadas. |
+| **Cero fricción / Cero monetización** | Sin cuentas, sin red, sin banners, sin funciones bloqueadas ni copias en la nube de los cálculos. |
 
 ---
 
 ## 3. Público Objetivo y Casos de Uso
 
-- **Estudiantes (secundaria, universidad):** Cálculos científicos (`sin`, `cos`, `tan`, `ln`, `log`, `√`, `x^y`, `!`, `DEG`/`RAD`), historial para revisar pasos y conversor de unidades.
-- **Uso diario personal:** Finanzas domésticas, porcentajes, memoria (`MC`, `MR`, `M+`, `M−`), conversiones rápidas de cocina/peso/temperatura/datos.
-- **Usuarios que valoran la estética y ergonomía:** Tema claro cálido pastel o tema oscuro/AMOLED cómodo para la vista nocturna, respuesta háptica sutil y sonidos opcionales.
+- **Estudiantes (secundaria, universidad):** Cálculos científicos (`sin`, `cos`, `tan`, `ln`, `log`, `√`, `x^y`, `!`, `DEG`/`RAD`), paréntesis en teclado básico y científico, e historial local para revisar operaciones.
+- **Uso diario personal:** Finanzas domésticas, porcentajes relativos inteligentes (`200 + 10% = 220`), funciones de memoria (`MC`, `MR`, `M+`, `M−`) con guía interactiva integrada.
+- **Usuarios que valoran la estética y ergonomía:** Tema claro pastel cálido, tema oscuro/AMOLED, paleta dinámica del sistema (Material You), pantalla encendida opcional, respuesta háptica sutil y sonidos offline.
 
 ---
 
@@ -31,78 +31,76 @@
 
 ### 4.1 Calculadora Básica y Científica (`calculator`)
 
-- **Alternancia fluida Básico ↔ Científico:** Botón dedicado en cabecera o panel expandible automático en pantallas anchas (`Expanded`).
-- **Teclado Básico:**
-  - Dígitos `0–9`, `00`, separador decimal `.`.
-  - Operadores aritméticos: `÷`, `×`, `−`, `+`, porcentaje `%`, igual `=`.
-  - Edición: `AC` (limpiar todo), `DEL` (borrar último token/carácter; pulsación prolongada limpia entrada actual).
-  - Memoria persistente en sesión: `MC` (limpiar memoria), `MR` (recuperar), `M+` (sumar resultado), `M−` (restar resultado), con indicador visual cuando la memoria contiene un valor distinto de `0`.
+- **Alternancia fluida Básico ↔ Científico:** Botón dedicado en cabecera (`Básica` / `Cient.`) o panel contextual lateral en pantallas anchas/horizontales.
+- **Teclado Básico (5×4 proporcional):**
+  - Fila 1: `AC` (limpiar todo), `( )` (paréntesis inteligente que abre o cierra según el contexto), `%` (porcentaje), `÷`.
+  - Fila 2: `7`, `8`, `9`, `×`.
+  - Fila 3: `4`, `5`, `6`, `−`.
+  - Fila 4: `1`, `2`, `3`, `+`.
+  - Fila 5: `.` (separador decimal), `0`, `⌫` (ícono de borrar último token/carácter; pulsación prolongada limpia todo), `=`.
+  - **Barra de memoria visible:** `MC` (limpiar memoria), `MR` (recuperar), `M+` (sumar), `M−` (restar), con indicador visual destacado cuando la memoria almacena un valor distinto de `0`.
 - **Teclado Científico:**
   - Trigonométricas: `sin`, `cos`, `tan` con selector explícito **`DEG` / `RAD`**.
   - Logarítmicas y raíces: `ln`, `log` (base 10), `√`.
   - Potencia y factorial: `x^y` (`^`), `!`.
   - Constantes y agrupación: `π`, `e`, `(`, `)`.
 - **Display Inteligente:**
-  - Expresión editable con desplazamiento horizontal fluido y fuente monoespaciada tabular (`JetBrains Mono`).
-  - **Vista previa en vivo:** muestra el resultado parcial en tiempo real mientras la expresión sea sintácticamente válida.
-  - Al pulsar `=`, el resultado se consolida, se registra en el historial local y permite encadenar la siguiente operación sobre ese resultado.
-  - Copiar resultado con pulsación prolongada sobre el display (con confirmación visual discreta).
+  - Expresión editable con desplazamiento horizontal fluido y tipografía monoespaciada tabular (`JetBrains Mono`).
+  - **Vista previa en vivo:** muestra el resultado parcial exacto en tiempo real mientras la expresión sea evaluable.
+  - Al pulsar `=`, el resultado se consolida, se registra en el historial local SQLite y permite encadenar la siguiente operación.
+  - **Copia rápida:** pulsación prolongada sobre el display para copiar el resultado al portapapeles con confirmación discreta.
 
 ### 4.2 Mascota Interactiva Desacoplada (`cat_companion`)
 
-- **Contraste Inverso Automático:**
-  - Tema Claro efectivo → **Gato Negro**.
-  - Tema Oscuro efectivo → **Gato Blanco**.
-- **Estados Emocionales Reactivos:**
+- **6 Pelajes Seleccionables Libremente (independientes del tema activo):**
+  - `Negro`, `Blanco`, `Naranja`, `Gris`, `Siamés` y `Calicó`.
+- **Estados Emocionales Reactivos (`CatMood`):**
   - `happy` (Feliz / Reposo activo): estado base y al completar cálculos normales.
-  - `confused` (Confundido): al ocurrir un error matemático (división por cero, dominio inválido, sintaxis incompleta).
-  - `sleepy` (Dormido): tras período de inactividad configurable (por defecto 35 segundos sin interacción).
-  - `surprised` (Sorprendido): al obtener resultados de gran magnitud (`|resultado| >= 1,000,000` o notación científica).
+  - `confused` (Confundido): al ocurrir un error matemático (división por cero, dominio inválido, sintaxis incompleta, desbordamiento).
+  - `sleepy` (Dormido): tras período de inactividad (35 segundos sin interacción).
+  - `surprised` (Sorprendido): al obtener resultados de gran magnitud (`|resultado| >= 1,000,000`).
   - `playful` (Juguetón): al tocar/acariciar al gato en pantalla (con respuesta háptica ligera y sonido suave opcional).
-- **Tecnología de Renderizado:** Preparado para archivos `.riv` (Rive State Machine) con **fallback vectorial SVG limpio y animado** operativo desde el día 1.
-- **Modo Profesional:** Al activarlo, la mascota se oculta completamente y su espacio se reasigna al área de cálculo.
+- **Renderizado Vectorial Ligero:** 100 % SVG vectorial nativo con microanimaciones (`flutter_animate`) aisladas en `RepaintBoundary` (sin binarios pesados de terceros).
+- **Modo Profesional:** Al activarlo, la mascota y las decoraciones kawaii se ocultan completamente y se suspende el temporizador de inactividad.
 
-### 4.3 Conversor de Unidades (`converter`)
-
-Conversión bidireccional instantánea usando aritmética `Decimal` exacta en 5 categorías:
-1. **Longitud:** mm, cm, m, km, pulgada (in), pie (ft), yarda (yd), milla (mi).
-2. **Peso / Masa:** mg, g, kg, tonelada métrica (t), onza (oz), libra (lb).
-3. **Temperatura:** Celsius (°C), Fahrenheit (°F), Kelvin (K).
-4. **Volumen:** mL, L, cm³, m³, cucharadita (tsp), cucharada (tbsp), taza (cup), onza líquida (fl oz), galón US (gal).
-5. **Datos Digitales:** bit (b), Byte (B), KB, MB, GB, TB (base decimal SI) y KiB, MiB, GiB, TiB (base binaria IEC).
-
-Incluye botón de intercambio rápido (*swap* `⇄`) entre unidad origen y destino, y envío del resultado a la calculadora.
-
-### 4.4 Historial Persistente Local (`history`)
+### 4.3 Historial Persistente Local (`history`)
 
 - Guardado automático en base de datos local SQLite al evaluar con `=`.
-- Cada entrada almacena: expresión original, resultado formateado, valor decimal normalizado, modo angular (`DEG`/`RAD`) y fecha/hora.
+- Cada entrada almacena: expresión original, resultado formateado, unidad angular (`DEG`/`RAD`) y fecha/hora.
 - **Búsqueda instantánea** por expresión o resultado.
 - **Reutilización directa:** tocar una entrada inserta su resultado o restaura la expresión en la calculadora.
-- Acciones de gestión: eliminar entrada individual (deslizar o botón) y vaciar historial completo con diálogo de confirmación.
+- **Borrado confiable y privado:** eliminar una entrada individual o vaciar todo el historial con confirmación; las lecturas en curso nunca restauran datos ya eliminados.
+
+### 4.4 Onboarding y Guías Interactivas (`onboarding`)
+
+- **Guía de bienvenida inicial (3 pasos):** se muestra en el primer arranque; permite acariciar al gato, conocer las funciones clave y personalizar tema/pelaje en vivo (puede omitirse y repetirse desde Ajustes).
+- **Recorrido de funciones (*Spotlight Tour*):** en la primera entrada a la calculadora resalta los 5 elementos clave (gato interactivo, alternancia Básico/Científico, display con copia rápida, barra de memoria, e Historial/Ajustes). Repetible desde Ajustes.
+- **Guía interactiva de memoria (`MC`, `MR`, `M+`, `M−`):** simulador práctico accesible desde Ajustes con 5 pasos guiados sobre un escenario cotidiano de gastos + modo de práctica libre.
 
 ### 4.5 Configuración (`settings`)
 
-- **Tema visual:** `Sistema`, `Claro` (Gato Negro), `Oscuro` (Gato Blanco).
-- **Modo Profesional:** interruptor para ocultar mascota y motivos decorativos kawaii.
-- **Sonidos:** activar/desactivar efectos sutiles offline (clic suave, maullido/ronroneo discreto en modo juguetón).
-- **Vibración (Háptica):** activar/desactivar retroalimentación táctil diferenciada por tipo de tecla.
-- **Preferencias de cálculo:** unidad angular por defecto (`DEG`/`RAD`) y separador de miles en display.
+Organizada en un menú principal limpio con **4 subpantallas dedicadas** (todas con soporte de *Predictive Back*):
+1. **Mascota y Color:** selección de los 6 pelajes de gato y conmutador de **Modo Profesional**.
+2. **Apariencia y Pantalla:** selector de tema (`Sistema` con paleta dinámica Material You en Android 12+, `Claro` crema cálido, `Oscuro` AMOLED lavanda) y opción **Mantener pantalla encendida**.
+3. **Sonido y Vibración:** activar/desactivar vibración háptica y efectos de sonido 100 % offline.
+4. **Cálculo y Formato:** unidad angular por defecto (`DEG`/`RAD`) y 5 estilos configurables de separador de miles y decimal (`1,234.56`, `1.234,56`, `1 234.56`, `1 234,56`, `1234.56`).
+
+Además incluye accesos directos para volver a ver la guía de bienvenida, repetir el recorrido de funciones, abrir la guía interactiva de memoria y consultar la **Política de privacidad** en el navegador externo (`https://poncho28dev.github.io/catculadora/`).
 
 ---
 
 ## 5. Requisitos No Funcionales
 
-- **Rendimiento:** Arranque frío rápido; latencia por evaluación matemática `< 16 ms`; 60/120 fps estables en transiciones.
-- **Offline Estricto:** Funcionalidad 100 % idéntica en Modo Avión.
-- **Accesibilidad:** Soporte de TalkBack (`Semantics`), escalado de fuente del sistema sin desbordamientos, contraste WCAG AA.
-- **Android Moderno:** Soporte nativo para `Edge-to-Edge`, *Predictive Back Gesture* (Android 14+), rotación libre y modo multi-ventana/plegable.
+- **Rendimiento:** Arranque frío rápido; latencia por evaluación matemática `< 1 ms` típica (`< 16 ms` garantizado); 60/120 fps estables en transiciones.
+- **Offline Estricto y Privacidad Local:** Funcionalidad 100 % idéntica en Modo Avión; cero permiso `INTERNET` en producción; `android:allowBackup="false"` con reglas explícitas que excluyen copias en la nube y transferencias de dispositivo.
+- **Accesibilidad:** Soporte de TalkBack (`Semantics`), escalado de fuente del sistema (probado hasta `1.5x` en `360×640`) sin desbordamientos y contraste WCAG AA.
+- **Android Moderno:** Soporte nativo para `Edge-to-Edge`, *Predictive Back Gesture* (Android 14+), Material You (Android 12+), Splash Screen nativo coherente con el ícono, rotación libre y modo multi-ventana/plegable.
 
 ---
 
 ## 6. Fuera de Alcance (Non-Goals)
 
 - Sincronización en la nube, cuentas de usuario o copias de seguridad remotas.
-- Conversión de divisas (requeriría tasas de cambio por internet, rompiendo el requisito 100 % offline).
+- Conversor de unidades o divisas (retirado para mantener foco estricto en la calculadora).
 - Gráficos 2D/3D avanzados o álgebra simbólica (CAS) en la versión v1.0.
-- Monetización, anuncios, analíticas o enlaces externos comerciales.
+- Monetización, anuncios, analíticas o rastreadores de terceros.

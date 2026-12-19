@@ -1,134 +1,150 @@
-# ARCHITECTURE.md — Arquitectura de Software de Catculador
+# ARCHITECTURE.md — Arquitectura de Software de Catculadora
 
 ## 1. Enfoque Arquitectónico
 
-Catculador utiliza **Feature-First + Clean Architecture** combinada con gestión de estado reactiva y desacoplada mediante **Riverpod** (`flutter_riverpod`, usando `Notifier` / `AsyncNotifier` sin dependencia obligatoria de generación de código para mantener compilaciones rápidas y trazables).
+Catculadora utiliza **Feature-First + Clean Architecture** combinada con gestión de estado reactiva y desacoplada mediante **Riverpod** (`flutter_riverpod`, usando `Notifier` / `AsyncNotifier` sin generación de código obligatoria para mantener compilaciones rápidas y trazables).
 
 ```mermaid
 flowchart TD
     UI["Presentation Layer (Widgets + Notifiers)"] --> Domain["Domain Layer (Entities, UseCases, Repository Contracts)"]
-    Data["Data Layer (Repositories Impl, SQLite, SharedPrefs, Asset Loaders)"] --> Domain
+    Data["Data Layer (Repositories Impl, SQLite, SharedPrefs, SVG Registry)"] --> Domain
     UI -.->|DI via Riverpod Providers| Data
-    Domain --> CoreMath["Core: math_engine (Pure Dart + Decimal)"]
+    Domain --> CoreMath["Core: math_engine (Pure Dart + Rational + Decimal)"]
     UI --> CoreTheme["Core: theme & responsive & platform"]
 ```
 
 ---
 
-## 2. Estructura Detallada del Proyecto
+## 2. Estructura Actual del Proyecto
 
 ```text
 catculador/
-├── AGENTS.md
 ├── pubspec.yaml
 ├── analysis_options.yaml
+├── README.md
+├── android/
+│   ├── key.properties.example     # Plantilla sin secretos para firma release
+│   └── app/
+│       ├── build.gradle.kts       # applicationId com.poncho28dev.catculadora, R8, firma release
+│       └── src/main/
+│           ├── AndroidManifest.xml # Sin permiso INTERNET, allowBackup=false, Predictive Back
+│           ├── kotlin/com/poncho28dev/catculadora/
+│           │   └── MainActivity.kt # Edge-to-Edge + 3 MethodChannels nativos
+│           └── res/
+│               ├── drawable/splash_icon.xml
+│               ├── values-v31/ & values-night-v31/ # Splash Screen nativo Android 12+
+│               └── xml/           # backup_rules.xml y data_extraction_rules.xml
 ├── assets/
-│   ├── fonts/                     # Nunito y JetBrains Mono empaquetadas offline
-│   ├── rive/                      # Futuros archivos .riv del gato (black/white o state machine único)
-│   ├── svg/                       # Fallback vectorial SVG limpio (gato negro y gato blanco)
-│   └── audio/                     # Efectos de sonido ligeros 100% offline (.wav/.ogg)
+│   ├── google_fonts/              # Nunito (400-800) y JetBrains Mono (500-700) offline
+│   ├── svg/                       # cat_black_layered.svg y cat_white_layered.svg (referencia)
+│   └── audio/                     # key_tap.wav, equals_chime.wav, cat_purr.wav, error_soft.wav
 ├── docs/
 │   ├── PRD.md
 │   ├── ARCHITECTURE.md
 │   ├── DESIGN_SYSTEM.md
 │   ├── MATH_ENGINE_SPEC.md
 │   └── ANDROID_AND_TESTING.md
+├── store/
+│   ├── PLAY_STORE_LISTING.md
+│   ├── privacy_policy.html
+│   ├── icon_512x512.png
+│   └── feature_graphic_1024x500.png
 ├── lib/
-│   ├── main.dart
+│   ├── main.dart                  # Pre-carga SharedPreferences + SystemDynamicPalette + Edge-to-Edge
 │   ├── app/
-│   │   ├── app.dart               # CatculadorApp (ProviderScope, MaterialApp, temas)
-│   │   └── app_shell.dart         # Navegación adaptativa (BottomBar / NavigationRail + PopScope)
+│   │   ├── app.dart               # CatculadorApp (temas, Material You en vivo, onboarding gate)
+│   │   └── app_shell.dart         # Navegación adaptativa (3 destinos: Calculadora, Historial, Ajustes)
 │   ├── core/
-│   │   ├── math_engine/
-│   │   │   ├── math_engine.dart   # Barrel export público del motor
-│   │   │   ├── models/
-│   │   │   │   ├── angle_unit.dart
-│   │   │   │   ├── math_error.dart
-│   │   │   │   ├── math_result.dart
-│   │   │   │   └── token.dart
-│   │   │   ├── parser/
-│   │   │   │   ├── lexer.dart
-│   │   │   │   ├── ast_node.dart
-│   │   │   │   └── recursive_descent_parser.dart
-│   │   │   ├── evaluator/
-│   │   │   │   ├── ast_evaluator.dart
-│   │   │   │   └── number_formatter.dart
-│   │   │   └── math_engine_service.dart
+│   │   ├── math_engine/           # 100 % Dart puro (0 imports de Flutter)
+│   │   │   ├── math_engine.dart
+│   │   │   ├── math_engine_service.dart
+│   │   │   ├── models/            # angle_unit, math_error, math_result, token
+│   │   │   ├── parser/            # input_normalizer, lexer, implicit_multiplication_pass, ast_node, recursive_descent_parser
+│   │   │   └── evaluator/         # ast_evaluator (Rational + Decimal), number_formatter
+│   │   ├── platform/
+│   │   │   ├── platform.dart
+│   │   │   ├── platform_providers.dart
+│   │   │   ├── haptic_service.dart
+│   │   │   ├── sound_service.dart # OfflineSoundService con AudioPool (SoundPool + MediaPlayer)
+│   │   │   ├── screen_awake_service.dart   # MethodChannel FLAG_KEEP_SCREEN_ON
+│   │   │   ├── external_link_service.dart  # MethodChannel Intent.ACTION_VIEW (https)
+│   │   │   ├── system_palette_service.dart # MethodChannel Material You (Android 12+)
+│   │   │   └── system_ui_config.dart       # Edge-to-Edge y SystemUiOverlayStyle
 │   │   ├── responsive/
+│   │   │   ├── responsive.dart
 │   │   │   ├── breakpoints.dart   # Compact (<600), Medium (600-840), Expanded (>840)
-│   │   │   ├── window_metrics.dart
-│   │   │   └── adaptive_scaffold_layout.dart
-│   │   ├── theme/
-│   │   │   ├── app_theme.dart     # ThemeData Light & Dark sobre Material 3
-│   │   │   ├── app_colors.dart    # Paletas pastel crema y AMOLED oscuro
-│   │   │   ├── app_typography.dart# Nunito + JetBrains Mono (tabularFigures)
-│   │   │   ├── cat_theme_extension.dart # ThemeExtension con CatAppearance (contraste inverso)
-│   │   │   └── theme_providers.dart
-│   │   └── platform/
-│   │       ├── haptic_service.dart
-│   │       ├── sound_service.dart
-│   │       └── system_ui_config.dart # Edge-to-Edge y estilos de barras del sistema
+│   │   │   └── window_metrics.dart
+│   │   └── theme/
+│   │       ├── theme.dart
+│   │       ├── app_colors.dart    # Paletas oficiales pastel crema y AMOLED lavanda
+│   │       ├── app_theme.dart     # ThemeData Light/Dark + soporte SystemDynamicPalette
+│   │       ├── app_theme_preference.dart
+│   │       ├── app_typography.dart# Nunito + JetBrains Mono (tabularFigures)
+│   │       ├── cat_appearance.dart# 6 pelajes seleccionables (Dart puro)
+│   │       ├── cat_theme_extension.dart
+│   │       └── theme_providers.dart
 │   └── features/
 │       ├── calculator/
 │       │   ├── domain/
-│       │   │   ├── entities/      # CalculatorMode, CalculatorState, MemoryState
-│       │   │   └── usecases/      # EvaluateExpressionUseCase, FormatDisplayUseCase
-│       │   ├── data/
-│       │   │   └── repositories/  # Persistencia ligera de último modo/ángulo/memoria
+│       │   │   ├── entities/      # calculator_mode, calculator_state
+│       │   │   └── usecases/      # format_display_number_usecase
 │       │   └── presentation/
-│       │       ├── providers/     # CalculatorController (Notifier)
-│       │       ├── screens/       # CalculatorScreen (Portrait / Two-Pane adaptativo)
-│       │       └── widgets/       # DisplayPanel, KeypadGrid, ScientificBar, MemoryRow
+│       │       ├── providers/     # calculator_controller
+│       │       ├── screens/       # calculator_screen (Portrait / Two-Pane + FeatureTour)
+│       │       └── widgets/       # calculator_header, calculator_display_panel, memory_bar,
+│       │                          # basic_keypad, scientific_keypad, calculator_key_button,
+│       │                          # quick_history_panel
 │       ├── cat_companion/
 │       │   ├── domain/
-│       │   │   ├── entities/      # CatMood, CatAppearance, CatReactionEvent
-│       │   │   └── services/      # CatMoodPolicy (reglas puras de transición de estado)
+│       │   │   ├── entities/      # cat_mood
+│       │   │   └── services/      # cat_mood_policy
 │       │   ├── data/
-│       │   │   └── cat_asset_registry.dart # Resolución .riv con fallback a SVG
+│       │   │   └── cat_asset_registry.dart # Generador SVG de 6 pelajes × 5 estados
 │       │   └── presentation/
-│       │       ├── providers/     # CatCompanionController (escucha eventos y timer de sueño)
-│       │       └── widgets/       # CatAvatarWidget, RiveCatView, SvgFallbackCatView
-│       ├── converter/
-│       │   ├── domain/
-│       │   │   ├── entities/      # UnitCategory, MeasurementUnit, ConversionResult
-│       │   │   └── usecases/      # ConvertUnitsUseCase (exacto con Decimal)
-│       │   ├── data/
-│       │   │   └── unit_catalog.dart
-│       │   └── presentation/
-│       │       ├── providers/
-│       │       ├── screens/
-│       │       └── widgets/
+│       │       ├── providers/     # cat_companion_providers (bus reactivo + timer inactividad)
+│       │       └── widgets/       # cat_avatar_widget (RepaintBoundary + SVG + flutter_animate),
+│       │                          # kawaii_paw_mark
 │       ├── history/
 │       │   ├── domain/
-│       │   │   ├── entities/      # HistoryEntry
-│       │   │   └── repositories/  # HistoryRepository (contrato)
+│       │   │   ├── entities/      # history_entry
+│       │   │   └── repositories/  # history_repository
 │       │   ├── data/
 │       │   │   ├── history_database.dart # SQLite local (sqflite)
 │       │   │   └── history_repository_impl.dart
 │       │   └── presentation/
-│       │       ├── providers/
-│       │       ├── screens/
-│       │       └── widgets/
+│       │       ├── providers/     # history_providers (protección anti-lecturas obsoletas)
+│       │       └── screens/       # history_screen
+│       ├── onboarding/
+│       │   ├── onboarding.dart
+│       │   ├── domain/entities/   # onboarding_step, feature_tour_step, memory_guide_step
+│       │   └── presentation/
+│       │       ├── screens/       # onboarding_screen, memory_guide_screen
+│       │       └── widgets/       # onboarding_welcome_hero, onboarding_features_preview,
+│       │                          # onboarding_personalize_panel, onboarding_page_indicator,
+│       │                          # calculator_feature_tour_overlay
 │       └── settings/
 │           ├── domain/
-│           │   ├── entities/      # AppSettings, AppThemePreference
-│           │   └── repositories/  # SettingsRepository (contrato)
+│           │   ├── entities/      # app_settings, number_grouping_style
+│           │   └── repositories/  # settings_repository
 │           ├── data/
 │           │   └── settings_repository_impl.dart # SharedPreferences
 │           └── presentation/
-│               ├── providers/
-│               └── screens/
-└── test/
+│               ├── providers/     # settings_providers
+│               └── screens/       # settings_screen + 4 subpantallas dedicadas
+│                                  # (cat_companion, appearance, audio_haptics, calculation)
+└── test/                          # 17 archivos de pruebas (99 tests totales)
+    ├── widget_test.dart
     ├── core/
-    │   ├── math_engine/           # Batería exhaustiva de Unit Tests
-    │   ├── theme/                 # Tests de Contraste Inverso y tokens
-    │   └── responsive/            # Tests de breakpoints
+    │   ├── math_engine/           # math_engine_service_test
+    │   ├── platform/              # offline_audio_assets_test, sound_service_test
+    │   ├── responsive/            # window_metrics_test
+    │   └── theme/                 # offline_font_assets_test, theme_inverse_contrast_test
     └── features/
-        ├── calculator/
-        ├── cat_companion/
-        ├── converter/
-        ├── history/
-        └── settings/
+        ├── calculator/            # calculator_controller_test, calculator_screen_responsive_test
+        ├── cat_companion/         # cat_companion_test, cat_layered_svg_assets_test
+        ├── history/               # history_feature_test, history_privacy_test
+        ├── onboarding/            # onboarding_screen_test, feature_tour_test, memory_guide_test
+        └── settings/              # settings_screen_test
 ```
 
 ---
@@ -148,7 +164,7 @@ sequenceDiagram
 
     User->>CalcCtrl: Pulsa "="
     CalcCtrl->>Engine: evaluate(expr, angleUnit)
-    Engine-->>CalcCtrl: MathSuccess / MathError (< 2 ms)
+    Engine-->>CalcCtrl: MathSuccess / MathError (< 1 ms)
     CalcCtrl->>CalcCtrl: Actualiza estado del display inmediatamente
     CalcCtrl-->>Bus: emit(CalculationSucceeded / CalculationFailed) [fire-and-forget]
     Bus-->>CatCtrl: Procesa evento de forma asíncrona
@@ -156,17 +172,19 @@ sequenceDiagram
 ```
 
 ### Garantías del Flujo
-1. `CalculatorController` no importa widgets de Rive ni SVG. Solo emite un `CatReactionEvent` ligero sobre un bus reactivo (`StreamController.broadcast` encapsulado en un provider).
-2. Si el **Modo Profesional** está activo, `CatCompanionController` suspende timers de inactividad y la UI no monta el árbol de `CatAvatarWidget` (cero consumo de CPU/GPU).
+1. `CalculatorController` no importa widgets vectoriales ni animaciones. Solo emite un `CatReactionEvent` ligero sobre un bus reactivo (`StreamController.broadcast` encapsulado en `catEventBusProvider`).
+2. Si el **Modo Profesional** está activo, `CatCompanionController` suspende los temporizadores de inactividad y la UI no monta `CatAvatarWidget` (cero consumo de CPU/GPU).
 3. El display y el teclado escuchan `calculatorControllerProvider` con selectores granulares; los cambios de humor de la mascota jamás disparan rebuilds del teclado ni del display.
 
 ---
 
-## 4. Estrategia de Gestión de Estado e Inyección de Dependencias
+## 4. Gestión de Estado, Precarga e Inyección de Dependencias
 
-- **Estado síncrono de alta frecuencia (Calculadora, Conversor, Mascota):** `NotifierProvider` de Riverpod con clases de estado inmutables.
-- **Estado persistente asíncrono (Settings, History):** `AsyncNotifierProvider` inicializado de forma limpia con valores por defecto inmediatos para evitar parpadeos de tema al abrir la app (pre-carga de `SharedPreferences` en `main()` antes de `runApp`, inyectado vía `ProviderScope.overrides`).
-- **Servicios de plataforma (`HapticService`, `SoundService`):** Inyectados mediante providers con interfaces abstractas, permitiendo *fakes/mocks* triviales en pruebas unitarias y de widgets.
+- **Precarga síncrona antes de `runApp` (`lib/main.dart`):** se inicializan `SharedPreferences` y `PlatformSystemPaletteService().loadPalette()` antes de montar `CatculadorApp`, inyectándolos mediante `ProviderScope.overrides` para eliminar cualquier parpadeo de tema o paleta dinámica en el arranque.
+- **Actualización de paleta del sistema en ciclo de vida (`lib/app/app.dart`):** `CatculadorApp` implementa `WidgetsBindingObserver` y refresca `systemDynamicPaletteProvider` en `AppLifecycleState.resumed`, reflejando cambios de fondo de pantalla en Android 12+ al volver a la app.
+- **Estado síncrono de alta frecuencia (Calculadora, Mascota, Ajustes):** `NotifierProvider` de Riverpod con clases de estado inmutables.
+- **Estado persistente asíncrono (Historial):** `AsyncNotifierProvider` con protección de versión/generación en `HistoryController` para garantizar que lecturas SQLite retrasadas o fallidas nunca sobrescriban un borrado individual ni un vaciado completo.
+- **Servicios de plataforma (`HapticService`, `SoundService`, `ScreenAwakeService`, `ExternalLinkService`, `SystemPaletteService`):** declarados tras interfaces abstractas inyectadas por Riverpod, lo que facilita *fakes/mocks* limpios en pruebas.
 
 ---
 
@@ -174,14 +192,16 @@ sequenceDiagram
 
 | Dato | Tecnología | Motivo |
 | :--- | :--- | :--- |
-| Preferencias (`tema`, `modo profesional`, `sonido`, `háptica`, `DEG/RAD`) | `shared_preferences` | Lectura síncrona/ultra-rápida en arranque para evitar *flash* de tema incorrecto. |
-| Historial de cálculos con búsqueda | `sqflite` + `path` | Consultas indexadas (`LIKE`), orden cronológico estable, borrado selectivo y tolerancia a miles de registros sin serializar JSON gigantes en cada cálculo. |
-| Memoria de calculadora (`MC/MR/M+/M-`) | Estado en memoria + opcional persistencia en `shared_preferences` | Conserva el valor acumulado incluso si Android recicla el proceso en segundo plano. |
+| Preferencias (`tema`, `pelaje del gato`, `modo profesional`, `pantalla encendida`, `sonido`, `háptica`, `DEG/RAD`, `formato numérico`, `onboarding`, `tour`) | `shared_preferences` | Lectura instantánea en el arranque sin parpadeo visual. |
+| Historial de cálculos con búsqueda | `sqflite` + `path` | Consultas indexadas (`LIKE`), orden cronológico estable y borrado individual/total confiable. |
+| Privacidad de almacenamiento en Android | `allowBackup="false"`, `backup_rules.xml`, `data_extraction_rules.xml` | Impide que el historial o las preferencias salgan del dispositivo por respaldo en la nube o transferencia. |
 
 ---
 
 ## 6. Navegación y Predictive Back
 
-- En `Compact` (`< 600dp`), navegación de nivel superior entre **Calculadora**, **Conversor**, **Historial** y **Ajustes** (accesibles desde barra superior minimalista o navegación inferior discreta que no robe altura al teclado; se prioriza acceso directo desde barra superior compacta para maximizar el espacio del teclado de la calculadora).
-- En `Medium` / `Expanded`, el historial puede desplegarse como panel lateral persistente en el layout de dos paneles, y el cambio de sección usa `NavigationRail` compacto.
-- Todas las rutas secundarias y hojas modales soportan **Predictive Back Gesture** de Android 14+ mediante `PopScope` y transiciones nativas de Material 3 (`PredictiveBackPageTransitionsBuilder`).
+- **Destinos de nivel superior (3):** `Calculadora`, `Historial` y `Ajustes`.
+- En **`Compact` (`< 600 dp`) y `Medium` (`600–840 dp`):** `CalculatorScreen` es la raíz con botones en cabecera para abrir `HistoryScreen` y `SettingsScreen` como rutas completas, sin robar altura vertical al teclado.
+- En **`Expanded` (`> 840 dp`):** `AppShell` presenta un `NavigationRail` lateral compacto con los 3 destinos.
+- En **Ajustes:** menú principal limpio que navega a 4 subpantallas dedicadas (`Mascota y Color`, `Apariencia y Pantalla`, `Sonido y Vibración`, `Cálculo y Formato`), además de `OnboardingScreen` (modo replay) y `MemoryGuideScreen`.
+- Todas las pantallas secundarias usan `PopScope` y transiciones nativas `PredictiveBackPageTransitionsBuilder` en Android 14+.

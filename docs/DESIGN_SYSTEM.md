@@ -2,104 +2,116 @@
 
 ## 1. Filosofía Estética: Minimalista-Kawaii Profesional
 
-Catculador busca el equilibrio exacto entre **calidez entrañable** y **claridad ergonómica de instrumento de precisión**:
-- Superficies limpias con bordes suavemente redondeados (`16dp`–`24dp` en contenedores, teclas orgánicas tipo *squircle* / cápsula suave).
-- Jerarquía cromática clara entre dígitos, operadores, acciones destructivas (`AC`/`DEL`) y acción primaria (`=`).
-- Sin ruido visual innecesario, sin degradados chillones ni bordes recargados.
-- **Modo Profesional:** elimina la mascota y cualquier acento kawaii (orejitas/huellas sutiles) manteniendo intacta la armonía de colores, tipografía y ergonomía.
+Catculadora equilibra **calidez entrañable** y **claridad ergonómica de instrumento de precisión**:
+- Superficies limpias con bordes suavemente redondeados (`16dp`–`24dp` en contenedores, teclas táctiles limpias sin ruido visual).
+- Jerarquía cromática clara entre dígitos, operadores, acciones de borrado (`AC`, `⌫`), barra de memoria (`MC`, `MR`, `M+`, `M−`) y acción primaria (`=`, sin huellas ni adornos que dificulten su lectura).
+- Símbolos, dígitos y etiquetas con grosor y escala legibles incluso en pantallas compactas.
+- **Modo Profesional:** oculta la mascota y cualquier motivo decorativo kawaii conservando intacta la ergonomía, tipografía y jerarquía cromática.
 
 ---
 
-## 2. Principio de Contraste Inverso (Tema ↔ Mascota)
+## 2. Sistema de Temas: Paletas Oficiales y Material You del Sistema
 
-El sistema de temas se construye sobre **Material 3** (`useMaterial3: true`) soportando tres preferencias del usuario: `ThemeMode.system`, `ThemeMode.light` y `ThemeMode.dark`.
+Construido sobre **Material 3** (`useMaterial3: true`), con tres opciones en **Ajustes → Apariencia y Pantalla**:
 
-| Preferencia / Brillo Efectivo | Tema Material 3 | Mascota Activa (`CatAppearance`) | Propósito Visual |
-| :--- | :--- | :--- | :--- |
-| `Light` (o `System` en día) | Paleta Crema / Pastel Cálido | **Gato Negro** (`blackCat`) | Silueta oscura de alto contraste sobre fondo crema cálido. |
-| `Dark` (o `System` en noche) | Paleta Oscura / AMOLED | **Gato Blanco** (`whiteCat`) | Silueta clara luminosa y amable sobre fondo nocturno profundo. |
+| Preferencia (`AppThemePreference`) | Fuente de Colores | Comportamiento |
+| :--- | :--- | :--- |
+| **`Claro` (`light`)** | Paleta oficial **Pastel Cálido / Crema** | Mantiene siempre la identidad crema cálido (`#FFF3E2`, `#FFE2BC`, acento `#E99B4D`). |
+| **`Oscuro` (`dark`)** | Paleta oficial **Nocturno / AMOLED Lavanda** | Mantiene siempre la identidad oscura AMOLED (`#16151C`, `#23212D`, acento `#9674CC`). |
+| **`Sistema` (`system`)** | **Material You (Android 12+)** + brillo del SO | Lee `system_accent1_500`, `system_accent2_500` y `system_accent3_500` desde Android (`MethodChannel`) y genera el `ColorScheme` (`ColorScheme.fromSeed`) y `CatThemeExtension.fromColorScheme` acordes al fondo de pantalla del dispositivo. En Android < 12 (o cuando no hay paleta dinámica disponible), hace *fallback* suave a las paletas oficiales Claro/Oscuro. |
 
 ### Resolución en Código (`CatThemeExtension`)
-Una `ThemeExtension<CatThemeExtension>` adjunta al `ThemeData` expone de forma tipada:
-- `CatAppearance catAppearance` (`blackCat` en Light, `whiteCat` en Dark)
-- Colores semánticos específicos del teclado (`digitKeySurface`, `operatorKeySurface`, `actionKeySurface`, `equalsKeySurface`, `scientificKeySurface`, `displaySurface`)
-- Colores de la mascota para el fallback SVG (`catFurColor`, `catInnerEarColor`, `catEyeColor`, `catBlushColor`, `catAccentColor`)
-
-De este modo, ningún widget pregunta manualmente por `ThemeMode`; simplemente lee `context.catTheme` y obtiene el tema y la mascota coherentes incluso cuando `ThemeMode.system` cambia en tiempo real desde los ajustes de Android.
+Una `ThemeExtension<CatThemeExtension>` adjunta al `ThemeData` expone los tokens semánticos de la calculadora:
+- `displaySurface`, `digitKeySurface`, `operatorKeySurface`, `scientificKeySurface`, `actionKeySurface`, `actionKeyForeground`, `equalsKeySurface`, `equalsKeyForeground`.
+- `catAppearance` predeterminada según brillo (`blackCat` en Light, `whiteCat` en Dark) y colores base de referencia (`catFurColor`, `catInnerEarColor`, `catEyeColor`, `catBlushColor`).
+- Cuando el tema activo es `Sistema` con Material You disponible, `CatThemeExtension.fromColorScheme(dynamicScheme)` deriva automáticamente cada superficie de tecla (`surfaceContainerLow`, `surfaceContainerHigh`, `secondaryContainer`, `tertiaryContainer`, `primary`) manteniendo legibilidad y contraste.
 
 ---
 
-## 3. Paletas de Color y Tokens Semánticos
+## 3. Paletas Oficiales de Color
 
-### 3.1 Tema Claro — Pastel Cálido (Mascota: Gato Negro)
+### 3.1 Tema Claro — Pastel Cálido
 
 | Token | Hex | Uso |
 | :--- | :--- | :--- |
 | `surface` (Fondo base) | `#FFF3E2` | Fondo general de la aplicación |
-| `surfaceContainer` (Superficie) | `#FFE2BC` | Teclas numéricas, tarjetas de historial, contenedor del display |
-| `surfaceContainerHigh` | `#F7D2A3` | Teclas de operadores y barra científica |
-| `surfaceContainerLowest` | `#FFF9F0` | Campos de búsqueda y tarjetas elevadas sutiles |
+| `surfaceContainer` (Superficie) | `#FFE2BC` | Teclas numéricas, tarjetas de historial, tarjetas de ajustes |
+| `surfaceContainerHigh` | `#F7D2A3` | Teclas de operadores (`( )`, `%`, `÷`, `×`, `−`, `+`) |
+| `surfaceContainerLowest` | `#FFF9F0` | Contenedor del display y teclas científicas |
 | `primary` (Acento) | `#E99B4D` | Botón `=`, estado activo `DEG/RAD`, indicadores seleccionados |
-| `onPrimary` | `#2D241E` | Texto/iconos sobre acento cálido (contraste verificado > 7:1) |
+| `onPrimary` | `#2D241E` | Texto/iconos sobre acento cálido (alto contraste) |
 | `onSurface` (Texto principal) | `#2D241E` | Display numérico, dígitos, títulos |
-| `onSurfaceVariant` (Texto secundario) | `#6E5A4B` | Expresión secundaria, vista previa, marcas de tiempo |
-| `error` | `#C84B4B` | Mensajes de error matemático y botón `AC` (tono suave en contenedor `#FADCD9`) |
-| **Gato Negro (Fallback SVG)** | Pelaje `#241E1B` · Ojos `#F6C667` · Interior orejas `#F2B5A7` | Contraste nítido sobre `#FFF3E2` |
+| `onSurfaceVariant` (Texto secundario) | `#6E5A4B` | Expresión secundaria, vista previa, subtítulos |
+| `error` / `errorContainer` | `#C84B4B` / `#FADCD9` | Mensajes de error matemático y teclas de acción (`AC`, `⌫`) |
 
-### 3.2 Tema Oscuro — Nocturno / AMOLED (Mascota: Gato Blanco)
+### 3.2 Tema Oscuro — Nocturno / AMOLED Lavanda
 
 | Token | Hex | Uso |
 | :--- | :--- | :--- |
 | `surface` (Fondo base) | `#16151C` | Fondo general nocturno profundo |
-| `surfaceContainer` (Superficie) | `#23212D` | Teclas numéricas, tarjetas de historial, display |
-| `surfaceContainerHigh` | `#2E2B3B` | Teclas de operadores y barra científica |
-| `surfaceContainerLowest` | `#0E0D12` | Contenedores profundos AMOLED para máximo contraste |
+| `surfaceContainer` (Superficie) | `#23212D` | Teclas numéricas, tarjetas de historial, tarjetas de ajustes |
+| `surfaceContainerHigh` | `#2E2B3B` | Teclas de operadores (`( )`, `%`, `÷`, `×`, `−`, `+`) |
+| `surfaceContainerLowest` | `#0E0D12` | Contenedor del display y teclas científicas |
 | `primary` (Acento) | `#9674CC` | Botón `=`, estado activo `DEG/RAD`, indicadores seleccionados |
-| `onPrimary` | `#16151C` / `#FFFFFF` | Texto de alto contraste sobre `#9674CC` (`#16151C` ofrece > 5.2:1; si se usa texto blanco, oscurecer fondo de botón a `#7C58B8` para mantener >= 4.5:1) |
+| `onPrimary` | `#16151C` | Texto/iconos de alto contraste sobre acento lavanda |
 | `onSurface` (Texto principal) | `#F4F0FF` | Display numérico, dígitos, títulos |
-| `onSurfaceVariant` (Texto secundario) | `#B4ABC9` | Expresión secundaria, vista previa, marcas de tiempo |
-| `error` | `#F28B82` | Mensajes de error matemático y contenedor suave `#3D2429` |
-| **Gato Blanco (Fallback SVG)** | Pelaje `#F4F0FF` · Ojos `#9674CC` · Interior orejas `#E5B8D9` | Contraste limpio y tierno sobre `#16151C` |
+| `onSurfaceVariant` (Texto secundario) | `#B4ABC9` | Expresión secundaria, vista previa, subtítulos |
+| `error` / `errorContainer` | `#F28B82` / `#3D2429` | Mensajes de error matemático y teclas de acción (`AC`, `⌫`) |
 
 ---
 
-## 4. Sistema Tipográfico (100 % Offline)
+## 4. Mascota Interactiva: 6 Pelajes y Renderizado Vectorial SVG
 
-| Rol | Familia | Pesos | Configuración Especial |
-| :--- | :--- | :--- | :--- |
-| **Interfaz general** | `Nunito` | Regular (400), SemiBold (600), Bold (700) | Etiquetas de botones textuales (`AC`, `sin`, `DEG`), encabezados, ajustes, historial descriptivo. |
-| **Números y expresiones** | `JetBrains Mono` | Medium (500), SemiBold (600), Bold (700) | **Obligatorio:** `fontFeatures: [FontFeature.tabularFigures()]` para evitar saltos horizontales al teclear o ver resultados en tiempo real. |
+La mascota se elige **libremente** desde **Ajustes → Mascota y Color** (o durante el Onboarding) de forma independiente al tema visual activo.
 
-- Los archivos `.ttf` se incluyen en `assets/fonts/` y se registran en `pubspec.yaml`.
-- En `main.dart` se ejecuta `GoogleFonts.config.allowRuntimeFetching = false;` garantizando que nunca haya intentos de descarga HTTP.
+### 4.1 Catálogo de Pelajes (`CatAppearance` en `CatAssetRegistry`)
 
----
+| Pelaje | Pelaje (`fur`) | Contorno | Interior Orejas | Ojos | Detalle distintivo |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Negro** (`blackCat`) | `#241E1B` | `#4E433D` | `#F2B5A7` | `#F6C667` | Silueta oscura de alto contraste |
+| **Blanco** (`whiteCat`) | `#F4F0FF` | `#B8AED1` | `#E5B8D9` | `#9674CC` | Silueta clara luminosa |
+| **Naranja** (`orangeCat`) | `#F09B4B` | `#B86B27` | `#FFD2C2` | `#356E5B` | Rayas atigradas (`#C77226`) |
+| **Gris** (`grayCat`) | `#8C92A4` | `#5E6476` | `#F0BAC4` | `#F5C754` | Tono azulado suave |
+| **Siamés** (`siameseCat`) | `#F3E4CE` | `#8C7263` | `#C49A8A` | `#4E9CE6` | Orejas y antifaz oscuros (`#5C4338` / `#6B4F43`) |
+| **Calicó** (`calicoCat`) | `#FFF7EE` | `#B8A898` | `#F2B5A7` | `#5F9E5B` | Manchas tricolor naranja (`#EC9447`) y café oscuro (`#322925`) |
 
-## 5. Mascota Interactiva (Rive + Fallback SVG)
+### 4.2 Estados Emocionales (`CatMood`)
 
-### 5.1 Contrato de Estados Emocionales (`CatMood`)
-
-| Estado | Disparador | Comportamiento Visual |
+| Estado | Disparador | Expresión y Microanimación (`flutter_animate`) |
 | :--- | :--- | :--- |
-| `happy` | Estado por defecto / resultado válido normal | Parpadeo suave, movimiento sutil de orejas y cola |
-| `confused` | `MathError` (división entre 0, dominio, sintaxis) | Cabeza inclinada, signo `?` discreto, orejas caídas |
-| `sleepy` | 35 s de inactividad del usuario | Ojos cerrados, respiración pausada, `zZz` suave |
-| `surprised` | Resultado válido con `|valor| >= 1e6` o notación científica | Ojos muy abiertos, pequeña exclamación / salto breve |
-| `playful` | Toque directo (*tap*) sobre la mascota | Salto feliz, brillo/corazón sutil, respuesta háptica ligera |
+| `happy` | Estado base / cálculo válido normal | Ojos brillantes, sonrisa suave, entrada con escala sutil |
+| `confused` | `MathError` (división entre 0, dominio, sintaxis, desbordamiento) | Cabeza inclinada (`-5°`), guiño `?`, vibración horizontal (`shakeX`) |
+| `sleepy` | 35 s de inactividad del usuario | Ojos cerrados, `zZ`, transición suave (`fade`) |
+| `surprised` | Resultado válido con `|valor| >= 1,000,000` | Ojos muy abiertos, `!`, pequeño salto vertical (`moveY`) |
+| `playful` | Toque/caricia directa sobre el gato | Ojos arqueados felices, corazón, rebote elástico (`scale`) + sonido y háptica |
 
-### 5.2 Arquitectura Rive + Fallback SVG
-- **State Machine esperada para `.riv`:** `CatStateMachine` con inputs:
-  - `mood` (`SMIInput<double>` enumerado `0..4`) o triggers dedicados (`triggerPlayful`, `isConfused`, `isSleepy`, `isSurprised`).
-  - `isDarkTheme` (`SMIBool`) para conmutar entre piel de Gato Negro (`false`) y Gato Blanco (`true`), o bien dos archivos dedicados (`assets/rive/cat_black.riv`, `assets/rive/cat_white.riv`).
-- **Fallback Vectorial SVG:** Mientras los archivos `.riv` definitivos no estén presentes (o si falla su carga), `CatAvatarWidget` renderiza automáticamente un gato vectorial minimalista-kawaii limpio (SVG / `CustomPainter`) que cambia entre **Gato Negro** y **Gato Blanco** y anima sus 5 estados con `flutter_animate`, envuelto en `RepaintBoundary`.
+### 4.3 Implementación Ligera (Sin Rive)
+- `CatAvatarWidget` renderiza SVG ligero generado por `CatAssetRegistry.buildFallbackSvg(...)` vía `flutter_svg`, animado con `flutter_animate` y aislado dentro de `RepaintBoundary`.
+- En `assets/svg/` se conservan además `cat_black_layered.svg` y `cat_white_layered.svg` (`256 × 256`) como activos vectoriales por capas de referencia.
 
 ---
 
-## 6. Sistema 100 % Responsive (Sin Tamaños Fijos)
+## 5. Sistema Tipográfico (100 % Offline)
 
-Toda decisión estructural se toma con **`LayoutBuilder`** evaluando `BoxConstraints` reales de la ventana (nunca tamaños fijos ni `OrientationBuilder`).
+| Rol | Familia | Pesos Empaquetados | Configuración Especial |
+| :--- | :--- | :--- | :--- |
+| **Interfaz general** | `Nunito` | 400, 500, 600, 700, 800 | Cabeceras, botones textuales (`AC`, `sin`, `DEG`), ajustes, guías e historial descriptivo. |
+| **Números y expresiones** | `JetBrains Mono` | 500, 600, 700 | **Obligatorio:** `fontFeatures: [FontFeature.tabularFigures()]` para evitar saltos horizontales en el display y las teclas numéricas. |
 
-### 6.1 Breakpoints (`core/responsive/breakpoints.dart`)
+- Los archivos `.ttf` están empaquetados en `assets/google_fonts/` y declarados en `pubspec.yaml`.
+- En `main.dart` se ejecuta `GoogleFonts.config.allowRuntimeFetching = false;` para prohibir descargas HTTP en tiempo de ejecución.
+
+---
+
+## 6. Ícono y Splash Screen Coherentes
+
+- El lanzador (`ic_launcher`) y el **Splash Screen nativo de Android** (`drawable/splash_icon.xml`, `values-v31/styles.xml`, `values-night-v31/styles.xml`) comparten exactamente la paleta crema cálido en claro y oscuro profundo en noche para ofrecer una transición sin cortes hacia la pantalla principal.
+
+---
+
+## 7. Sistema 100 % Responsive (Sin Tamaños Fijos)
+
+Toda decisión estructural se toma con **`LayoutBuilder`** y `WindowMetrics.fromConstraints(constraints)`:
 
 | Clase de Ventana | Rango de Ancho (`maxWidth`) | Dispositivos Típicos |
 | :--- | :--- | :--- |
@@ -107,21 +119,18 @@ Toda decisión estructural se toma con **`LayoutBuilder`** evaluando `BoxConstra
 | **`Medium`** | `600 dp – 840 dp` | Teléfonos en horizontal, plegables desplegados, tablets pequeñas |
 | **`Expanded`** | `> 840 dp` | Tablets grandes en horizontal, modo escritorio Android / Chromebook |
 
-Además, se evalúa `isShortHeight = constraints.maxHeight < 480` para capturar teléfonos compactos en *Landscape* aunque su ancho esté cerca del límite.
+Además se evalúa `isShortHeight = constraints.maxHeight < 480` para activar el layout de dos paneles en teléfonos compactos en horizontal.
 
-### 6.2 Distribución de Pantalla por Contexto
-
+### Distribución por Contexto
 1. **Vertical (`Compact` y `!isShortHeight`):**
-   - Cabecera compacta con navegación discreta + selector `Básico/Científico` + **Mascota** (ocultable en Modo Profesional).
-   - **Display expansible** (`Flexible` con flex proporcional ~25–30 % del alto disponible, escalado automático del texto principal para que nunca desborde).
-   - **Fila de memoria** (`MC`, `MR`, `M+`, `M−`) y, si está activo el modo científico, **barra/rejilla científica colapsable animada** con `AnimatedSize`.
-   - **Teclado principal proporcional** (`Expanded` con filas `Expanded` y columnas `Expanded` usando `Flex`, respetando padding relativo y áreas táctiles `>= 48dp`).
-
+   - Cabecera limpia con marca **Catculadora** a la izquierda y botones de navegación (**Historial**, **Ajustes**) separados a la derecha; fila de mascota interactiva (ocultable en Modo Profesional) + selector `Básica / Cient.`.
+   - Display expansible (`Flexible`) con escalado fluido y copia rápida por pulsación prolongada.
+   - Barra de memoria destacada (`MC`, `MR`, `M+`, `M−`) + panel científico colapsable animado (`AnimatedSize`) cuando está en modo científico.
+   - Teclado básico 5×4 proporcional (`AC ( ) % ÷` … `. 0 ⌫ =`) con áreas táctiles cómodas.
 2. **Horizontal / Plegables / Tablets (`Medium`, `Expanded` o `isShortHeight`):**
-   - **Distribución de Dos Paneles (`Row`):**
-     - **Panel Izquierdo (42 %–48 % del ancho):** Mascota (tamaño proporcional) + Display de expresión y resultado + pestaña/panel contextual inferior (alterna entre **Teclas Científicas** e **Historial Rápido** sin tapar el teclado).
-     - **Panel Derecho (52 %–58 % del ancho):** Fila de memoria + Teclado numérico/operadores principal proporcional con `ConstrainedBox` máximo razonable para evitar botones excesivamente estirados en tablets gigantes.
+   - **Dos Paneles (`Row`):** izquierda con mascota + display + pestaña contextual (**Científica** / **Historial rápido**); derecha con barra de memoria + teclado numérico principal acotado proporcionalmente.
+   - En `Expanded`, `AppShell` añade un `NavigationRail` lateral para alternar entre **Calculadora**, **Historial** y **Ajustes**.
 
-### 6.3 Edge-to-Edge y Zonas Seguras
-- Uso estricto de `SafeArea` selectivo (dejando que el fondo del `Scaffold` se extienda detrás de la barra de estado y la barra de gestos de Android, aplicando `MediaQuery.paddingOf(context)` solo al contenido interactivo).
-- Iconos de barra de estado y navegación sincronizados automáticamente con el brillo efectivo del tema (`Brightness.dark` en tema claro, `Brightness.light` en tema oscuro).
+### Edge-to-Edge y Zonas Seguras
+- El fondo del `Scaffold` se extiende detrás de las barras de estado y gestos de Android, mientras `SafeArea` protege los controles interactivos.
+- `AnnotatedRegion<SystemUiOverlayStyle>` sincroniza los iconos de la barra del sistema con el brillo efectivo del tema.

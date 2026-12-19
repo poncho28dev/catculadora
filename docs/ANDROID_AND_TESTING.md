@@ -1,85 +1,101 @@
 # ANDROID_AND_TESTING.md — Integración Android y Estrategia de Pruebas
 
-## 1. Requisitos Específicos de Android
+## 1. Integración y Configuración de Android
 
-### 1.1 Versiones de SDK y Compilación
-- **`minSdk`:** `24` (Android 7.0 — cobertura amplia con soporte completo de Flutter moderno y `audioplayers`).
-- **`compileSdk` / `targetSdk`:** `35` (Android 15 — garantiza cumplimiento con Edge-to-Edge obligatorio y Predictive Back).
-- **Orientación:** Sin bloqueo de orientación en `AndroidManifest.xml` (`android:resizeableActivity="true"`), permitiendo rotación libre, pantalla dividida y plegables.
-- **Privacidad / 100 % Offline:**
-  - `android/app/src/main/AndroidManifest.xml` **no debe declarar** `android.permission.INTERNET` ni permisos innecesarios.
-  - Solo `android/app/src/debug/AndroidManifest.xml` conserva `INTERNET` de forma automática para el tooling de desarrollo de Flutter.
+### 1.1 Identidad, Compilación y Firma Release
+- **`applicationId` y `namespace`:** `com.poncho28dev.catculadora`.
+- **SDK y Toolchain (`android/app/build.gradle.kts`):**
+  - `compileSdk`, `minSdk`, `targetSdk`, `versionCode` y `versionName` sincronizados con el SDK de Flutter y `pubspec.yaml` (`1.0.0+1`).
+  - Java 17 / Kotlin JVM 17.
+  - **Optimización Release (R8):** `isMinifyEnabled = true`, `isShrinkResources = true` y `proguard-rules.pro`.
+  - **Firma Release:** lee `android/key.properties` (ignorado en Git; plantilla sin secretos en `android/key.properties.example`) junto con el keystore local (`*.jks`, ignorado en Git). Si no existe `key.properties`, compila automáticamente con firma de depuración para desarrollo local.
+- **Orientación y Ventanas:** sin bloqueo de orientación (`android:resizeableActivity="true"`), soportando rotación libre, pantalla dividida y plegables.
 
-### 1.2 Edge-to-Edge Obligatorio
-1. **Lado nativo (`MainActivity.kt`):**
-   - Invocar `enableEdgeToEdge()` (desde `androidx.activity.enableEdgeToEdge` con `FlutterFragmentActivity` o `FlutterActivity` compatible con `WindowCompat.setDecorFitsSystemWindows(window, false)`).
-   - Configurar colores transparentes en `statusBarColor` y `navigationBarColor` y deshabilitar el contraste forzado de Android 10+ cuando el tema controle el contraste (`isNavigationBarContrastEnforced = false`).
-2. **Lado Flutter (`lib/core/platform/system_ui_config.dart`):**
-   - Ejecutar `SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge)` al iniciar la aplicación.
-   - Envolver la app con `AnnotatedRegion<SystemUiOverlayStyle>` reactivo al brillo efectivo del tema (`Light` → iconos oscuros; `Dark` → iconos claros).
-   - Aplicar `SafeArea` de forma granular para que el fondo de la pantalla cubra de borde a borde mientras el contenido respete los *insets* del sistema y recortes de cámara (*display cutouts*).
+### 1.2 Privacidad y Modo 100 % Offline
+- `android/app/src/main/AndroidManifest.xml` **no declara `android.permission.INTERNET`** ni ningún permiso de red o dispositivo.
+- **Sin copias externas de datos:** `android:allowBackup="false"`, `android:fullBackupContent="@xml/backup_rules"` y `android:dataExtractionRules="@xml/data_extraction_rules"` excluyen base de datos SQLite y preferencias de respaldos en la nube y transferencias entre dispositivos.
+- El acceso a la política de privacidad delega en el navegador externo del sistema mediante `Intent.ACTION_VIEW` (`https://`), manteniendo la app libre de permisos de red.
 
-### 1.3 Predictive Back Gesture (Android 14+)
-1. En `android/app/src/main/AndroidManifest.xml`, habilitar en `<application>`:
-   ```xml
-   android:enableOnBackInvokedCallback="true"
-   ```
-2. En `ThemeData`, configurar `pageTransitionsTheme` con `PredictiveBackPageTransitionsBuilder()` para `TargetPlatform.android`.
-3. En rutas secundarias y paneles modales (Conversor, Historial, Ajustes), usar `PopScope` correctamente para permitir la animación predictiva nativa de retroceso sin interceptaciones innecesarias.
+### 1.3 Edge-to-Edge, Splash Screen y Predictive Back
+1. **Edge-to-Edge nativo (`MainActivity.kt` + `system_ui_config.dart`):**
+   - `WindowCompat.setDecorFitsSystemWindows(window, false)`, barras transparentes y `isNavigationBarContrastEnforced = false` / `isStatusBarContrastEnforced = false` en Android 10+ (API 29+).
+   - `SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge)` al iniciar y `AnnotatedRegion<SystemUiOverlayStyle>` reactivo al brillo efectivo.
+2. **Splash Screen nativo:**
+   - Configurado en `drawable/splash_icon.xml`, `values-v31/styles.xml` y `values-night-v31/styles.xml` con colores coherentes al ícono y temas Claro/Oscuro.
+3. **Predictive Back Gesture (Android 14+):**
+   - `android:enableOnBackInvokedCallback="true"` en `AndroidManifest.xml`.
+   - `PredictiveBackPageTransitionsBuilder()` en `AppTheme` y `PopScope` en rutas secundarias (Historial, Ajustes, subpantallas de Ajustes y Guía de memoria).
 
-### 1.4 Respuesta Háptica (`HapticFeedback`) y Audio Offline
-- **`HapticService`** (respetando la preferencia de `settings`):
+### 1.4 Canales Nativos (`MethodChannel` en `MainActivity.kt`)
+Catculadora integra tres canales nativos livianos sin dependencias externas:
+1. **`com.poncho28dev.catculadora/screen_awake`** (`setKeepScreenOn`): activa/desactiva `WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON` según el ajuste *Mantener pantalla encendida*.
+2. **`com.poncho28dev.catculadora/external_link`** (`openExternalUrl`): valida esquema `https` y abre la URL en el navegador externo con `Intent.ACTION_VIEW` + `CATEGORY_BROWSABLE`.
+3. **`com.poncho28dev.catculadora/system_palette`** (`getSystemPalette`): en Android 12+ (`Build.VERSION_CODES.S`), devuelve `system_accent1_500`, `system_accent2_500` y `system_accent3_500` vía `ContextCompat.getColor` para alimentar el tema dinámico Material You cuando el usuario elige **Tema → Sistema** (devuelve `null` en Android < 12).
+
+### 1.5 Respuesta Háptica y Audio Offline
+- **`HapticService`** (respetando `settings.hapticsEnabled`):
   - Dígitos y constantes → `HapticFeedback.selectionClick()`
   - Operadores y teclas científicas → `HapticFeedback.lightImpact()`
   - Botón `=` y `AC` → `HapticFeedback.mediumImpact()`
-  - Error matemático → `HapticFeedback.heavyImpact()` o doble pulsación sutil
-  - Caricia a la mascota (`playful`) → `HapticFeedback.lightImpact()`
-- **`SoundService`** (`audioplayers`, 100 % offline):
-  - Precarga en memoria de efectos cortos desde `assets/audio/` usando `AssetSource` y `ReleaseMode.stop` con `PlayerMode.lowLatency`.
-  - Respeta siempre el ajuste del usuario (por defecto sutil o configurable) y nunca lanza excepciones si el audio del sistema está silenciado o no disponible en pruebas.
+  - Error matemático → `HapticFeedback.heavyImpact()`
+  - Caricia a la mascota → `HapticFeedback.lightImpact()`
+- **`OfflineSoundService`** (`audioplayers`, 100 % offline desde `assets/audio/`):
+  - Usa `AudioPool` con `AndroidAudioFocus.none` (nunca pausa la música ni podcasts del usuario).
+  - En Android, `key_tap.wav` utiliza `PlayerMode.lowLatency` (`SoundPool`, pool de 2–6 reproductores con devolución temporizada a los 100 ms) para sonar en cada pulsación rápida sin bloqueos.
+  - `equals_chime.wav`, `cat_purr.wav` y `error_soft.wav` usan `PlayerMode.mediaPlayer` con reciclaje automático al finalizar.
 
 ---
 
-## 2. Estrategia de Pruebas y Pirámide de Calidad
+## 2. Estrategia y Cobertura de Pruebas
+
+La suite actual cuenta con **99 pruebas repartidas en 17 archivos** bajo `test/`:
 
 ```mermaid
 flowchart BT
-    Unit["1. Unit Tests (Dart Puro): math_engine, converter, CatMoodPolicy, Theme Contraste Inverso"]
-    Widget["2. Widget & Responsive Tests: Display, Keypad, CatAvatar fallback, Layouts 360dp/600dp/840dp"]
-    Integration["3. Integration & Android Smoke Tests: Flujos E2E, Persistencia SQLite, Edge-to-Edge"]
-    Unit --> Widget --> Integration
+    Unit["1. Unit Tests (Dart Puro): math_engine, CatMoodPolicy, WindowMetrics, SoundService"]
+    Assets["2. Asset & Theme Tests: fuentes offline, audio WAV offline, SVG por capas, Material You y temas"]
+    Widget["3. Widget, Privacy & Responsive Tests: Calculadora (360-1280dp + 1.5x), Historial, Onboarding, Tour, Guía Memoria, Ajustes"]
+    Unit --> Assets --> Widget
 ```
 
-### 2.1 Pruebas Unitarias (Obligatorias desde Fase 1)
-1. **`test/core/math_engine/`:**
-   - Precisión decimal: `0.1 + 0.2 == 0.3`, `0.3 - 0.1 == 0.2`, `19.99 * 3 == 59.97`, `1 / 8 == 0.125`.
-   - Precedencia PEMDAS: `2 + 3 * 4 == 14`, `(2 + 3) * 4 == 20`, `2 ^ 3 ^ 2 == 512`, `-2 ^ 2 == -4`, `(-2) ^ 2 == 4`.
-   - Multiplicación implícita: `2(3+4) == 14`, `2π`, `(2+1)(3+1) == 12`, `2sin(30) == 1` (en `DEG`).
-   - Porcentajes: `50% == 0.5`, `200 + 10% == 220`, `200 - 15% == 170`, `200 * 10% == 20`.
-   - Científicas `DEG` y `RAD`: `sin(30°) == 0.5`, `sin(180°) == 0`, `cos(90°) == 0`, `tan(45°) == 1`, `sin(π/2) == 1` (en `RAD`), `ln(e) == 1`, `log(1000) == 3`, `√144 == 12`, `0! == 1`, `5! == 120`, `20! == 2432902008176640000`.
-   - Manejo seguro de errores: división por cero (`1/0`, `5/(2-2)`), dominio (`√(-4)`, `ln(0)`, `log(-1)`, `tan(90°)` en `DEG`, `(-1)!`, `2.5!`), sintaxis (`+`, `2+*3`, `((2+3)`), desbordamiento (`171!`, `10^500`), expresión vacía.
-   - Bandera `isLargeMagnitude`: verifica `999999` (`false`) vs `1000000` (`true`).
-2. **`test/core/theme/`:**
-   - Verifica que `AppTheme.light` resuelva `CatAppearance.blackCat` y los colores exactos `#FFF3E2`, `#FFE2BC`, `#E99B4D`, `#2D241E`.
-   - Verifica que `AppTheme.dark` resuelva `CatAppearance.whiteCat` y los colores exactos `#16151C`, `#23212D`, `#9674CC`, `#F4F0FF`.
-   - Verifica que `JetBrains Mono` incluya `FontFeature.tabularFigures()` en estilos numéricos.
-3. **`test/features/cat_companion/`:**
-   - Transiciones de `CatMoodPolicy`: `happy` → `confused` en error, `happy` → `surprised` en magnitud grande, inactividad → `sleepy`, toque → `playful` → retorno a `happy`.
-4. **`test/features/converter/`:**
-   - Conversiones exactas ida y vuelta para las 5 categorías (incluyendo temperaturas negativas `-40°C == -40°F` y `0°C == 273.15K`, y diferencia SI vs IEC en datos).
+### 2.1 Cobertura por Módulo
+1. **Motor matemático (`test/core/math_engine/math_engine_service_test.dart`):**
+   - Aritmética decimal y racional exacta (`0.1 + 0.2 == 0.3`, `(1 ÷ 3) × 3 == 1`, redondeo *half-away-from-zero*).
+   - Precedencia PEMDAS, multiplicación implícita, porcentajes directos y relativos (`200 + 10% == 220`).
+   - Trigonométricas `DEG`/`RAD` incluyendo ángulos diminutos sin redondeo prematuro (`sin(0.00000000001°) × 10¹³`).
+   - Errores controlados (`divisionByZero`, `domainError`, `syntaxError`, `unbalancedParentheses`, `overflow`) e `isLargeMagnitude`.
+2. **Temas, Fuentes y Plataforma (`test/core/theme/`, `test/core/platform/`, `test/core/responsive/`):**
+   - Paletas oficiales Claro/Oscuro, **paleta dinámica Material You del sistema en modo Sistema**, `JetBrains Mono` con `tabularFigures()`.
+   - Verificación física de archivos `.ttf` en `assets/google_fonts/` y `.wav` válidos en `assets/audio/`.
+   - Pruebas de `OfflineSoundService` (reproducción concurrente, recuperación de pool y `dispose`).
+   - Clasificación de breakpoints (`Compact`, `Medium`, `Expanded`, `isShortHeight`).
+3. **Calculadora y Matriz Responsive (`test/features/calculator/`, `test/widget_test.dart`):**
+   - Lógica completa de `CalculatorController` (entrada, paréntesis inteligente `( )`, borrado `⌫`, memoria `MC/MR/M+/M−`, modo científico, vista previa).
+   - Cero `RenderFlex overflowed` en:
+     - `360 × 640 dp` (`Compact` pequeño) y `TextScaler.linear(1.5)`
+     - `412 × 915 dp` (`Compact` estándar)
+     - `800 × 360 dp` (`Medium` + `isShortHeight` horizontal)
+     - `720 × 960 dp` (`Medium` plegable/tablet vertical)
+     - `1280 × 800 dp` (`Expanded` tablet horizontal)
+4. **Mascota (`test/features/cat_companion/`):**
+   - Transiciones de `CatMoodPolicy`, renderizado de los 6 pelajes en SVG, caricias y ocultamiento en Modo Profesional.
+   - Integridad de las capas vectoriales en `assets/svg/cat_black_layered.svg` y `cat_white_layered.svg`.
+5. **Historial y Privacidad (`test/features/history/`):**
+   - Persistencia, búsqueda, reutilización y borrado (`history_feature_test.dart`).
+   - Integridad tras borrado/vaciado frente a lecturas retrasadas o fallidas (`history_privacy_test.dart`).
+6. **Onboarding, Tour y Guía de Memoria (`test/features/onboarding/`):**
+   - Flujo inicial de 3 pasos, personalización en vivo, omitir y replay desde Ajustes.
+   - Recorrido guiado *spotlight* de 5 pasos sobre la calculadora.
+   - Guía interactiva de memoria (5 pasos + práctica libre) sin overflow en `360 × 640` a `TextScaler 1.5x`.
+7. **Ajustes (`test/features/settings/settings_screen_test.dart`):**
+   - Navegación a todas las subpantallas, enlace externo de política de privacidad y `NavigationRail` de 3 módulos en `Expanded` (`1280 × 800`).
 
-### 2.2 Pruebas de Widgets y Responsive (Matriz de Pantallas)
-Todo widget principal de pantalla se prueba con `tester.view.physicalSize` y `devicePixelRatio = 1.0` asegurando **cero excepciones de `RenderFlex overflowed`**:
-- Teléfono pequeño vertical: `360 x 640 dp` (`Compact`)
-- Teléfono estándar vertical: `412 x 915 dp` (`Compact`)
-- Teléfono en horizontal: `800 x 360 dp` (`Medium` + `isShortHeight`)
-- Plegable / tablet vertical: `720 x 960 dp` (`Medium`)
-- Tablet horizontal: `1280 x 800 dp` (`Expanded`)
-- Escala de texto grande (`TextScaler.linear(1.5)`) en `Compact`.
+---
 
-### 2.3 Puertas de Calidad (Quality Gates)
-Antes de aprobar cualquier fase o *pull request*:
-1. `flutter analyze` → **0 issues**.
-2. `flutter test` → **100 % tests en verde**.
-3. `dart format --output=none --set-exit-if-changed lib test` → formato limpio.
-4. Verificación manual/widget de Modo Profesional (oculta gato), contraste inverso (Light/Dark/System) y modo offline sin permisos de red.
+## 3. Puertas de Calidad (Quality Gates)
+
+Antes de cada commit o compilación de lanzamiento (`.aab` / `.apk`):
+1. `dart format --output=none --set-exit-if-changed lib test` → **0 archivos fuera de formato**.
+2. `flutter analyze --no-pub` → **No issues found!**.
+3. `flutter test --no-pub` → **100 % de pruebas en verde (99/99)**.
+4. Compilación de verificación release: `flutter build appbundle --release`.

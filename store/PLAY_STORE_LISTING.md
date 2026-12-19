@@ -26,7 +26,7 @@ PRECISIÓN DECIMAL EXACTA
 Olvídate de los clásicos errores de punto flotante: en Catculadora, 0.1 + 0.2 siempre es exactamente 0.3. Su motor matemático evalúa expresiones completas respetando la jerarquía de operaciones (PEMDAS), paréntesis, multiplicación implícita, porcentajes relativos y resultados en vivo mientras escribes.
 
 MODO BÁSICO Y MODO CIENTÍFICO
-• Modo Básico: operaciones rápidas, porcentaje inteligente (como 200 + 10% = 220), tecla 00 y barra de memoria siempre visible (MC, MR, M+ y M−).
+• Modo Básico: operaciones rápidas, paréntesis inteligente ( ), porcentaje automático (como 200 + 10% = 220), borrado rápido (⌫) y barra de memoria siempre visible (MC, MR, M+ y M−) con guía interactiva incluida.
 • Modo Científico: funciones trigonométricas (sin, cos, tan) con selector DEG/RAD, logaritmos (ln, log), raíz cuadrada (√), potencias (xʸ), factorial (!), paréntesis y constantes π y e.
 • Copia rápida: mantén presionada la pantalla de resultado para copiar el número al portapapeles al instante.
 
@@ -37,7 +37,7 @@ TU GATO INTERACTIVO (Y MODO PROFESIONAL)
 
 HISTORIAL LOCAL Y PERSONALIZACIÓN
 • Historial persistente en tu dispositivo con búsqueda rápida y reutilización de resultados.
-• Temas Claro (crema cálido), Oscuro (AMOLED lavanda) o automático según el sistema.
+• Temas Claro (crema cálido), Oscuro (AMOLED lavanda) o Sistema con la paleta dinámica de colores de tu dispositivo (Material You en Android 12+).
 • Formato numérico configurable (elige separador de miles y decimales a tu gusto: 1,234.56, 1.234,56, 1 234.56, 1 234,56 o sin separador).
 • Opción para mantener la pantalla encendida mientras haces cuentas largas.
 • Respuesta háptica y sonidos suaves de teclas 100 % offline.
@@ -70,7 +70,7 @@ EXACT DECIMAL PRECISION
 No more floating-point glitches: in Catculadora, 0.1 + 0.2 is always 0.3. The math engine evaluates full expressions with proper PEMDAS precedence, parentheses, implicit multiplication, smart percentages, and instant live previews as you type.
 
 BASIC & SCIENTIFIC MODES
-• Basic Mode: everyday arithmetic, smart relative percentages (200 + 10% = 220), 00 key, and dedicated memory keys (MC, MR, M+, M−).
+• Basic Mode: everyday arithmetic, smart parentheses ( ), relative percentages (200 + 10% = 220), quick backspace (⌫), and dedicated memory keys (MC, MR, M+, M−) with an interactive practice guide.
 • Scientific Mode: trig functions (sin, cos, tan) with DEG/RAD toggle, logarithms (ln, log), square root (√), powers (xʸ), factorial (!), parentheses, and π / e constants.
 • Quick Copy: long-press the display to copy the result to your clipboard.
 
@@ -81,7 +81,7 @@ INTERACTIVE CAT COMPANION (OR PROFESSIONAL MODE)
 
 LOCAL HISTORY & CUSTOMIZATION
 • Persistent on-device calculation history with instant search and one-tap result reuse.
-• Light (warm cream), Dark (AMOLED lavender), and System Material 3 themes.
+• Light (warm cream), Dark (AMOLED lavender), and System theme with Material You dynamic colors on Android 12+.
 • Customizable number formatting (thousands & decimal separators).
 • Keep-screen-on option for long calculation sessions.
 • Optional haptic feedback and soft offline key sounds.

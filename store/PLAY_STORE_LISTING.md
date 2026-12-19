@@ -114,10 +114,13 @@ Catculadora stores your history and preferences locally. Delete individual calcu
 ## 4. Activos gráficos incluidos en `store/`
 
 - `store/icon_512x512.png` — Ícono de alta resolución (`512 × 512 px`, PNG 32-bit).
-- `store/feature_graphic_1024x500.png` — Gráfico de funciones (`1024 × 500 px`, PNG).
-- **Capturas pendientes desde tu teléfono (mínimo 2, recomendado 5):**
-  1. Calculadora en **Modo Claro** con operación en curso (`0.1 + 0.2 = 0.3`).
-  2. Calculadora en **Modo Oscuro** con **Modo Científico** abierto.
-  3. **Ajustes** mostrando los 6 colores de gato y el selector de formato numérico.
-  4. **Historial** con varias operaciones guardadas.
-  5. **Onboarding** o vista **Horizontal / Modo Profesional**.
+- `store/feature_graphic_1024x500.png` — Gráfico de funciones actualizado (`1024 × 500 px`, PNG: *Sin anuncios • Cálculo offline*, 6 colores de gato, 5 idiomas, historial ilimitado, temas Claro/Oscuro/Sistema).
+- `store/capturas/` — **8 capturas promocionales de teléfono (`1080 × 1920 px`, 9:16)** + paquete listo `store/capturas/catculadora.zip`:
+  1. `01-clara.png` — Calculadora básica en **Modo Claro** (`0.1 + 0.2 = 0.3`).
+  2. `02-oscura.png` — **Modo Científico** en **Modo Oscuro** (`sin(30) × 80 = 40`).
+  3. `03-gatos.png` — **Mascota y Color** con los 6 pelajes y el control de los 5 estados emocionales.
+  4. `04-historial.png` — **Historial** ilimitado con búsqueda y reutilización en un toque.
+  5. `05-pro.png` — **Modo Profesional** (interfaz sobria sin mascota ni decoraciones).
+  6. `06-ajustes.png` — **Ajustes** actualizados (Catculadora Pro, temas, idiomas, sonido y privacidad).
+  7. `07-sonido.png` — **Sonido y Vibración** con interruptores separados para teclas y gato + 4 estilos de sonido.
+  8. `08-catculadora-pro.png` — **Catculadora Pro** (pago único, sin anuncios ni suscripciones).

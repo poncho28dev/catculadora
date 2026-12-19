@@ -8,6 +8,7 @@ import '../../../../core/theme/cat_appearance.dart';
 import '../../../../core/theme/theme_providers.dart';
 import '../../../cat_companion/domain/entities/cat_mood.dart';
 import '../../data/settings_repository_impl.dart';
+import '../../domain/entities/app_language_preference.dart';
 import '../../domain/entities/app_settings.dart';
 import '../../domain/entities/number_grouping_style.dart';
 import '../../domain/repositories/settings_repository.dart';
@@ -37,6 +38,10 @@ final class SettingsController extends Notifier<AppSettings> {
   void setThemePreference(AppThemePreference preference) {
     _update(state.copyWith(themePreference: preference));
     ref.read(themePreferenceProvider.notifier).setPreference(preference);
+  }
+
+  void setLanguagePreference(AppLanguagePreference preference) {
+    _update(state.copyWith(languagePreference: preference));
   }
 
   void cycleThemePreference() {

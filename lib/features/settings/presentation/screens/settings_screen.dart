@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/math_engine/models/angle_unit.dart';
 import '../../../../core/platform/platform.dart';
-import '../../../../core/theme/theme.dart';
 import '../../../cat_companion/presentation/widgets/cat_avatar_widget.dart';
 import '../../../onboarding/onboarding.dart';
+import '../../domain/entities/app_language_preference.dart';
 import '../providers/settings_providers.dart';
 import 'appearance_settings_screen.dart';
 import 'audio_haptics_settings_screen.dart';
@@ -14,10 +15,6 @@ import 'calculation_settings_screen.dart';
 import 'cat_companion_settings_screen.dart';
 
 /// Menú principal limpio de Ajustes de Catculadora.
-///
-/// Cada grupo de configuración abre su propia pantalla dedicada con soporte
-/// nativo para **Predictive Back Gesture**, manteniendo la vista principal
-/// clara y sin saturación.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({
     this.showBackButton = true,
@@ -41,12 +38,10 @@ class SettingsScreen extends ConsumerWidget {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
-            content: Text(
-              'No se pudo abrir el navegador. Enlace copiado al portapapeles.',
-            ),
+          SnackBar(
+            content: Text(context.l10n.settingsPrivacyCopyFallback),
             behavior: SnackBarBehavior.floating,
-            duration: Duration(milliseconds: 1800),
+            duration: const Duration(milliseconds: 1800),
           ),
         );
     }
@@ -58,26 +53,25 @@ class SettingsScreen extends ConsumerWidget {
     final controller = ref.read(settingsControllerProvider.notifier);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     final catSubtitle = settings.professionalMode
-        ? 'Oculta • Modo Profesional activo'
-        : settings.catAppearance.semanticName;
+        ? l10n.settingsCatHiddenSubtitle
+        : l10n.catCoatName(settings.catAppearance);
 
-    final themeLabel = switch (settings.themePreference) {
-      AppThemePreference.system => 'Sistema',
-      AppThemePreference.light => 'Claro',
-      AppThemePreference.dark => 'Oscuro',
-    };
+    final themeLabel = l10n.themeLabel(settings.themePreference);
     final appearanceParts = <String>[
-      'Tema $themeLabel',
-      if (settings.keepScreenOn) 'Pantalla encendida',
-      if (!settings.allowRotation) 'Solo vertical',
+      l10n.settingsThemeSummary(themeLabel),
+      if (settings.languagePreference != AppLanguagePreference.system)
+        l10n.languageLabel(settings.languagePreference),
+      if (settings.keepScreenOn) l10n.settingsScreenAwakeTag,
+      if (!settings.allowRotation) l10n.settingsPortraitOnlyTag,
     ];
     final appearanceSubtitle = appearanceParts.join(' • ');
 
     final audioSubtitle =
-        '${settings.hapticsEnabled ? 'Vibración activa' : 'Sin vibración'} • '
-        '${settings.soundEnabled ? 'Sonidos activos' : 'Sin sonido'}';
+        '${settings.hapticsEnabled ? l10n.settingsHapticsOn : l10n.settingsHapticsOff} • '
+        '${settings.soundEnabled ? l10n.settingsSoundOn : l10n.settingsSoundOff}';
 
     final angleLabel = settings.defaultAngleUnit == AngleUnit.degrees
         ? 'DEG'
@@ -88,7 +82,7 @@ class SettingsScreen extends ConsumerWidget {
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: showBackButton,
-          title: const Text('Ajustes'),
+          title: Text(l10n.settingsTitle),
         ),
         body: SafeArea(
           child: Center(
@@ -97,7 +91,10 @@ class SettingsScreen extends ConsumerWidget {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  Text('Configuración', style: theme.textTheme.titleMedium),
+                  Text(
+                    l10n.settingsSectionConfig,
+                    style: theme.textTheme.titleMedium,
+                  ),
                   const SizedBox(height: 8),
                   Card(
                     child: Column(
@@ -114,7 +111,7 @@ class SettingsScreen extends ConsumerWidget {
                                   height: 40,
                                   child: CatAvatarWidget(compact: true),
                                 ),
-                          title: 'Mascota y Color',
+                          title: l10n.settingsCatTitle,
                           subtitle: catSubtitle,
                           onTap: () => _open(
                             context,
@@ -128,7 +125,7 @@ class SettingsScreen extends ConsumerWidget {
                             icon: Icons.palette_outlined,
                             color: colorScheme.primary,
                           ),
-                          title: 'Apariencia y Pantalla',
+                          title: l10n.settingsAppearanceTitle,
                           subtitle: appearanceSubtitle,
                           onTap: () =>
                               _open(context, const AppearanceSettingsScreen()),
@@ -140,7 +137,7 @@ class SettingsScreen extends ConsumerWidget {
                             icon: Icons.volume_up_outlined,
                             color: colorScheme.primary,
                           ),
-                          title: 'Sonido y Vibración',
+                          title: l10n.settingsAudioTitle,
                           subtitle: audioSubtitle,
                           onTap: () => _open(
                             context,
@@ -154,7 +151,7 @@ class SettingsScreen extends ConsumerWidget {
                             icon: Icons.calculate_outlined,
                             color: colorScheme.primary,
                           ),
-                          title: 'Cálculo y Formato',
+                          title: l10n.settingsCalculationTitle,
                           subtitle: calcSubtitle,
                           onTap: () =>
                               _open(context, const CalculationSettingsScreen()),
@@ -164,7 +161,7 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 18),
                   Text(
-                    'Guías y Privacidad',
+                    l10n.settingsSectionGuidesPrivacy,
                     style: theme.textTheme.titleMedium,
                   ),
                   const SizedBox(height: 8),
@@ -177,9 +174,8 @@ class SettingsScreen extends ConsumerWidget {
                             icon: Icons.auto_awesome_rounded,
                             color: colorScheme.primary,
                           ),
-                          title: 'Ver guía de bienvenida',
-                          subtitle:
-                              'Repasa el recorrido inicial de Catculadora',
+                          title: l10n.settingsReplayOnboardingTitle,
+                          subtitle: l10n.settingsReplayOnboardingSubtitle,
                           onTap: () => _open(
                             context,
                             const OnboardingScreen(isReplay: true),
@@ -192,9 +188,8 @@ class SettingsScreen extends ConsumerWidget {
                             icon: Icons.tips_and_updates_outlined,
                             color: colorScheme.primary,
                           ),
-                          title: 'Ver recorrido de funciones',
-                          subtitle:
-                              'Muestra de nuevo las funciones sobre la calculadora',
+                          title: l10n.settingsReplayTourTitle,
+                          subtitle: l10n.settingsReplayTourSubtitle,
                           onTap: () {
                             controller.resetFeatureTour();
                             if (onReplayTour != null) {
@@ -211,9 +206,8 @@ class SettingsScreen extends ConsumerWidget {
                             icon: Icons.memory_rounded,
                             color: colorScheme.primary,
                           ),
-                          title: 'Guía interactiva de memoria',
-                          subtitle:
-                              'Aprende practicando cómo usar MC, MR, M+ y M−',
+                          title: l10n.settingsMemoryGuideTitle,
+                          subtitle: l10n.settingsMemoryGuideSubtitle,
                           onTap: () =>
                               _open(context, const MemoryGuideScreen()),
                         ),
@@ -224,8 +218,8 @@ class SettingsScreen extends ConsumerWidget {
                             icon: Icons.privacy_tip_outlined,
                             color: colorScheme.primary,
                           ),
-                          title: 'Política de privacidad',
-                          subtitle: 'Se abre en el navegador externo',
+                          title: l10n.settingsPrivacyTitle,
+                          subtitle: l10n.settingsPrivacySubtitle,
                           trailingIcon: Icons.open_in_new_rounded,
                           onTap: () => _openPrivacyPolicy(context, ref),
                         ),
@@ -239,10 +233,8 @@ class SettingsScreen extends ConsumerWidget {
                         Icons.verified_user_outlined,
                         color: colorScheme.primary,
                       ),
-                      title: const Text('Catculadora • 100 % Gratis y Offline'),
-                      subtitle: const Text(
-                        'Sin anuncios, sin compras integradas y sin conexión a internet.',
-                      ),
+                      title: Text(l10n.settingsAboutTitle),
+                      subtitle: Text(l10n.settingsAboutSubtitle),
                     ),
                   ),
                 ],

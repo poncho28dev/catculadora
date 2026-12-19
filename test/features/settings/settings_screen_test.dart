@@ -130,7 +130,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(proSwitch);
         await tester.pumpAndSettle();
-        await tester.pageBack();
+        await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
 
         // 2. Subpantalla Apariencia y Pantalla
@@ -146,9 +146,17 @@ void main() {
           CatAppearance.siameseCat,
         );
 
-        await tester.tap(
-          find.byKey(const ValueKey('settings_keep_screen_on_switch')),
+        final keepScreenOnSwitch = find.byKey(
+          const ValueKey('settings_keep_screen_on_switch'),
         );
+        await tester.scrollUntilVisible(
+          keepScreenOnSwitch,
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.ensureVisible(keepScreenOnSwitch);
+        await tester.pumpAndSettle();
+        await tester.tap(keepScreenOnSwitch);
         await tester.pumpAndSettle();
         expect(container.read(settingsControllerProvider).keepScreenOn, isTrue);
         expect(fakeScreenAwake.calls.last, isTrue);
@@ -161,6 +169,11 @@ void main() {
         final rotationSwitch = find.byKey(
           const ValueKey('settings_allow_rotation_switch'),
         );
+        await tester.scrollUntilVisible(
+          rotationSwitch,
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
         await tester.ensureVisible(rotationSwitch);
         await tester.pumpAndSettle();
         await tester.tap(rotationSwitch);
@@ -171,7 +184,7 @@ void main() {
         );
         expect(fakeScreenOrientation.calls.last, isFalse);
 
-        await tester.pageBack();
+        await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
         expect(find.textContaining('Solo vertical'), findsOneWidget);
 
@@ -183,7 +196,7 @@ void main() {
         await tester.tap(find.byKey(const ValueKey('settings_sound_switch')));
         await tester.pumpAndSettle();
         expect(container.read(settingsControllerProvider).soundEnabled, isTrue);
-        await tester.pageBack();
+        await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
 
         // 4. Subpantalla Cálculo y Formato
@@ -205,7 +218,7 @@ void main() {
           NumberGroupingStyle.dotComma,
         );
         expect(find.text('1.234.567,89'), findsOneWidget);
-        await tester.pageBack();
+        await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
 
         // 5. Enlace directo a Política de privacidad (GitHub Pages)

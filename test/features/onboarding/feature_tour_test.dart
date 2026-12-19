@@ -2,6 +2,7 @@ import 'package:catculador/app/app.dart';
 import 'package:catculador/core/platform/platform.dart';
 import 'package:catculador/features/onboarding/onboarding.dart';
 import 'package:catculador/features/settings/data/settings_repository_impl.dart';
+import 'package:catculador/features/settings/domain/entities/app_language_preference.dart';
 import 'package:catculador/features/settings/domain/entities/app_settings.dart';
 import 'package:catculador/features/settings/presentation/providers/settings_providers.dart';
 import 'package:flutter/material.dart';
@@ -31,7 +32,10 @@ void main() {
         tester.view.physicalSize = const Size(390, 844);
 
         final repo = InMemorySettingsRepository(
-          initial: const AppSettings(onboardingCompleted: true),
+          initial: const AppSettings(
+            languagePreference: AppLanguagePreference.es,
+            onboardingCompleted: true,
+          ),
         );
 
         await tester.pumpWidget(
@@ -97,7 +101,11 @@ void main() {
         tester.view.devicePixelRatio = 1.0;
         tester.view.physicalSize = const Size(390, 844);
 
-        final repo = InMemorySettingsRepository(initial: const AppSettings());
+        final repo = InMemorySettingsRepository(
+          initial: const AppSettings(
+            languagePreference: AppLanguagePreference.es,
+          ),
+        );
 
         await tester.pumpWidget(
           ProviderScope(
@@ -140,6 +148,7 @@ void main() {
 
       final repo = InMemorySettingsRepository(
         initial: const AppSettings(
+          languagePreference: AppLanguagePreference.es,
           onboardingCompleted: true,
           professionalMode: true,
         ),
@@ -235,7 +244,10 @@ void main() {
         tester.view.physicalSize = vp.size;
 
         final repo = InMemorySettingsRepository(
-          initial: const AppSettings(onboardingCompleted: true),
+          initial: const AppSettings(
+            languagePreference: AppLanguagePreference.es,
+            onboardingCompleted: true,
+          ),
         );
 
         await tester.pumpWidget(

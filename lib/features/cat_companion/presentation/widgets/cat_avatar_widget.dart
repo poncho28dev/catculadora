@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cat_theme_extension.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
 import '../../domain/entities/cat_mood.dart';
@@ -33,15 +34,10 @@ class CatAvatarWidget extends ConsumerWidget {
     final catTheme = context.catTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final registry = ref.watch(catAssetRegistryProvider);
+    final l10n = context.l10n;
 
-    final semanticMood = switch (mood) {
-      CatMood.happy => 'feliz',
-      CatMood.confused => 'confundido por un error matemático',
-      CatMood.sleepy => 'dormido por inactividad',
-      CatMood.surprised => 'sorprendido por un resultado grande',
-      CatMood.playful => 'juguetón',
-    };
-    final semanticCat = appearance.semanticName;
+    final semanticMood = l10n.catMoodSemantic(mood);
+    final semanticCat = l10n.catCoatName(appearance);
 
     final animatedCat = _AnimatedSvgCatView(
       key: ValueKey('${appearance.name}_${mood.name}'),
@@ -59,7 +55,7 @@ class CatAvatarWidget extends ConsumerWidget {
       child: Semantics(
         button: isPlayfulEnabled,
         label: '$semanticCat $semanticMood',
-        hint: isPlayfulEnabled ? 'Toca para acariciar a la mascota' : null,
+        hint: isPlayfulEnabled ? l10n.catAvatarPetHint : null,
         child: Tooltip(
           message: '$semanticCat • $semanticMood',
           child: Material(

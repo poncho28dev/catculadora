@@ -81,7 +81,7 @@
 
 Organizada en un menú principal limpio con **4 subpantallas dedicadas** (todas con soporte de *Predictive Back*):
 1. **Mascota y Color:** selección de los 6 pelajes de gato, guía visual con imagen y descripción breve de los 5 estados emocionales (con interruptores para desactivar los estados reactivos individualmente o en conjunto), y conmutador de **Modo Profesional**.
-2. **Apariencia y Pantalla:** selector de tema (`Sistema` con paleta dinámica Material You en Android 12+, `Claro` crema cálido, `Oscuro` AMOLED lavanda), **Mantener pantalla encendida** y **Permitir girar la pantalla** (rotación libre o fijar en vertical).
+2. **Apariencia y Pantalla:** selector de tema (`Sistema` con paleta dinámica Material You en Android 12+, `Claro` crema cálido, `Oscuro` AMOLED lavanda), **selector manual de idioma** (`Sistema`, `Español`, `English`, `Português`, `Français`, `日本語`), **Mantener pantalla encendida** y **Permitir girar la pantalla** (rotación libre o fijar en vertical).
 3. **Sonido y Vibración:** activar/desactivar vibración háptica y efectos de sonido 100 % offline.
 4. **Cálculo y Formato:** unidad angular por defecto (`DEG`/`RAD`) y 5 estilos configurables de separador de miles y decimal (`1,234.56`, `1.234,56`, `1 234.56`, `1 234,56`, `1234.56`).
 

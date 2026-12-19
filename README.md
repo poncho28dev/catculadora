@@ -17,7 +17,7 @@ Aplicación de calculadora moderna y profesional para Android construida con **F
 - `lib/features/cat_companion/`: Mascota interactiva desacoplada por bus de eventos reactivo, renderizada en SVG vectorial ligero dentro de `RepaintBoundary`.
 - `lib/features/history/`: Historial persistente local en SQLite con búsqueda, reutilización directa y protección contra lecturas obsoletas tras borrado.
 - `lib/features/onboarding/`: Bienvenida inicial en 3 pasos, recorrido *spotlight* de funciones en el primer uso y **Guía interactiva de memoria** (5 pasos + práctica libre).
-- `lib/features/settings/`: Menú principal con 4 subpantallas dedicadas (Mascota y Color, Apariencia y Pantalla, Sonido y Vibración, Cálculo y Formato), mantener pantalla encendida, 5 estilos de separador de miles/decimal y acceso externo a la política de privacidad.
+- `lib/features/settings/`: Menú principal con 4 subpantallas dedicadas (Mascota y Color con control individual y en conjunto de estados reactivos, Apariencia y Pantalla con selector manual de 5 idiomas —ES, EN, PT, FR, JA— y bloqueo de rotación, Sonido y Vibración, Cálculo y Formato), mantener pantalla encendida, 5 estilos de separador de miles/decimal y acceso externo a la política de privacidad.
 
 ## Firma Release en Android
 1. Copia `android/key.properties.example` a `android/key.properties` (ignorado en Git) y completa las credenciales de tu keystore.

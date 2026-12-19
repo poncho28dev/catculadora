@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/platform/platform.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../cat_companion/data/cat_asset_registry.dart';
@@ -27,6 +28,7 @@ class OnboardingPersonalizePanel extends ConsumerWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final catTheme = context.catTheme;
+    final l10n = context.l10n;
 
     return Container(
       constraints: const BoxConstraints(maxWidth: 440),
@@ -51,7 +53,7 @@ class OnboardingPersonalizePanel extends ConsumerWidget {
             SizedBox(height: compact ? 8 : 10),
           ],
           Text(
-            'Elige tu gato',
+            l10n.onboardingChooseCat,
             style: theme.textTheme.labelLarge?.copyWith(
               color: colorScheme.onSurface,
               fontWeight: FontWeight.w700,
@@ -78,7 +80,7 @@ class OnboardingPersonalizePanel extends ConsumerWidget {
                         border: Border.all(color: colorScheme.outline),
                       ),
                     ),
-                    label: Text(coat.shortLabel),
+                    label: Text(l10n.catCoatShort(coat)),
                     onSelected: (_) {
                       haptics.trigger(
                         CatHapticType.digit,
@@ -92,7 +94,7 @@ class OnboardingPersonalizePanel extends ConsumerWidget {
           ),
           SizedBox(height: compact ? 10 : 14),
           Text(
-            'Tema de la aplicación',
+            l10n.appearanceThemeTitle,
             style: theme.textTheme.labelLarge?.copyWith(
               color: colorScheme.onSurface,
               fontWeight: FontWeight.w700,
@@ -102,21 +104,30 @@ class OnboardingPersonalizePanel extends ConsumerWidget {
           SegmentedButton<AppThemePreference>(
             key: const ValueKey('onboarding_theme_segmented'),
             showSelectedIcon: false,
-            segments: const <ButtonSegment<AppThemePreference>>[
+            segments: <ButtonSegment<AppThemePreference>>[
               ButtonSegment(
                 value: AppThemePreference.system,
-                label: FittedBox(fit: BoxFit.scaleDown, child: Text('Sistema')),
-                icon: Icon(Icons.brightness_auto_rounded, size: 18),
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(l10n.themeSystem),
+                ),
+                icon: const Icon(Icons.brightness_auto_rounded, size: 18),
               ),
               ButtonSegment(
                 value: AppThemePreference.light,
-                label: FittedBox(fit: BoxFit.scaleDown, child: Text('Claro')),
-                icon: Icon(Icons.light_mode_rounded, size: 18),
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(l10n.themeLight),
+                ),
+                icon: const Icon(Icons.light_mode_rounded, size: 18),
               ),
               ButtonSegment(
                 value: AppThemePreference.dark,
-                label: FittedBox(fit: BoxFit.scaleDown, child: Text('Oscuro')),
-                icon: Icon(Icons.dark_mode_rounded, size: 18),
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(l10n.themeDark),
+                ),
+                icon: const Icon(Icons.dark_mode_rounded, size: 18),
               ),
             ],
             selected: <AppThemePreference>{settings.themePreference},
@@ -136,14 +147,14 @@ class OnboardingPersonalizePanel extends ConsumerWidget {
             dense: true,
             contentPadding: EdgeInsets.zero,
             title: Text(
-              'Sonidos de teclas',
+              l10n.onboardingKeySoundsTitle,
               style: theme.textTheme.bodyLarge?.copyWith(
                 fontSize: 14.5,
                 fontWeight: FontWeight.w600,
               ),
             ),
             subtitle: Text(
-              'Tonos suaves 100 % offline al pulsar',
+              l10n.onboardingKeySoundsSubtitle,
               style: theme.textTheme.bodyMedium?.copyWith(fontSize: 12),
             ),
             value: settings.soundEnabled,

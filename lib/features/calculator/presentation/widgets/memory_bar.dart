@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../providers/calculator_controller.dart';
 import 'calculator_key_button.dart';
 
@@ -16,13 +17,14 @@ class MemoryBar extends ConsumerWidget {
       calculatorControllerProvider.select((state) => state.hasMemory),
     );
     final controller = ref.read(calculatorControllerProvider.notifier);
+    final l10n = context.l10n;
 
     return Row(
       children: [
         Expanded(
           child: CalculatorKeyButton(
             label: 'MC',
-            semanticLabel: 'Limpiar memoria',
+            semanticLabel: l10n.keyMemoryClear,
             variant: CalculatorKeyVariant.memory,
             isActive: hasMemory,
             onPressed: controller.memoryClear,
@@ -32,7 +34,7 @@ class MemoryBar extends ConsumerWidget {
         Expanded(
           child: CalculatorKeyButton(
             label: 'MR',
-            semanticLabel: 'Recuperar memoria',
+            semanticLabel: l10n.keyMemoryRecall,
             variant: CalculatorKeyVariant.memory,
             isActive: hasMemory,
             onPressed: controller.memoryRecall,
@@ -42,7 +44,7 @@ class MemoryBar extends ConsumerWidget {
         Expanded(
           child: CalculatorKeyButton(
             label: 'M+',
-            semanticLabel: 'Sumar a memoria',
+            semanticLabel: l10n.keyMemoryAdd,
             variant: CalculatorKeyVariant.memory,
             onPressed: controller.memoryAdd,
           ),
@@ -51,7 +53,7 @@ class MemoryBar extends ConsumerWidget {
         Expanded(
           child: CalculatorKeyButton(
             label: 'M−',
-            semanticLabel: 'Restar de memoria',
+            semanticLabel: l10n.keyMemorySubtract,
             variant: CalculatorKeyVariant.memory,
             onPressed: controller.memorySubtract,
           ),

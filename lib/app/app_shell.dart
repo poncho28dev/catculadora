@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/l10n/l10n.dart';
 import '../core/responsive/responsive.dart';
 import '../features/calculator/presentation/screens/calculator_screen.dart';
 import '../features/history/presentation/screens/history_screen.dart';
@@ -38,6 +39,7 @@ class _AppShellState extends State<AppShell> {
         }
 
         final colorScheme = Theme.of(context).colorScheme;
+        final l10n = context.l10n;
         return Scaffold(
           body: SafeArea(
             child: Row(
@@ -52,21 +54,21 @@ class _AppShellState extends State<AppShell> {
                       _selected = AppDestination.values[index];
                     });
                   },
-                  destinations: const <NavigationRailDestination>[
+                  destinations: <NavigationRailDestination>[
                     NavigationRailDestination(
-                      icon: Icon(Icons.calculate_outlined),
-                      selectedIcon: Icon(Icons.calculate_rounded),
-                      label: Text('Calculadora'),
+                      icon: const Icon(Icons.calculate_outlined),
+                      selectedIcon: const Icon(Icons.calculate_rounded),
+                      label: Text(l10n.navCalculator),
                     ),
                     NavigationRailDestination(
-                      icon: Icon(Icons.history_outlined),
-                      selectedIcon: Icon(Icons.history_rounded),
-                      label: Text('Historial'),
+                      icon: const Icon(Icons.history_outlined),
+                      selectedIcon: const Icon(Icons.history_rounded),
+                      label: Text(l10n.navHistory),
                     ),
                     NavigationRailDestination(
-                      icon: Icon(Icons.settings_outlined),
-                      selectedIcon: Icon(Icons.settings_rounded),
-                      label: Text('Ajustes'),
+                      icon: const Icon(Icons.settings_outlined),
+                      selectedIcon: const Icon(Icons.settings_rounded),
+                      label: Text(l10n.navSettings),
                     ),
                   ],
                 ),

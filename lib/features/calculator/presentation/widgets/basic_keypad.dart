@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../providers/calculator_controller.dart';
 import 'calculator_key_button.dart';
 
@@ -13,6 +14,7 @@ class BasicKeypad extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.read(calculatorControllerProvider.notifier);
+    final l10n = context.l10n;
 
     return Column(
       children: [
@@ -22,7 +24,7 @@ class BasicKeypad extends ConsumerWidget {
               Expanded(
                 child: CalculatorKeyButton(
                   label: 'AC',
-                  semanticLabel: 'Limpiar todo',
+                  semanticLabel: l10n.keyClearAll,
                   variant: CalculatorKeyVariant.action,
                   onPressed: controller.clearAll,
                 ),
@@ -32,7 +34,7 @@ class BasicKeypad extends ConsumerWidget {
                 child: CalculatorKeyButton(
                   key: const ValueKey('key_smart_parenthesis'),
                   label: '( )',
-                  semanticLabel: 'Paréntesis',
+                  semanticLabel: l10n.keyParenthesis,
                   variant: CalculatorKeyVariant.operatorKey,
                   onPressed: controller.inputSmartParenthesis,
                 ),
@@ -41,7 +43,7 @@ class BasicKeypad extends ConsumerWidget {
               Expanded(
                 child: CalculatorKeyButton(
                   label: '%',
-                  semanticLabel: 'Porcentaje',
+                  semanticLabel: l10n.keyPercent,
                   variant: CalculatorKeyVariant.operatorKey,
                   onPressed: () => controller.inputPostfix('%'),
                 ),
@@ -50,7 +52,7 @@ class BasicKeypad extends ConsumerWidget {
               Expanded(
                 child: CalculatorKeyButton(
                   label: '÷',
-                  semanticLabel: 'Dividir',
+                  semanticLabel: l10n.keyDivide,
                   variant: CalculatorKeyVariant.operatorKey,
                   onPressed: () => controller.inputOperator('÷'),
                 ),
@@ -89,7 +91,7 @@ class BasicKeypad extends ConsumerWidget {
               Expanded(
                 child: CalculatorKeyButton(
                   label: '×',
-                  semanticLabel: 'Multiplicar',
+                  semanticLabel: l10n.keyMultiply,
                   variant: CalculatorKeyVariant.operatorKey,
                   onPressed: () => controller.inputOperator('×'),
                 ),
@@ -128,7 +130,7 @@ class BasicKeypad extends ConsumerWidget {
               Expanded(
                 child: CalculatorKeyButton(
                   label: '−',
-                  semanticLabel: 'Restar',
+                  semanticLabel: l10n.keySubtract,
                   variant: CalculatorKeyVariant.operatorKey,
                   onPressed: () => controller.inputOperator('−'),
                 ),
@@ -167,7 +169,7 @@ class BasicKeypad extends ConsumerWidget {
               Expanded(
                 child: CalculatorKeyButton(
                   label: '+',
-                  semanticLabel: 'Sumar',
+                  semanticLabel: l10n.keyAdd,
                   variant: CalculatorKeyVariant.operatorKey,
                   onPressed: () => controller.inputOperator('+'),
                 ),
@@ -182,7 +184,7 @@ class BasicKeypad extends ConsumerWidget {
               Expanded(
                 child: CalculatorKeyButton(
                   label: '.',
-                  semanticLabel: 'Punto decimal',
+                  semanticLabel: l10n.keyDecimal,
                   isNumericLabel: true,
                   onPressed: controller.inputDecimal,
                 ),
@@ -199,9 +201,9 @@ class BasicKeypad extends ConsumerWidget {
               Expanded(
                 child: CalculatorKeyButton(
                   key: const ValueKey('key_backspace'),
-                  label: 'Borrar',
+                  label: l10n.keyBackspaceLabel,
                   icon: Icons.backspace_outlined,
-                  semanticLabel: 'Borrar último',
+                  semanticLabel: l10n.keyBackspaceSemantic,
                   variant: CalculatorKeyVariant.action,
                   onPressed: controller.deleteLast,
                   onLongPress: controller.clearAll,
@@ -211,7 +213,7 @@ class BasicKeypad extends ConsumerWidget {
               Expanded(
                 child: CalculatorKeyButton(
                   label: '=',
-                  semanticLabel: 'Igual',
+                  semanticLabel: l10n.keyEquals,
                   variant: CalculatorKeyVariant.equals,
                   onPressed: controller.evaluate,
                 ),

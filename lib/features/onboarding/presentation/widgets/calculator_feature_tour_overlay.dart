@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/platform/platform.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
 import '../../domain/entities/feature_tour_step.dart';
@@ -368,6 +369,7 @@ class _TourTooltipCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
     final isLast = stepIndex == totalSteps - 1;
 
     return Material(
@@ -401,7 +403,7 @@ class _TourTooltipCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Guía rápida • ${stepIndex + 1} de $totalSteps',
+                    l10n.tourQuickGuideProgress(stepIndex + 1, totalSteps),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelMedium?.copyWith(
@@ -417,7 +419,7 @@ class _TourTooltipCard extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                   ),
                   onPressed: onSkip,
-                  child: const Text('Omitir'),
+                  child: Text(l10n.onboardingSkip),
                 ),
               ],
             ),
@@ -429,14 +431,14 @@ class _TourTooltipCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      target.title,
+                      l10n.tourTargetTitle(target),
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      target.description,
+                      l10n.tourTargetDescription(target),
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -458,9 +460,9 @@ class _TourTooltipCard extends StatelessWidget {
                             );
                           },
                           icon: const Icon(Icons.play_arrow_rounded, size: 17),
-                          label: const FittedBox(
+                          label: FittedBox(
                             fit: BoxFit.scaleDown,
-                            child: Text('Probar guía interactiva'),
+                            child: Text(l10n.tourTryMemoryGuide),
                           ),
                         ),
                       ),
@@ -480,9 +482,9 @@ class _TourTooltipCard extends StatelessWidget {
                         visualDensity: VisualDensity.compact,
                       ),
                       onPressed: onBack,
-                      child: const FittedBox(
+                      child: FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Text('Atrás'),
+                        child: Text(l10n.onboardingBack),
                       ),
                     ),
                   ),
@@ -500,7 +502,9 @@ class _TourTooltipCard extends StatelessWidget {
                     onPressed: onNext,
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(isLast ? '¡Entendido!' : 'Siguiente'),
+                      child: Text(
+                        isLast ? l10n.tourGotIt : l10n.onboardingNext,
+                      ),
                     ),
                   ),
                 ),

@@ -169,9 +169,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(proSwitch);
       await tester.pumpAndSettle();
-      await tester.pageBack();
+      await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
-      await tester.pageBack();
+      await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       expect(find.byType(CatAvatarWidget), findsNothing);
       expect(find.byType(KawaiiPawMark), findsNothing);

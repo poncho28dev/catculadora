@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/l10n/l10n.dart';
 import '../core/platform/platform.dart';
 import '../core/theme/theme.dart';
 import '../features/onboarding/onboarding.dart';
@@ -48,6 +50,9 @@ class _CatculadorAppState extends ConsumerState<CatculadorApp>
     final settingsTheme = ref.watch(
       settingsControllerProvider.select((s) => s.themePreference),
     );
+    final languagePreference = ref.watch(
+      settingsControllerProvider.select((s) => s.languagePreference),
+    );
     final onboardingCompleted = ref.watch(
       settingsControllerProvider.select((s) => s.onboardingCompleted),
     );
@@ -60,10 +65,27 @@ class _CatculadorAppState extends ConsumerState<CatculadorApp>
     final paletteForTheme = activePreference == AppThemePreference.system
         ? dynamicPalette
         : null;
+    final explicitLocale = languagePreference.localeCode != null
+        ? Locale(languagePreference.localeCode!)
+        : null;
 
     return MaterialApp(
-      title: 'Catculadora',
+      onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
+      locale: explicitLocale,
+      localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const <Locale>[
+        Locale('es'),
+        Locale('en'),
+        Locale('pt'),
+        Locale('fr'),
+        Locale('ja'),
+      ],
       themeMode: activePreference.toThemeMode(),
       theme: AppTheme.light(
         useGoogleFonts: widget.useGoogleFonts,

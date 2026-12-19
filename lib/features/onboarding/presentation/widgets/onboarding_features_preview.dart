@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/theme.dart';
 
 /// Tarjeta ilustrativa del Paso 2 que muestra las capacidades clave de
@@ -14,6 +15,7 @@ class OnboardingFeaturesPreview extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final catTheme = context.catTheme;
     final theme = Theme.of(context);
+    final l10n = context.l10n;
 
     return Container(
       constraints: const BoxConstraints(maxWidth: 380),
@@ -42,7 +44,7 @@ class OnboardingFeaturesPreview extends StatelessWidget {
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
-                    'Básica • Científica',
+                    l10n.onboardingPreviewModes,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelMedium?.copyWith(
@@ -101,23 +103,22 @@ class OnboardingFeaturesPreview extends StatelessWidget {
           ),
           SizedBox(height: compact ? 8 : 12),
           // 3 filas cortas de capacidades reales
-          const _CapabilityRow(
+          _CapabilityRow(
             icon: Icons.functions_rounded,
-            title: 'Modo Científico',
-            detail: 'Trigonometría, logaritmos, potencias y factoriales.',
+            title: l10n.onboardingCapScientificTitle,
+            detail: l10n.onboardingCapScientificDetail,
           ),
           SizedBox(height: compact ? 6 : 8),
-          const _CapabilityRow(
+          _CapabilityRow(
             icon: Icons.memory_rounded,
-            title: 'Memoria rápida',
-            detail: 'Teclas MC, MR, M+ y M− siempre visibles.',
+            title: l10n.onboardingCapMemoryTitle,
+            detail: l10n.onboardingCapMemoryDetail,
           ),
           SizedBox(height: compact ? 6 : 8),
-          const _CapabilityRow(
+          _CapabilityRow(
             icon: Icons.history_rounded,
-            title: 'Historial con búsqueda',
-            detail:
-                'Guarda tus cálculos localmente y reutilízalos con un toque.',
+            title: l10n.onboardingCapHistoryTitle,
+            detail: l10n.onboardingCapHistoryDetail,
           ),
         ],
       ),

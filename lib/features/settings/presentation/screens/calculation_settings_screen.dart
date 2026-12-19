@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/math_engine/models/angle_unit.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../calculator/presentation/providers/calculator_controller.dart';
@@ -19,6 +20,7 @@ class CalculationSettingsScreen extends ConsumerWidget {
     final formatter = ref.watch(formatDisplayNumberUseCaseProvider);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     final formattedSample = formatter(
       '1234567.89',
@@ -27,7 +29,7 @@ class CalculationSettingsScreen extends ConsumerWidget {
 
     return PopScope(
       child: Scaffold(
-        appBar: AppBar(title: const Text('Cálculo y Formato')),
+        appBar: AppBar(title: Text(l10n.settingsCalculationTitle)),
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -42,30 +44,30 @@ class CalculationSettingsScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(
-                            'Unidad angular por defecto',
+                            l10n.calcAngleUnitTitle,
                             style: theme.textTheme.titleMedium,
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Se aplica a funciones trigonométricas (sin, cos, tan) al iniciar',
+                            l10n.calcAngleUnitSubtitle,
                             style: theme.textTheme.bodyMedium,
                           ),
                           const SizedBox(height: 12),
                           SegmentedButton<AngleUnit>(
                             key: const ValueKey('settings_angle_segmented'),
-                            segments: const <ButtonSegment<AngleUnit>>[
+                            segments: <ButtonSegment<AngleUnit>>[
                               ButtonSegment(
                                 value: AngleUnit.degrees,
                                 label: FittedBox(
                                   fit: BoxFit.scaleDown,
-                                  child: Text('Grados (DEG)'),
+                                  child: Text(l10n.calcAngleDegrees),
                                 ),
                               ),
                               ButtonSegment(
                                 value: AngleUnit.radians,
                                 label: FittedBox(
                                   fit: BoxFit.scaleDown,
-                                  child: Text('Radianes (RAD)'),
+                                  child: Text(l10n.calcAngleRadians),
                                 ),
                               ),
                             ],
@@ -91,7 +93,7 @@ class CalculationSettingsScreen extends ConsumerWidget {
                             children: [
                               Expanded(
                                 child: Text(
-                                  'Separador de miles y decimal',
+                                  l10n.calcNumberFormatTitle,
                                   style: theme.textTheme.titleMedium,
                                 ),
                               ),
@@ -127,7 +129,9 @@ class CalculationSettingsScreen extends ConsumerWidget {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            settings.numberGroupingStyle.description,
+                            l10n.groupingDescription(
+                              settings.numberGroupingStyle,
+                            ),
                             style: theme.textTheme.bodyMedium,
                           ),
                           const SizedBox(height: 12),

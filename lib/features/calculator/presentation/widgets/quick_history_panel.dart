@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../cat_companion/presentation/widgets/kawaii_paw_mark.dart';
 import '../../../history/domain/entities/history_entry.dart';
@@ -25,6 +26,7 @@ class QuickHistoryPanel extends ConsumerWidget {
     final formatter = ref.watch(formatDisplayNumberUseCaseProvider);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     // Nunca mostrar copias de operaciones eliminadas durante una recarga.
     final items = persistentAsync.asData?.value ?? const <HistoryEntry>[];
@@ -52,10 +54,10 @@ class QuickHistoryPanel extends ConsumerWidget {
                     ],
                     Text(
                       persistentAsync.hasError
-                          ? 'No se pudo cargar el historial'
+                          ? l10n.historyLoadErrorShort
                           : persistentAsync.isLoading
-                          ? 'Cargando historial…'
-                          : 'Tus cálculos recientes aparecerán aquí',
+                          ? l10n.historyLoading
+                          : l10n.historyQuickEmpty,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium,
                     ),

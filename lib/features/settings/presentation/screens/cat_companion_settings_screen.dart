@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../cat_companion/data/cat_asset_registry.dart';
 import '../../../cat_companion/domain/entities/cat_mood.dart';
@@ -10,7 +11,7 @@ import '../../../cat_companion/presentation/widgets/cat_avatar_widget.dart';
 import '../providers/settings_providers.dart';
 
 /// Subpantalla dedicada a la mascota interactiva, selección de los 6 colores
-/// de gato, guía visual de sus 5 estados emocionales y Modo Profesional.
+/// de gato, guía y control de sus 5 estados emocionales y Modo Profesional.
 class CatCompanionSettingsScreen extends ConsumerWidget {
   const CatCompanionSettingsScreen({super.key});
 
@@ -22,14 +23,17 @@ class CatCompanionSettingsScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final catTheme = context.catTheme;
+    final l10n = context.l10n;
 
     final mascotStatus = settings.professionalMode
-        ? 'Oculta (Modo Profesional activo)'
-        : '${settings.catAppearance.semanticName} seleccionado';
+        ? l10n.catSettingsHiddenStatus
+        : l10n.catSettingsSelectedStatus(
+            l10n.catCoatName(settings.catAppearance),
+          );
 
     return PopScope(
       child: Scaffold(
-        appBar: AppBar(title: const Text('Mascota y Color')),
+        appBar: AppBar(title: Text(l10n.settingsCatTitle)),
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -64,7 +68,7 @@ class CatCompanionSettingsScreen extends ConsumerWidget {
                             const SizedBox(height: 14),
                           ],
                           Text(
-                            'Color de tu gato',
+                            l10n.catSettingsColorTitle,
                             textAlign: settings.professionalMode
                                 ? TextAlign.start
                                 : TextAlign.center,
@@ -105,7 +109,7 @@ class CatCompanionSettingsScreen extends ConsumerWidget {
                                           ),
                                         ),
                                       ),
-                                      label: Text(coat.shortLabel),
+                                      label: Text(l10n.catCoatShort(coat)),
                                       onSelected: (_) =>
                                           controller.setCatAppearance(coat),
                                     );
@@ -121,10 +125,8 @@ class CatCompanionSettingsScreen extends ConsumerWidget {
                   Card(
                     child: SwitchListTile(
                       key: const ValueKey('settings_professional_mode_switch'),
-                      title: const Text('Modo Profesional'),
-                      subtitle: const Text(
-                        'Oculta la mascota y las decoraciones kawaii para una interfaz completamente sobria',
-                      ),
+                      title: Text(l10n.catSettingsProModeTitle),
+                      subtitle: Text(l10n.catSettingsProModeSubtitle),
                       value: settings.professionalMode,
                       onChanged: controller.setProfessionalMode,
                     ),
@@ -132,7 +134,7 @@ class CatCompanionSettingsScreen extends ConsumerWidget {
                   if (!settings.professionalMode) ...[
                     const SizedBox(height: 18),
                     Text(
-                      'Estados de tu gato',
+                      l10n.catSettingsMoodsSectionTitle,
                       style: theme.textTheme.titleMedium,
                     ),
                     const SizedBox(height: 8),
@@ -143,13 +145,19 @@ class CatCompanionSettingsScreen extends ConsumerWidget {
                         children: [
                           SwitchListTile(
                             key: const ValueKey('cat_moods_toggle_all'),
-                            title: const Text('Estados reactivos'),
+                            title: Text(l10n.catSettingsReactiveMoodsTitle),
                             subtitle: Text(
                               settings.allReactiveCatMoodsEnabled
-                                  ? 'Todos activos (${CatMood.reactiveMoods.length} de ${CatMood.reactiveMoods.length}) • Desactívalos juntos o uno por uno'
+                                  ? l10n.catSettingsReactiveAllOn(
+                                      CatMood.reactiveMoods.length,
+                                      CatMood.reactiveMoods.length,
+                                    )
                                   : !settings.anyReactiveCatMoodEnabled
-                                  ? 'Todos desactivados • El gato permanece en estado Feliz'
-                                  : '${settings.enabledReactiveCatMoodCount} de ${CatMood.reactiveMoods.length} activos',
+                                  ? l10n.catSettingsReactiveAllOff
+                                  : l10n.catSettingsReactivePartial(
+                                      settings.enabledReactiveCatMoodCount,
+                                      CatMood.reactiveMoods.length,
+                                    ),
                             ),
                             value: settings.anyReactiveCatMoodEnabled,
                             onChanged: controller.setAllReactiveCatMoodsEnabled,
@@ -217,6 +225,8 @@ class _CatMoodGuideRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
+    final moodTitle = l10n.catMoodTitle(mood);
 
     final content = Padding(
       key: ValueKey('cat_mood_guide_${mood.name}'),
@@ -235,10 +245,7 @@ class _CatMoodGuideRow extends StatelessWidget {
                 color: badgeBackground,
                 border: Border.all(color: badgeBorderColor),
               ),
-              child: SvgPicture.string(
-                svgMarkup,
-                semanticsLabel: 'Estado ${mood.displayName}',
-              ),
+              child: SvgPicture.string(svgMarkup, semanticsLabel: moodTitle),
             ),
           ),
           const SizedBox(width: 12),
@@ -250,14 +257,14 @@ class _CatMoodGuideRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    mood.displayName,
+                    moodTitle,
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    mood.shortDescription,
+                    l10n.catMoodDescription(mood),
                     style: theme.textTheme.bodyMedium,
                   ),
                 ],
@@ -273,7 +280,7 @@ class _CatMoodGuideRow extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
-                'Base',
+                l10n.catSettingsBaseBadge,
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: colorScheme.onSecondaryContainer,
                   fontWeight: FontWeight.w700,

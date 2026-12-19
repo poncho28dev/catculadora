@@ -55,6 +55,7 @@ catculador/
 │   │   ├── app.dart               # CatculadorApp (temas, Material You en vivo, onboarding gate)
 │   │   └── app_shell.dart         # Navegación adaptativa (3 destinos: Calculadora, Historial, Ajustes)
 │   ├── core/
+│   │   ├── l10n/                  # Extensiones context.l10n y mapeo de entidades de dominio
 │   │   ├── math_engine/           # 100 % Dart puro (0 imports de Flutter)
 │   │   │   ├── math_engine.dart
 │   │   │   ├── math_engine_service.dart
@@ -133,7 +134,8 @@ catculador/
 │               ├── providers/     # settings_providers
 │               └── screens/       # settings_screen + 4 subpantallas dedicadas
 │                                  # (cat_companion, appearance, audio_haptics, calculation)
-└── test/                          # 17 archivos de pruebas (102 tests totales)
+│   ├── l10n/                      # Archivos ARB (es, en, pt, fr, ja) y clases generadas
+└── test/                          # 18 archivos de pruebas (105 tests totales)
     ├── widget_test.dart
     ├── core/
     │   ├── math_engine/           # math_engine_service_test

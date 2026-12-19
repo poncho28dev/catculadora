@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/platform/platform.dart';
 import '../../../../core/responsive/responsive.dart';
 import '../../../../core/theme/theme.dart';
@@ -77,6 +78,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final theme = Theme.of(context);
+    final l10n = context.l10n;
 
     return PopScope(
       canPop: widget.isReplay || _currentIndex == 0,
@@ -117,7 +119,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Text(
-                                    'Catculadora',
+                                    l10n.appTitle,
                                     maxLines: 1,
                                     style: theme.textTheme.titleMedium
                                         ?.copyWith(
@@ -134,14 +136,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                 key: const ValueKey('onboarding_skip_button'),
                                 onPressed: _finishOnboarding,
                                 child: Text(
-                                  widget.isReplay ? 'Cerrar' : 'Omitir',
+                                  widget.isReplay
+                                      ? l10n.onboardingClose
+                                      : l10n.onboardingSkip,
                                 ),
                               )
                             else if (widget.isReplay)
                               TextButton(
                                 key: const ValueKey('onboarding_close_button'),
                                 onPressed: _finishOnboarding,
-                                child: const Text('Cerrar'),
+                                child: Text(l10n.onboardingClose),
                               ),
                           ],
                         ),
@@ -195,9 +199,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                         Icons.arrow_back_rounded,
                                         size: 18,
                                       ),
-                                      label: const FittedBox(
+                                      label: FittedBox(
                                         fit: BoxFit.scaleDown,
-                                        child: Text('Atrás'),
+                                        child: Text(l10n.onboardingBack),
                                       ),
                                     ),
                                   ),
@@ -219,8 +223,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                             fit: BoxFit.scaleDown,
                                             child: Text(
                                               widget.isReplay
-                                                  ? 'Listo'
-                                                  : 'Empezar a calcular',
+                                                  ? l10n.onboardingDone
+                                                  : l10n.onboardingStart,
                                             ),
                                           ),
                                         )
@@ -235,9 +239,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                             Icons.arrow_forward_rounded,
                                             size: 19,
                                           ),
-                                          label: const FittedBox(
+                                          label: FittedBox(
                                             fit: BoxFit.scaleDown,
-                                            child: Text('Siguiente'),
+                                            child: Text(l10n.onboardingNext),
                                           ),
                                         ),
                                 ),
@@ -274,6 +278,7 @@ class _OnboardingSlide extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final catTheme = context.catTheme;
+    final l10n = context.l10n;
 
     if (useTwoColumns) {
       return SingleChildScrollView(
@@ -318,7 +323,7 @@ class _OnboardingSlide extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    step.title,
+                    l10n.onboardingStepTitle(step),
                     style: theme.textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w800,
                       fontSize: compact ? 21 : 26,
@@ -326,7 +331,7 @@ class _OnboardingSlide extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    step.subtitle,
+                    l10n.onboardingStepSubtitle(step),
                     style: theme.textTheme.bodyLarge?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                       fontSize: compact ? 14 : 15.5,
@@ -352,7 +357,7 @@ class _OnboardingSlide extends StatelessWidget {
                             size: 16,
                             color: colorScheme.primary,
                           ),
-                          label: const Text('100 % Offline'),
+                          label: Text(l10n.onboardingBadgeOffline),
                         ),
                       ],
                     ),
@@ -401,7 +406,7 @@ class _OnboardingSlide extends StatelessWidget {
                 },
                 SizedBox(height: compact ? 16 : 24),
                 Text(
-                  step.title,
+                  l10n.onboardingStepTitle(step),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w800,
@@ -412,7 +417,7 @@ class _OnboardingSlide extends StatelessWidget {
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 420),
                   child: Text(
-                    step.subtitle,
+                    l10n.onboardingStepSubtitle(step),
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyLarge?.copyWith(
                       color: colorScheme.onSurfaceVariant,

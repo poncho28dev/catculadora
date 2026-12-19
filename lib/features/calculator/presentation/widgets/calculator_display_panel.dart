@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/math_engine/math_engine.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../cat_companion/presentation/widgets/kawaii_paw_mark.dart';
@@ -38,6 +39,7 @@ class CalculatorDisplayPanel extends ConsumerWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final catTheme = context.catTheme;
+    final l10n = context.l10n;
 
     final primaryRaw = calcState.expression.isEmpty
         ? calcState.displayResult
@@ -52,7 +54,7 @@ class CalculatorDisplayPanel extends ConsumerWidget {
         ? ''
         : '= ${formatter(calcState.livePreview, style: groupingStyle)}';
     final errorMessage = calcState.errorType != null
-        ? _errorMessageFor(calcState.errorType!)
+        ? l10n.mathErrorMessage(calcState.errorType!)
         : '';
 
     return GestureDetector(
@@ -71,7 +73,7 @@ class CalculatorDisplayPanel extends ConsumerWidget {
             ..hideCurrentSnackBar()
             ..showSnackBar(
               SnackBar(
-                content: Text('Copiado: $copyValue'),
+                content: Text(l10n.copiedValue(copyValue)),
                 behavior: SnackBarBehavior.floating,
                 duration: const Duration(milliseconds: 1400),
               ),
@@ -81,9 +83,9 @@ class CalculatorDisplayPanel extends ConsumerWidget {
       child: Semantics(
         liveRegion: true,
         label: errorMessage.isNotEmpty
-            ? 'Error: $errorMessage'
-            : 'Resultado en pantalla: $primaryDisplay',
-        hint: 'Mantén presionado para copiar el resultado',
+            ? l10n.semanticsError(errorMessage)
+            : l10n.semanticsDisplayResult(primaryDisplay),
+        hint: l10n.semanticsCopyHint,
         child: Container(
           decoration: BoxDecoration(
             color: catTheme.displaySurface,
@@ -123,8 +125,8 @@ class CalculatorDisplayPanel extends ConsumerWidget {
                           child: Semantics(
                             button: true,
                             label: calcState.mode == CalculatorMode.basic
-                                ? 'Cambiar a modo científico'
-                                : 'Cambiar a modo básico',
+                                ? l10n.switchToScientific
+                                : l10n.switchToBasic,
                             child: InkWell(
                               borderRadius: BorderRadius.circular(10),
                               onTap: () => ref
@@ -156,8 +158,8 @@ class CalculatorDisplayPanel extends ConsumerWidget {
                                 ),
                                 child: Text(
                                   calcState.mode == CalculatorMode.scientific
-                                      ? 'Científica'
-                                      : 'Básica',
+                                      ? l10n.modeScientific
+                                      : l10n.modeBasic,
                                   maxLines: 1,
                                   softWrap: false,
                                   style: theme.textTheme.labelMedium?.copyWith(
@@ -276,17 +278,6 @@ class CalculatorDisplayPanel extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  String _errorMessageFor(MathErrorType type) {
-    return switch (type) {
-      MathErrorType.divisionByZero => 'No se puede dividir entre 0',
-      MathErrorType.domainError => 'Fuera de dominio matemático',
-      MathErrorType.overflow => 'Número demasiado grande',
-      MathErrorType.unbalancedParentheses => 'Paréntesis sin cerrar',
-      MathErrorType.syntaxError => 'Expresión incompleta',
-      MathErrorType.emptyExpression => '',
-    };
   }
 }
 

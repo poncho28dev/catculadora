@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../cat_companion/presentation/widgets/cat_avatar_widget.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
 
@@ -32,6 +33,7 @@ class CalculatorHeader extends ConsumerWidget {
       settingsControllerProvider.select((s) => s.professionalMode),
     );
     final theme = Theme.of(context);
+    final l10n = context.l10n;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -71,7 +73,7 @@ class CalculatorHeader extends ConsumerWidget {
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    'Catculadora',
+                    l10n.appTitle,
                     maxLines: 1,
                     softWrap: false,
                     style: theme.textTheme.titleLarge?.copyWith(
@@ -96,7 +98,7 @@ class CalculatorHeader extends ConsumerWidget {
                   if (onOpenHistory != null)
                     _HeaderIconButton(
                       key: const ValueKey('open_history_button'),
-                      tooltip: 'Historial de cálculos',
+                      tooltip: l10n.historyTooltip,
                       icon: Icons.history_rounded,
                       iconSize: iconSize,
                       minExtent: iconExtent,
@@ -105,7 +107,7 @@ class CalculatorHeader extends ConsumerWidget {
                   if (onOpenSettings != null)
                     _HeaderIconButton(
                       key: const ValueKey('open_settings_button'),
-                      tooltip: 'Ajustes',
+                      tooltip: l10n.navSettings,
                       icon: Icons.settings_outlined,
                       iconSize: iconSize,
                       minExtent: iconExtent,

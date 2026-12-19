@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../calculator/presentation/providers/calculator_controller.dart';
 import '../../../cat_companion/presentation/widgets/kawaii_paw_mark.dart';
@@ -52,16 +53,17 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     final formatter = ref.watch(formatDisplayNumberUseCaseProvider);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     return PopScope(
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: widget.showBackButton,
-          title: const Text('Historial'),
+          title: Text(l10n.historyTitle),
           actions: [
             IconButton(
               key: const ValueKey('clear_history_button'),
-              tooltip: 'Vaciar historial',
+              tooltip: l10n.historyClearTooltip,
               icon: const Icon(Icons.delete_sweep_rounded),
               onPressed: () => _confirmClearHistory(context),
             ),
@@ -85,12 +87,12 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                           .read(historySearchQueryProvider.notifier)
                           .setQuery(value),
                       decoration: InputDecoration(
-                        hintText: 'Buscar expresión o resultado...',
+                        hintText: l10n.historySearchHint,
                         prefixIcon: const Icon(Icons.search_rounded),
                         suffixIcon: query.isEmpty
                             ? null
                             : IconButton(
-                                tooltip: 'Limpiar búsqueda',
+                                tooltip: l10n.historyClearSearchTooltip,
                                 icon: const Icon(Icons.close_rounded),
                                 onPressed: () {
                                   _searchController.clear();
@@ -122,7 +124,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                             const Center(child: CircularProgressIndicator()),
                         error: (error, _) => Center(
                           child: Text(
-                            'No se pudo cargar el historial local.',
+                            l10n.historyLoadError,
                             style: theme.textTheme.bodyLarge,
                           ),
                         ),
@@ -144,8 +146,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                                   ],
                                   Text(
                                     query.isEmpty
-                                        ? 'Aún no hay cálculos guardados'
-                                        : 'Sin coincidencias para "$query"',
+                                        ? l10n.historyEmpty
+                                        : l10n.historyNoMatches(query),
                                     textAlign: TextAlign.center,
                                     style: theme.textTheme.bodyLarge?.copyWith(
                                       color: colorScheme.onSurfaceVariant,
@@ -211,21 +213,20 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   }
 
   Future<void> _confirmClearHistory(BuildContext context) async {
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Vaciar historial'),
-        content: const Text(
-          '¿Seguro que quieres eliminar todos los cálculos guardados?',
-        ),
+        title: Text(l10n.historyClearDialogTitle),
+        content: Text(l10n.historyClearDialogContent),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancelar'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Vaciar'),
+            child: Text(l10n.historyClearConfirm),
           ),
         ],
       ),
@@ -314,13 +315,13 @@ class _HistoryEntryCard extends StatelessWidget {
                     ),
                     IconButton(
                       visualDensity: VisualDensity.compact,
-                      tooltip: 'Reutilizar expresión completa',
+                      tooltip: context.l10n.historyReuseExpressionTooltip,
                       icon: const Icon(Icons.replay_rounded, size: 18),
                       onPressed: onReuseExpression,
                     ),
                     IconButton(
                       visualDensity: VisualDensity.compact,
-                      tooltip: 'Eliminar entrada',
+                      tooltip: context.l10n.historyDeleteEntryTooltip,
                       icon: const Icon(Icons.close_rounded, size: 18),
                       onPressed: onDelete,
                     ),

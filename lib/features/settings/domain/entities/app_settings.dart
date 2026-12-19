@@ -2,12 +2,14 @@ import '../../../../core/math_engine/models/angle_unit.dart';
 import '../../../../core/theme/app_theme_preference.dart';
 import '../../../../core/theme/cat_appearance.dart';
 import '../../../cat_companion/domain/entities/cat_mood.dart';
+import 'app_language_preference.dart';
 import 'number_grouping_style.dart';
 
 /// Configuración global del usuario persistida localmente (100 % offline).
 final class AppSettings {
   const AppSettings({
     this.themePreference = AppThemePreference.system,
+    this.languagePreference = AppLanguagePreference.system,
     this.catAppearance = CatAppearance.blackCat,
     this.disabledCatMoods = const <CatMood>{},
     this.professionalMode = false,
@@ -22,6 +24,7 @@ final class AppSettings {
   });
 
   final AppThemePreference themePreference;
+  final AppLanguagePreference languagePreference;
   final CatAppearance catAppearance;
   final Set<CatMood> disabledCatMoods;
   final bool professionalMode;
@@ -51,6 +54,7 @@ final class AppSettings {
 
   AppSettings copyWith({
     AppThemePreference? themePreference,
+    AppLanguagePreference? languagePreference,
     CatAppearance? catAppearance,
     Set<CatMood>? disabledCatMoods,
     bool? professionalMode,
@@ -65,6 +69,7 @@ final class AppSettings {
   }) {
     return AppSettings(
       themePreference: themePreference ?? this.themePreference,
+      languagePreference: languagePreference ?? this.languagePreference,
       catAppearance: catAppearance ?? this.catAppearance,
       disabledCatMoods: disabledCatMoods ?? this.disabledCatMoods,
       professionalMode: professionalMode ?? this.professionalMode,
@@ -84,6 +89,7 @@ final class AppSettings {
     return identical(this, other) ||
         (other is AppSettings &&
             other.themePreference == themePreference &&
+            other.languagePreference == languagePreference &&
             other.catAppearance == catAppearance &&
             _setEquals(other.disabledCatMoods, disabledCatMoods) &&
             other.professionalMode == professionalMode &&
@@ -100,6 +106,7 @@ final class AppSettings {
   @override
   int get hashCode => Object.hash(
     themePreference,
+    languagePreference,
     catAppearance,
     Object.hashAllUnordered(disabledCatMoods),
     professionalMode,

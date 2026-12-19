@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/platform/platform.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
@@ -52,14 +53,14 @@ class _MemoryGuideScreenState extends ConsumerState<MemoryGuideScreen> {
   }
 
   void _enterFreePractice() {
+    final l10n = context.l10n;
     setState(() {
       _freePractice = true;
       _allCompleted = false;
       _stepCompleted = false;
       _screenValue = 50;
       _memoryValue = 0;
-      _feedbackMessage =
-          'Prueba libremente: cambia el número en pantalla y toca M+, M−, MR o MC.';
+      _feedbackMessage = l10n.memoryGuideFreeIntro;
       _feedbackIsHint = false;
     });
   }
@@ -100,12 +101,16 @@ class _MemoryGuideScreenState extends ConsumerState<MemoryGuideScreen> {
     }
 
     final step = _currentStep;
+    final l10n = context.l10n;
     if (action != step.requiredAction) {
       _triggerFeedback(positive: false);
       setState(() {
         _feedbackIsHint = true;
-        _feedbackMessage =
-            'Esa es ${action.label} (${action.shortTitle}). En este paso prueba pulsar ${step.requiredAction.label}.';
+        _feedbackMessage = l10n.memoryGuideWrongKeyHint(
+          action.label,
+          l10n.memoryActionShortTitle(action),
+          step.requiredAction.label,
+        );
       });
       return;
     }
@@ -116,29 +121,34 @@ class _MemoryGuideScreenState extends ConsumerState<MemoryGuideScreen> {
       _screenValue = step.screenAfter;
       _stepCompleted = true;
       _feedbackIsHint = false;
-      _feedbackMessage = step.successFeedback;
+      _feedbackMessage = l10n.memoryGuideStepFeedback(_stepIndex);
     });
   }
 
   void _handleFreePracticeTap(MemoryKeyAction action) {
+    final l10n = context.l10n;
     _triggerFeedback(positive: action == MemoryKeyAction.memoryRecall);
     setState(() {
       _feedbackIsHint = false;
       switch (action) {
         case MemoryKeyAction.memoryAdd:
           _memoryValue += _screenValue;
-          _feedbackMessage =
-              'M+ sumó $_screenValue → Memoria ahora vale $_memoryValue.';
+          _feedbackMessage = l10n.memoryGuideFreeAddFeedback(
+            _screenValue,
+            _memoryValue,
+          );
         case MemoryKeyAction.memorySubtract:
           _memoryValue -= _screenValue;
-          _feedbackMessage =
-              'M− restó $_screenValue → Memoria ahora vale $_memoryValue.';
+          _feedbackMessage = l10n.memoryGuideFreeSubFeedback(
+            _screenValue,
+            _memoryValue,
+          );
         case MemoryKeyAction.memoryRecall:
           _screenValue = _memoryValue;
-          _feedbackMessage = 'MR recuperó $_memoryValue y lo puso en pantalla.';
+          _feedbackMessage = l10n.memoryGuideFreeRecallFeedback(_memoryValue);
         case MemoryKeyAction.memoryClear:
           _memoryValue = 0;
-          _feedbackMessage = 'MC limpió la memoria a 0.';
+          _feedbackMessage = l10n.memoryGuideFreeClearFeedback;
       }
     });
   }
@@ -159,14 +169,15 @@ class _MemoryGuideScreenState extends ConsumerState<MemoryGuideScreen> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final catTheme = context.catTheme;
+    final l10n = context.l10n;
 
     return PopScope(
       child: Scaffold(
         appBar: AppBar(
-          title: const FittedBox(
+          title: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text('Guía de memoria'),
+            child: Text(l10n.memoryGuideTitle),
           ),
           actions: [
             TextButton(
@@ -182,7 +193,11 @@ class _MemoryGuideScreenState extends ConsumerState<MemoryGuideScreen> {
                   _enterFreePractice();
                 }
               },
-              child: Text(_freePractice ? 'Guía' : 'Libre'),
+              child: Text(
+                _freePractice
+                    ? l10n.memoryGuideModeGuide
+                    : l10n.memoryGuideModeFree,
+              ),
             ),
             const SizedBox(width: 4),
           ],
@@ -199,7 +214,10 @@ class _MemoryGuideScreenState extends ConsumerState<MemoryGuideScreen> {
                       children: [
                         Expanded(
                           child: Text(
-                            'Paso ${_stepIndex + 1} de ${_steps.length}',
+                            l10n.memoryGuideStepProgress(
+                              _stepIndex + 1,
+                              _steps.length,
+                            ),
                             style: theme.textTheme.labelLarge?.copyWith(
                               color: colorScheme.primary,
                               fontWeight: FontWeight.w800,
@@ -260,8 +278,8 @@ class _MemoryGuideScreenState extends ConsumerState<MemoryGuideScreen> {
                         ),
                         label: Text(
                           _stepIndex == _steps.length - 1
-                              ? 'Ver resumen'
-                              : 'Siguiente paso',
+                              ? l10n.memoryGuideSeeSummary
+                              : l10n.memoryGuideNextStep,
                         ),
                       ),
                     ],
@@ -348,7 +366,7 @@ class _MemoryGuideScreenState extends ConsumerState<MemoryGuideScreen> {
                 ),
               ),
               Text(
-                'En pantalla',
+                context.l10n.memoryGuideOnScreen,
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -378,7 +396,7 @@ class _MemoryGuideScreenState extends ConsumerState<MemoryGuideScreen> {
   }
 
   Widget _buildStepInstructionCard(ThemeData theme, ColorScheme colorScheme) {
-    final step = _currentStep;
+    final l10n = context.l10n;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -386,14 +404,14 @@ class _MemoryGuideScreenState extends ConsumerState<MemoryGuideScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              step.title,
+              l10n.memoryGuideStepTitle(_stepIndex),
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(height: 4),
             Text(
-              step.instruction,
+              l10n.memoryGuideStepInstruction(_stepIndex),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -405,6 +423,7 @@ class _MemoryGuideScreenState extends ConsumerState<MemoryGuideScreen> {
   }
 
   Widget _buildFreePracticeControls(ThemeData theme, ColorScheme colorScheme) {
+    final l10n = context.l10n;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -412,7 +431,7 @@ class _MemoryGuideScreenState extends ConsumerState<MemoryGuideScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Elige un número en pantalla',
+              l10n.memoryGuideChooseNumber,
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w800,
               ),
@@ -439,7 +458,7 @@ class _MemoryGuideScreenState extends ConsumerState<MemoryGuideScreen> {
                 ),
                 ActionChip(
                   key: const ValueKey('free_set_0'),
-                  label: const Text('Limpiar (0)'),
+                  label: Text(l10n.memoryGuideClearZero),
                   onPressed: () => setState(() => _screenValue = 0),
                 ),
               ],
@@ -515,6 +534,7 @@ class _MemoryGuideScreenState extends ConsumerState<MemoryGuideScreen> {
   }
 
   Widget _buildCompletionCard(ThemeData theme, ColorScheme colorScheme) {
+    final l10n = context.l10n;
     return Card(
       key: const ValueKey('memory_guide_completed_card'),
       child: Padding(
@@ -536,7 +556,7 @@ class _MemoryGuideScreenState extends ConsumerState<MemoryGuideScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              '¡Ya dominas la memoria!',
+              l10n.memoryGuideDoneTitle,
               textAlign: TextAlign.center,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w800,
@@ -544,7 +564,7 @@ class _MemoryGuideScreenState extends ConsumerState<MemoryGuideScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Ahora puedes acumular subtotales, restar descuentos y recuperar resultados en cualquier momento desde la barra superior del teclado.',
+              l10n.memoryGuideDoneBody,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
@@ -560,19 +580,19 @@ class _MemoryGuideScreenState extends ConsumerState<MemoryGuideScreen> {
                   key: const ValueKey('memory_guide_done_button'),
                   onPressed: () => Navigator.of(context).maybePop(),
                   icon: const Icon(Icons.check_rounded, size: 18),
-                  label: const Text('Volver'),
+                  label: Text(l10n.memoryGuideDoneBack),
                 ),
                 FilledButton.tonalIcon(
                   key: const ValueKey('memory_guide_free_button'),
                   onPressed: _enterFreePractice,
                   icon: const Icon(Icons.science_outlined, size: 18),
-                  label: const Text('Practicar libremente'),
+                  label: Text(l10n.memoryGuideDonePractice),
                 ),
                 OutlinedButton.icon(
                   key: const ValueKey('memory_guide_restart_button'),
                   onPressed: () => setState(() => _loadStep(0)),
                   icon: const Icon(Icons.replay_rounded, size: 18),
-                  label: const Text('Repetir guía'),
+                  label: Text(l10n.memoryGuideDoneRestart),
                 ),
               ],
             ),
@@ -583,14 +603,12 @@ class _MemoryGuideScreenState extends ConsumerState<MemoryGuideScreen> {
   }
 
   Widget _buildCheatSheetCard(ThemeData theme, ColorScheme colorScheme) {
-    const items = <({String key, String meaning})>[
-      (key: 'M+', meaning: 'Suma el valor actual en pantalla a la memoria.'),
-      (key: 'M−', meaning: 'Resta el valor actual en pantalla de la memoria.'),
-      (
-        key: 'MR',
-        meaning: 'Inserta el valor guardado en memoria en tu cálculo.',
-      ),
-      (key: 'MC', meaning: 'Borra la memoria y la reinicia a 0.'),
+    final l10n = context.l10n;
+    final items = <({String key, String meaning})>[
+      (key: 'M+', meaning: l10n.memoryGuideCheatAdd),
+      (key: 'M−', meaning: l10n.memoryGuideCheatSub),
+      (key: 'MR', meaning: l10n.memoryGuideCheatRecall),
+      (key: 'MC', meaning: l10n.memoryGuideCheatClear),
     ];
 
     return Card(
@@ -600,7 +618,7 @@ class _MemoryGuideScreenState extends ConsumerState<MemoryGuideScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Resumen rápido',
+              l10n.memoryGuideCheatSheetTitle,
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w800,
               ),
@@ -707,7 +725,7 @@ class _GuideMemoryKeyButton extends StatelessWidget {
                     ),
                     if (highlighted)
                       Text(
-                        'Toca',
+                        context.l10n.memoryGuideTapLabel,
                         style: theme.textTheme.labelSmall?.copyWith(
                           fontSize: 10,
                           fontWeight: FontWeight.w800,

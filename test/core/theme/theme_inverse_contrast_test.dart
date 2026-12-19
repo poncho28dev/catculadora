@@ -111,7 +111,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('Oscuro'));
         await tester.pumpAndSettle();
-        await tester.pageBack();
+        await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
         expect(find.text('Gato negro'), findsOneWidget);
 
@@ -120,9 +120,9 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('cat_color_orangeCat')));
         await tester.pumpAndSettle();
-        await tester.pageBack();
+        await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
-        await tester.pageBack();
+        await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
         expect(find.bySemanticsLabel(RegExp('Gato naranja')), findsOneWidget);
       },
@@ -195,7 +195,12 @@ void main() {
         expect(darkExplicitTheme.colorScheme.surface, AppColors.darkBackground);
 
         // Volver a Sistema -> reactiva la paleta dinámica del sistema.
-        await tester.tap(find.text('Sistema'));
+        await tester.tap(
+          find.descendant(
+            of: find.byKey(const ValueKey('settings_theme_segmented')),
+            matching: find.text('Sistema'),
+          ),
+        );
         await tester.pumpAndSettle();
         final backToSystemTheme = Theme.of(
           tester.element(find.text('Apariencia y Pantalla')),

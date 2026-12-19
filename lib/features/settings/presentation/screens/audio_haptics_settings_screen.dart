@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../providers/settings_providers.dart';
 
 /// Subpantalla dedicada a la respuesta háptica y sonidos 100 % offline.
@@ -11,10 +12,11 @@ class AudioHapticsSettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsControllerProvider);
     final controller = ref.read(settingsControllerProvider.notifier);
+    final l10n = context.l10n;
 
     return PopScope(
       child: Scaffold(
-        appBar: AppBar(title: const Text('Sonido y Vibración')),
+        appBar: AppBar(title: Text(l10n.settingsAudioTitle)),
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -27,20 +29,16 @@ class AudioHapticsSettingsScreen extends ConsumerWidget {
                       children: [
                         SwitchListTile(
                           key: const ValueKey('settings_haptics_switch'),
-                          title: const Text('Respuesta háptica'),
-                          subtitle: const Text(
-                            'Vibración táctil suave al pulsar teclas y controles',
-                          ),
+                          title: Text(l10n.audioHapticsTitle),
+                          subtitle: Text(l10n.audioHapticsSubtitle),
                           value: settings.hapticsEnabled,
                           onChanged: controller.setHapticsEnabled,
                         ),
                         const Divider(height: 1),
                         SwitchListTile(
                           key: const ValueKey('settings_sound_switch'),
-                          title: const Text('Sonidos offline'),
-                          subtitle: const Text(
-                            'Efectos suaves en cada tecla y al acariciar al gato sin interrumpir tu música',
-                          ),
+                          title: Text(l10n.audioSoundTitle),
+                          subtitle: Text(l10n.audioSoundSubtitle),
                           value: settings.soundEnabled,
                           onChanged: controller.setSoundEnabled,
                         ),

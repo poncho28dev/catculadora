@@ -4,6 +4,7 @@ import '../../../core/math_engine/models/angle_unit.dart';
 import '../../../core/theme/app_theme_preference.dart';
 import '../../../core/theme/cat_appearance.dart';
 import '../../cat_companion/domain/entities/cat_mood.dart';
+import '../domain/entities/app_language_preference.dart';
 import '../domain/entities/app_settings.dart';
 import '../domain/entities/number_grouping_style.dart';
 import '../domain/repositories/settings_repository.dart';
@@ -17,6 +18,7 @@ import '../domain/repositories/settings_repository.dart';
 final class InMemorySettingsRepository implements SettingsRepository {
   InMemorySettingsRepository({
     AppSettings initial = const AppSettings(
+      languagePreference: AppLanguagePreference.es,
       onboardingCompleted: true,
       featureTourCompleted: true,
     ),
@@ -38,6 +40,7 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
   const SharedPreferencesSettingsRepository(this._prefs);
 
   static const String _kTheme = 'settings.theme_preference';
+  static const String _kLanguage = 'settings.language_preference';
   static const String _kCatAppearance = 'settings.cat_appearance';
   static const String _kDisabledCatMoods = 'settings.disabled_cat_moods';
   static const String _kProfessionalMode = 'settings.professional_mode';
@@ -58,6 +61,7 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
   @override
   AppSettings load() {
     final themeName = _prefs.getString(_kTheme);
+    final languageName = _prefs.getString(_kLanguage);
     final catName = _prefs.getString(_kCatAppearance);
     final angleName = _prefs.getString(_kAngleUnit);
     final groupingName = _prefs.getString(_kGroupingStyle);
@@ -88,6 +92,10 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
         (value) => value.name == themeName,
         orElse: () => AppThemePreference.system,
       ),
+      languagePreference: AppLanguagePreference.values.firstWhere(
+        (value) => value.name == languageName,
+        orElse: () => AppLanguagePreference.system,
+      ),
       catAppearance: CatAppearance.values.firstWhere(
         (value) => value.name == catName,
         orElse: () => CatAppearance.blackCat,
@@ -112,6 +120,7 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
   Future<void> save(AppSettings settings) async {
     await Future.wait([
       _prefs.setString(_kTheme, settings.themePreference.name),
+      _prefs.setString(_kLanguage, settings.languagePreference.name),
       _prefs.setString(_kCatAppearance, settings.catAppearance.name),
       _prefs.setStringList(
         _kDisabledCatMoods,

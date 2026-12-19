@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/responsive/responsive.dart';
 import '../../../onboarding/onboarding.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
@@ -194,8 +195,8 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
                         backgroundColor: colorScheme.surfaceContainer,
                         label: Text(
                           _leftTab == _TwoPaneLeftTab.scientific
-                              ? 'Historial'
-                              : 'Científica',
+                              ? context.l10n.navHistory
+                              : context.l10n.modeScientific,
                           style: theme.textTheme.labelMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                             color: colorScheme.onSurface,

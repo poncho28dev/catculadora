@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/theme.dart';
+import '../../domain/entities/app_language_preference.dart';
 import '../providers/settings_providers.dart';
 
-/// Subpantalla dedicada al tema visual (Sistema / Claro / Oscuro),
-/// pantalla encendida y rotación de pantalla.
+/// Subpantalla dedicada al tema visual (Sistema / Claro / Oscuro), selector
+/// manual de idioma, pantalla encendida y rotación de pantalla.
 class AppearanceSettingsScreen extends ConsumerWidget {
   const AppearanceSettingsScreen({super.key});
 
@@ -14,10 +16,11 @@ class AppearanceSettingsScreen extends ConsumerWidget {
     final settings = ref.watch(settingsControllerProvider);
     final controller = ref.read(settingsControllerProvider.notifier);
     final theme = Theme.of(context);
+    final l10n = context.l10n;
 
     return PopScope(
       child: Scaffold(
-        appBar: AppBar(title: const Text('Apariencia y Pantalla')),
+        appBar: AppBar(title: Text(l10n.settingsAppearanceTitle)),
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -32,41 +35,41 @@ class AppearanceSettingsScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(
-                            'Tema de la aplicación',
+                            l10n.appearanceThemeTitle,
                             style: theme.textTheme.titleMedium,
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Elige entre modo claro, oscuro o seguir el tema y la paleta de colores del sistema',
+                            l10n.appearanceThemeSubtitle,
                             style: theme.textTheme.bodyMedium,
                           ),
                           const SizedBox(height: 14),
                           SegmentedButton<AppThemePreference>(
                             key: const ValueKey('settings_theme_segmented'),
-                            segments: const <ButtonSegment<AppThemePreference>>[
+                            segments: <ButtonSegment<AppThemePreference>>[
                               ButtonSegment(
                                 value: AppThemePreference.system,
                                 label: FittedBox(
                                   fit: BoxFit.scaleDown,
-                                  child: Text('Sistema'),
+                                  child: Text(l10n.themeSystem),
                                 ),
-                                icon: Icon(Icons.brightness_auto_rounded),
+                                icon: const Icon(Icons.brightness_auto_rounded),
                               ),
                               ButtonSegment(
                                 value: AppThemePreference.light,
                                 label: FittedBox(
                                   fit: BoxFit.scaleDown,
-                                  child: Text('Claro'),
+                                  child: Text(l10n.themeLight),
                                 ),
-                                icon: Icon(Icons.light_mode_rounded),
+                                icon: const Icon(Icons.light_mode_rounded),
                               ),
                               ButtonSegment(
                                 value: AppThemePreference.dark,
                                 label: FittedBox(
                                   fit: BoxFit.scaleDown,
-                                  child: Text('Oscuro'),
+                                  child: Text(l10n.themeDark),
                                 ),
-                                icon: Icon(Icons.dark_mode_rounded),
+                                icon: const Icon(Icons.dark_mode_rounded),
                               ),
                             ],
                             selected: <AppThemePreference>{
@@ -84,24 +87,60 @@ class AppearanceSettingsScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 14),
                   Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            l10n.appearanceLanguageTitle,
+                            style: theme.textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            l10n.appearanceLanguageSubtitle,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: AppLanguagePreference.values
+                                .map((language) {
+                                  final isSelected =
+                                      settings.languagePreference == language;
+                                  return ChoiceChip(
+                                    key: ValueKey(
+                                      'language_option_${language.name}',
+                                    ),
+                                    selected: isSelected,
+                                    label: Text(l10n.languageLabel(language)),
+                                    onSelected: (_) => controller
+                                        .setLanguagePreference(language),
+                                  );
+                                })
+                                .toList(growable: false),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Card(
                     child: Column(
                       children: [
                         SwitchListTile(
                           key: const ValueKey('settings_keep_screen_on_switch'),
-                          title: const Text('Mantener pantalla encendida'),
-                          subtitle: const Text(
-                            'Evita que la pantalla se apague mientras usas la calculadora',
-                          ),
+                          title: Text(l10n.appearanceKeepScreenOnTitle),
+                          subtitle: Text(l10n.appearanceKeepScreenOnSubtitle),
                           value: settings.keepScreenOn,
                           onChanged: controller.setKeepScreenOn,
                         ),
                         const Divider(height: 1),
                         SwitchListTile(
                           key: const ValueKey('settings_allow_rotation_switch'),
-                          title: const Text('Permitir girar la pantalla'),
-                          subtitle: const Text(
-                            'Actívalo para rotar a modo horizontal o desactívalo para fijar en vertical',
-                          ),
+                          title: Text(l10n.appearanceAllowRotationTitle),
+                          subtitle: Text(l10n.appearanceAllowRotationSubtitle),
                           value: settings.allowRotation,
                           onChanged: controller.setAllowRotation,
                         ),

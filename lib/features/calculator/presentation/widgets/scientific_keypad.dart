@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/math_engine/models/angle_unit.dart';
 import '../providers/calculator_controller.dart';
 import 'calculator_key_button.dart';
@@ -18,6 +19,7 @@ class ScientificKeypad extends ConsumerWidget {
       calculatorControllerProvider.select((state) => state.angleUnit),
     );
     final controller = ref.read(calculatorControllerProvider.notifier);
+    final l10n = context.l10n;
 
     return Column(
       children: [
@@ -28,8 +30,8 @@ class ScientificKeypad extends ConsumerWidget {
                 child: CalculatorKeyButton(
                   label: angleUnit.label,
                   semanticLabel: angleUnit == AngleUnit.degrees
-                      ? 'Modo grados, tocar para cambiar a radianes'
-                      : 'Modo radianes, tocar para cambiar a grados',
+                      ? l10n.keyAngleDegToRad
+                      : l10n.keyAngleRadToDeg,
                   variant: CalculatorKeyVariant.accentToggle,
                   isActive: true,
                   onPressed: controller.toggleAngleUnit,
@@ -39,7 +41,7 @@ class ScientificKeypad extends ConsumerWidget {
               Expanded(
                 child: CalculatorKeyButton(
                   label: '(',
-                  semanticLabel: 'Abrir paréntesis',
+                  semanticLabel: l10n.keyOpenParen,
                   variant: CalculatorKeyVariant.scientific,
                   onPressed: () => controller.inputParenthesis('('),
                 ),
@@ -48,7 +50,7 @@ class ScientificKeypad extends ConsumerWidget {
               Expanded(
                 child: CalculatorKeyButton(
                   label: ')',
-                  semanticLabel: 'Cerrar paréntesis',
+                  semanticLabel: l10n.keyCloseParen,
                   variant: CalculatorKeyVariant.scientific,
                   onPressed: () => controller.inputParenthesis(')'),
                 ),
@@ -57,7 +59,7 @@ class ScientificKeypad extends ConsumerWidget {
               Expanded(
                 child: CalculatorKeyButton(
                   label: 'π',
-                  semanticLabel: 'Pi',
+                  semanticLabel: l10n.keyPi,
                   variant: CalculatorKeyVariant.scientific,
                   onPressed: () => controller.inputConstant('π'),
                 ),
@@ -66,7 +68,7 @@ class ScientificKeypad extends ConsumerWidget {
               Expanded(
                 child: CalculatorKeyButton(
                   label: 'e',
-                  semanticLabel: 'Constante de Euler',
+                  semanticLabel: l10n.keyEuler,
                   variant: CalculatorKeyVariant.scientific,
                   onPressed: () => controller.inputConstant('e'),
                 ),
@@ -81,7 +83,7 @@ class ScientificKeypad extends ConsumerWidget {
               Expanded(
                 child: CalculatorKeyButton(
                   label: 'sin',
-                  semanticLabel: 'Seno',
+                  semanticLabel: l10n.keySin,
                   variant: CalculatorKeyVariant.scientific,
                   onPressed: () => controller.inputFunction('sin'),
                 ),
@@ -90,7 +92,7 @@ class ScientificKeypad extends ConsumerWidget {
               Expanded(
                 child: CalculatorKeyButton(
                   label: 'cos',
-                  semanticLabel: 'Coseno',
+                  semanticLabel: l10n.keyCos,
                   variant: CalculatorKeyVariant.scientific,
                   onPressed: () => controller.inputFunction('cos'),
                 ),
@@ -99,7 +101,7 @@ class ScientificKeypad extends ConsumerWidget {
               Expanded(
                 child: CalculatorKeyButton(
                   label: 'tan',
-                  semanticLabel: 'Tangente',
+                  semanticLabel: l10n.keyTan,
                   variant: CalculatorKeyVariant.scientific,
                   onPressed: () => controller.inputFunction('tan'),
                 ),
@@ -108,7 +110,7 @@ class ScientificKeypad extends ConsumerWidget {
               Expanded(
                 child: CalculatorKeyButton(
                   label: '√',
-                  semanticLabel: 'Raíz cuadrada',
+                  semanticLabel: l10n.keySqrt,
                   variant: CalculatorKeyVariant.scientific,
                   onPressed: () => controller.inputFunction('√'),
                 ),
@@ -123,7 +125,7 @@ class ScientificKeypad extends ConsumerWidget {
               Expanded(
                 child: CalculatorKeyButton(
                   label: 'ln',
-                  semanticLabel: 'Logaritmo natural',
+                  semanticLabel: l10n.keyLn,
                   variant: CalculatorKeyVariant.scientific,
                   onPressed: () => controller.inputFunction('ln'),
                 ),
@@ -132,7 +134,7 @@ class ScientificKeypad extends ConsumerWidget {
               Expanded(
                 child: CalculatorKeyButton(
                   label: 'log',
-                  semanticLabel: 'Logaritmo base diez',
+                  semanticLabel: l10n.keyLog,
                   variant: CalculatorKeyVariant.scientific,
                   onPressed: () => controller.inputFunction('log'),
                 ),
@@ -141,7 +143,7 @@ class ScientificKeypad extends ConsumerWidget {
               Expanded(
                 child: CalculatorKeyButton(
                   label: 'x^y',
-                  semanticLabel: 'Potencia',
+                  semanticLabel: l10n.keyPower,
                   variant: CalculatorKeyVariant.scientific,
                   onPressed: () => controller.inputOperator('^'),
                 ),
@@ -150,7 +152,7 @@ class ScientificKeypad extends ConsumerWidget {
               Expanded(
                 child: CalculatorKeyButton(
                   label: '!',
-                  semanticLabel: 'Factorial',
+                  semanticLabel: l10n.keyFactorial,
                   variant: CalculatorKeyVariant.scientific,
                   onPressed: () => controller.inputPostfix('!'),
                 ),

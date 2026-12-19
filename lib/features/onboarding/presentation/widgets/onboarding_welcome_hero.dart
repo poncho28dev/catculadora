@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../cat_companion/presentation/widgets/cat_avatar_widget.dart';
 import '../../../cat_companion/presentation/widgets/kawaii_paw_mark.dart';
@@ -21,6 +22,7 @@ class OnboardingWelcomeHero extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final catTheme = context.catTheme;
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final circleSize = compact ? 136.0 : 188.0;
     final avatarSize = compact ? 104.0 : 144.0;
 
@@ -91,7 +93,7 @@ class OnboardingWelcomeHero extends StatelessWidget {
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
-                  'Toca al gato para saludar',
+                  l10n.onboardingPetHint,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelMedium?.copyWith(
@@ -105,23 +107,23 @@ class OnboardingWelcomeHero extends StatelessWidget {
         ),
         if (showBadges) ...[
           const SizedBox(height: 16),
-          const Wrap(
+          Wrap(
             spacing: 8,
             runSpacing: 8,
             alignment: WrapAlignment.center,
             children: <Widget>[
-              _FeatureBadge(
+              const _FeatureBadge(
                 icon: Icons.calculate_rounded,
                 label: '0.1 + 0.2 = 0.3',
                 isNumeric: true,
               ),
               _FeatureBadge(
                 icon: Icons.wifi_off_rounded,
-                label: '100 % Offline',
+                label: l10n.onboardingBadgeOffline,
               ),
               _FeatureBadge(
                 icon: Icons.favorite_rounded,
-                label: 'Gratis y sin anuncios',
+                label: l10n.onboardingBadgeFree,
               ),
             ],
           ),

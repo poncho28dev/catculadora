@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/math_engine/models/angle_unit.dart';
 import '../../../core/theme/app_theme_preference.dart';
 import '../../../core/theme/cat_appearance.dart';
+import '../../cat_companion/domain/entities/cat_mood.dart';
 import '../domain/entities/app_settings.dart';
 import '../domain/entities/number_grouping_style.dart';
 import '../domain/repositories/settings_repository.dart';
@@ -38,6 +39,7 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
 
   static const String _kTheme = 'settings.theme_preference';
   static const String _kCatAppearance = 'settings.cat_appearance';
+  static const String _kDisabledCatMoods = 'settings.disabled_cat_moods';
   static const String _kProfessionalMode = 'settings.professional_mode';
   static const String _kKeepScreenOn = 'settings.keep_screen_on';
   static const String _kSoundEnabled = 'settings.sound_enabled';
@@ -72,6 +74,14 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
           : NumberGroupingStyle.none;
     }
 
+    final rawDisabledMoods =
+        _prefs.getStringList(_kDisabledCatMoods) ?? const <String>[];
+    final disabledMoods = Set<CatMood>.unmodifiable(
+      CatMood.reactiveMoods.where(
+        (mood) => rawDisabledMoods.contains(mood.name),
+      ),
+    );
+
     return AppSettings(
       themePreference: AppThemePreference.values.firstWhere(
         (value) => value.name == themeName,
@@ -81,6 +91,7 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
         (value) => value.name == catName,
         orElse: () => CatAppearance.blackCat,
       ),
+      disabledCatMoods: disabledMoods,
       professionalMode: _prefs.getBool(_kProfessionalMode) ?? false,
       keepScreenOn: _prefs.getBool(_kKeepScreenOn) ?? false,
       soundEnabled: _prefs.getBool(_kSoundEnabled) ?? false,
@@ -100,6 +111,13 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
     await Future.wait([
       _prefs.setString(_kTheme, settings.themePreference.name),
       _prefs.setString(_kCatAppearance, settings.catAppearance.name),
+      _prefs.setStringList(
+        _kDisabledCatMoods,
+        settings.disabledCatMoods
+            .where((mood) => !mood.isBaseMood)
+            .map((mood) => mood.name)
+            .toList(growable: false),
+      ),
       _prefs.setBool(_kProfessionalMode, settings.professionalMode),
       _prefs.setBool(_kKeepScreenOn, settings.keepScreenOn),
       _prefs.setBool(_kSoundEnabled, settings.soundEnabled),

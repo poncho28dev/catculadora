@@ -28,6 +28,18 @@ enum CatMood {
 
   final String displayName;
   final String shortDescription;
+
+  /// Estados reactivos que el usuario puede activar o desactivar individualmente
+  /// o en conjunto (`happy` actúa siempre como estado base de reposo).
+  static const Set<CatMood> reactiveMoods = <CatMood>{
+    CatMood.confused,
+    CatMood.sleepy,
+    CatMood.surprised,
+    CatMood.playful,
+  };
+
+  /// Verdadero únicamente para [CatMood.happy], expresión de reposo por defecto.
+  bool get isBaseMood => this == CatMood.happy;
 }
 
 /// Eventos de dominio inmutables emitidos de forma asíncrona hacia la mascota

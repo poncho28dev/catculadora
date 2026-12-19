@@ -6,6 +6,7 @@ import '../../../../core/math_engine/models/angle_unit.dart';
 import '../../../../core/platform/platform_providers.dart';
 import '../../../../core/theme/cat_appearance.dart';
 import '../../../../core/theme/theme_providers.dart';
+import '../../../cat_companion/domain/entities/cat_mood.dart';
 import '../../data/settings_repository_impl.dart';
 import '../../domain/entities/app_settings.dart';
 import '../../domain/entities/number_grouping_style.dart';
@@ -44,6 +45,29 @@ final class SettingsController extends Notifier<AppSettings> {
 
   void setCatAppearance(CatAppearance appearance) {
     _update(state.copyWith(catAppearance: appearance));
+  }
+
+  void setCatMoodEnabled(CatMood mood, bool enabled) {
+    if (mood.isBaseMood) {
+      return;
+    }
+    final nextDisabled = Set<CatMood>.from(state.disabledCatMoods);
+    if (enabled) {
+      nextDisabled.remove(mood);
+    } else {
+      nextDisabled.add(mood);
+    }
+    _update(
+      state.copyWith(disabledCatMoods: Set<CatMood>.unmodifiable(nextDisabled)),
+    );
+  }
+
+  void setAllReactiveCatMoodsEnabled(bool enabled) {
+    _update(
+      state.copyWith(
+        disabledCatMoods: enabled ? const <CatMood>{} : CatMood.reactiveMoods,
+      ),
+    );
   }
 
   void toggleProfessionalMode() {

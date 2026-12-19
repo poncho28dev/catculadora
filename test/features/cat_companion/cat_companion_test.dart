@@ -79,6 +79,49 @@ void main() {
         CatMood.playful,
       );
     });
+
+    test('omite estados desactivados individualmente o en conjunto', () {
+      expect(
+        policy
+            .nextFor(
+              CatMood.happy,
+              const CatCalculationFailed(),
+              disabledMoods: const <CatMood>{CatMood.confused},
+            )
+            .nextMood,
+        CatMood.happy,
+      );
+      expect(
+        policy
+            .nextFor(
+              CatMood.happy,
+              const CatCalculationSucceeded(isLargeMagnitude: true),
+              disabledMoods: const <CatMood>{CatMood.surprised},
+            )
+            .nextMood,
+        CatMood.happy,
+      );
+      expect(
+        policy
+            .nextFor(
+              CatMood.happy,
+              const CatPetted(),
+              disabledMoods: const <CatMood>{CatMood.playful},
+            )
+            .nextMood,
+        CatMood.happy,
+      );
+      expect(
+        policy
+            .nextFor(
+              CatMood.happy,
+              const CatCalculationFailed(),
+              disabledMoods: CatMood.reactiveMoods,
+            )
+            .nextMood,
+        CatMood.happy,
+      );
+    });
   });
 
   group('CatCompanionController (desacoplado vía CatReactionBus)', () {
@@ -140,6 +183,79 @@ void main() {
         expect(container.read(catCompanionControllerProvider), CatMood.happy);
         await Future<void>.delayed(const Duration(milliseconds: 100));
         expect(container.read(catCompanionControllerProvider), CatMood.happy);
+      },
+    );
+
+    test(
+      'respeta desactivación individual y en conjunto de estados reactivos',
+      () async {
+        final fakeHaptics = _FakeHapticService();
+        final fakeSound = _FakeSoundService();
+        const fastPolicy = CatMoodPolicy(
+          inactivityTimeout: Duration(milliseconds: 60),
+          playfulDuration: Duration(milliseconds: 40),
+          surprisedDuration: Duration(milliseconds: 40),
+        );
+
+        final container = ProviderContainer(
+          overrides: [
+            catMoodPolicyProvider.overrideWithValue(fastPolicy),
+            hapticServiceProvider.overrideWithValue(fakeHaptics),
+            soundServiceProvider.overrideWithValue(fakeSound),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        final settingsNotifier = container.read(
+          settingsControllerProvider.notifier,
+        );
+        settingsNotifier
+          ..setSoundEnabled(true)
+          ..setCatMoodEnabled(CatMood.sleepy, false)
+          ..setCatMoodEnabled(CatMood.playful, false);
+
+        // Con sleepy desactivado no se duerme por inactividad.
+        expect(container.read(catCompanionControllerProvider), CatMood.happy);
+        await Future<void>.delayed(const Duration(milliseconds: 80));
+        expect(container.read(catCompanionControllerProvider), CatMood.happy);
+
+        // Con playful desactivado, tocar al gato no dispara estado ni sonido/háptica.
+        container.read(catCompanionControllerProvider.notifier).pet();
+        await Future<void>.delayed(Duration.zero);
+        expect(container.read(catCompanionControllerProvider), CatMood.happy);
+        expect(fakeHaptics.triggered, isEmpty);
+        expect(fakeSound.played, isEmpty);
+
+        // Confundido sigue activo individualmente.
+        container
+            .read(catReactionBusProvider)
+            .emit(const CatCalculationFailed());
+        await Future<void>.delayed(Duration.zero);
+        expect(
+          container.read(catCompanionControllerProvider),
+          CatMood.confused,
+        );
+
+        // Desactivar todos en conjunto regresa a happy e ignora futuros eventos.
+        settingsNotifier.setAllReactiveCatMoodsEnabled(false);
+        expect(container.read(catCompanionControllerProvider), CatMood.happy);
+
+        container
+            .read(catReactionBusProvider)
+            .emit(const CatCalculationSucceeded(isLargeMagnitude: true));
+        await Future<void>.delayed(Duration.zero);
+        expect(container.read(catCompanionControllerProvider), CatMood.happy);
+
+        // Reactivar en conjunto vuelve a habilitar todos los estados.
+        settingsNotifier.setAllReactiveCatMoodsEnabled(true);
+        container
+            .read(catReactionBusProvider)
+            .emit(const CatCalculationSucceeded(isLargeMagnitude: true));
+        await Future<void>.delayed(Duration.zero);
+        expect(
+          container.read(catCompanionControllerProvider),
+          CatMood.surprised,
+        );
       },
     );
   });

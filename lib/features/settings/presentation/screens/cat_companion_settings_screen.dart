@@ -138,11 +138,35 @@ class CatCompanionSettingsScreen extends ConsumerWidget {
                     const SizedBox(height: 8),
                     Card(
                       key: const ValueKey('cat_moods_guide_card'),
+                      clipBehavior: Clip.antiAlias,
                       child: Column(
                         children: [
+                          SwitchListTile(
+                            key: const ValueKey('cat_moods_toggle_all'),
+                            title: const Text('Estados reactivos'),
+                            subtitle: Text(
+                              settings.allReactiveCatMoodsEnabled
+                                  ? 'Todos activos (${CatMood.reactiveMoods.length} de ${CatMood.reactiveMoods.length}) • Desactívalos juntos o uno por uno'
+                                  : !settings.anyReactiveCatMoodEnabled
+                                  ? 'Todos desactivados • El gato permanece en estado Feliz'
+                                  : '${settings.enabledReactiveCatMoodCount} de ${CatMood.reactiveMoods.length} activos',
+                            ),
+                            value: settings.anyReactiveCatMoodEnabled,
+                            onChanged: controller.setAllReactiveCatMoodsEnabled,
+                          ),
+                          const Divider(height: 1),
                           for (var i = 0; i < CatMood.values.length; i++) ...[
                             _CatMoodGuideRow(
                               mood: CatMood.values[i],
+                              isEnabled: settings.isCatMoodEnabled(
+                                CatMood.values[i],
+                              ),
+                              onChanged: CatMood.values[i].isBaseMood
+                                  ? null
+                                  : (enabled) => controller.setCatMoodEnabled(
+                                      CatMood.values[i],
+                                      enabled,
+                                    ),
                               svgMarkup: registry.buildFallbackSvg(
                                 appearance: settings.catAppearance,
                                 mood: CatMood.values[i],
@@ -175,12 +199,16 @@ class CatCompanionSettingsScreen extends ConsumerWidget {
 class _CatMoodGuideRow extends StatelessWidget {
   const _CatMoodGuideRow({
     required this.mood,
+    required this.isEnabled,
+    required this.onChanged,
     required this.svgMarkup,
     required this.badgeBackground,
     required this.badgeBorderColor,
   });
 
   final CatMood mood;
+  final bool isEnabled;
+  final ValueChanged<bool>? onChanged;
   final String svgMarkup;
   final Color badgeBackground;
   final Color badgeBorderColor;
@@ -188,43 +216,84 @@ class _CatMoodGuideRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
+    final colorScheme = theme.colorScheme;
+
+    final content = Padding(
       key: ValueKey('cat_mood_guide_${mood.name}'),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         children: [
-          Container(
-            width: 56,
-            height: 56,
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: badgeBackground,
-              border: Border.all(color: badgeBorderColor),
-            ),
-            child: SvgPicture.string(
-              svgMarkup,
-              semanticsLabel: 'Estado ${mood.displayName}',
+          AnimatedOpacity(
+            opacity: isEnabled ? 1 : 0.45,
+            duration: const Duration(milliseconds: 180),
+            child: Container(
+              width: 56,
+              height: 56,
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: badgeBackground,
+                border: Border.all(color: badgeBorderColor),
+              ),
+              child: SvgPicture.string(
+                svgMarkup,
+                semanticsLabel: 'Estado ${mood.displayName}',
+              ),
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  mood.displayName,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
+            child: AnimatedOpacity(
+              opacity: isEnabled ? 1 : 0.55,
+              duration: const Duration(milliseconds: 180),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    mood.displayName,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(mood.shortDescription, style: theme.textTheme.bodyMedium),
-              ],
+                  const SizedBox(height: 2),
+                  Text(
+                    mood.shortDescription,
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                ],
+              ),
             ),
           ),
+          const SizedBox(width: 8),
+          if (mood.isBaseMood)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: colorScheme.secondaryContainer,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                'Base',
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: colorScheme.onSecondaryContainer,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            )
+          else
+            Switch(
+              key: ValueKey('cat_mood_switch_${mood.name}'),
+              value: isEnabled,
+              onChanged: onChanged,
+            ),
         ],
       ),
     );
+
+    if (onChanged == null) {
+      return content;
+    }
+
+    return InkWell(onTap: () => onChanged!(!isEnabled), child: content);
   }
 }

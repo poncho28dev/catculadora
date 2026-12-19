@@ -25,6 +25,11 @@ class CatAvatarWidget extends ConsumerWidget {
     final appearance = ref.watch(
       settingsControllerProvider.select((s) => s.catAppearance),
     );
+    final isPlayfulEnabled = ref.watch(
+      settingsControllerProvider.select(
+        (s) => s.isCatMoodEnabled(CatMood.playful),
+      ),
+    );
     final catTheme = context.catTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final registry = ref.watch(catAssetRegistryProvider);
@@ -52,16 +57,18 @@ class CatAvatarWidget extends ConsumerWidget {
 
     return RepaintBoundary(
       child: Semantics(
-        button: true,
+        button: isPlayfulEnabled,
         label: '$semanticCat $semanticMood',
-        hint: 'Toca para acariciar a la mascota',
+        hint: isPlayfulEnabled ? 'Toca para acariciar a la mascota' : null,
         child: Tooltip(
           message: '$semanticCat • $semanticMood',
           child: Material(
             color: Colors.transparent,
             child: InkWell(
-              onTap: () =>
-                  ref.read(catCompanionControllerProvider.notifier).pet(),
+              onTap: isPlayfulEnabled
+                  ? () =>
+                        ref.read(catCompanionControllerProvider.notifier).pet()
+                  : null,
               borderRadius: BorderRadius.circular(24),
               child: Padding(
                 padding: EdgeInsets.all(compact ? 2 : 6),

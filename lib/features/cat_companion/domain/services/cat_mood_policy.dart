@@ -42,8 +42,19 @@ final class CatMoodPolicy {
   final Duration playfulDuration;
   final Duration surprisedDuration;
 
-  CatMoodTransition nextFor(CatMood current, CatReactionEvent event) {
-    return switch (event) {
+  bool isMoodEnabled(CatMood mood, Set<CatMood> disabledMoods) =>
+      mood.isBaseMood || !disabledMoods.contains(mood);
+
+  CatMoodTransition nextFor(
+    CatMood current,
+    CatReactionEvent event, {
+    Set<CatMood> disabledMoods = const <CatMood>{},
+  }) {
+    final safeCurrent = isMoodEnabled(current, disabledMoods)
+        ? current
+        : CatMood.happy;
+
+    final raw = switch (event) {
       CatCalculationSucceeded(:final isLargeMagnitude) =>
         isLargeMagnitude
             ? CatMoodTransition(
@@ -59,9 +70,19 @@ final class CatMoodPolicy {
         autoRevertAfter: playfulDuration,
       ),
       CatUserInteracted() =>
-        current == CatMood.sleepy || current == CatMood.confused
+        safeCurrent == CatMood.sleepy || safeCurrent == CatMood.confused
             ? const CatMoodTransition(nextMood: CatMood.happy)
-            : CatMoodTransition(nextMood: current),
+            : CatMoodTransition(nextMood: safeCurrent),
     };
+
+    if (isMoodEnabled(raw.nextMood, disabledMoods)) {
+      return raw;
+    }
+
+    final fallbackMood = event is CatPetted ? safeCurrent : CatMood.happy;
+    return CatMoodTransition(
+      nextMood: fallbackMood,
+      resetSleepTimer: raw.resetSleepTimer,
+    );
   }
 }

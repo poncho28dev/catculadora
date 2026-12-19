@@ -297,7 +297,77 @@ void main() {
             ),
             findsOneWidget,
           );
+          if (mood.isBaseMood) {
+            expect(
+              find.descendant(of: rowFinder, matching: find.text('Base')),
+              findsOneWidget,
+            );
+          } else {
+            expect(
+              find.byKey(ValueKey('cat_mood_switch_${mood.name}')),
+              findsOneWidget,
+            );
+          }
         }
+
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(CatCompanionSettingsScreen)),
+        );
+
+        // Desactivar un estado individualmente (Dormido).
+        final sleepySwitch = find.byKey(
+          const ValueKey('cat_mood_switch_sleepy'),
+        );
+        await tester.scrollUntilVisible(
+          sleepySwitch,
+          -180,
+          scrollable: scrollable,
+        );
+        await tester.ensureVisible(sleepySwitch);
+        await tester.pumpAndSettle();
+        await tester.tap(sleepySwitch);
+        await tester.pumpAndSettle();
+        expect(
+          container
+              .read(settingsControllerProvider)
+              .isCatMoodEnabled(CatMood.sleepy),
+          isFalse,
+        );
+        expect(
+          container
+              .read(settingsControllerProvider)
+              .enabledReactiveCatMoodCount,
+          3,
+        );
+
+        // Desactivar todos los estados en conjunto y luego reactivarlos.
+        final toggleAll = find.byKey(const ValueKey('cat_moods_toggle_all'));
+        await tester.scrollUntilVisible(
+          toggleAll,
+          -200,
+          scrollable: scrollable,
+        );
+        await tester.ensureVisible(toggleAll);
+        await tester.pumpAndSettle();
+        await tester.tap(toggleAll);
+        await tester.pumpAndSettle();
+        expect(
+          container.read(settingsControllerProvider).anyReactiveCatMoodEnabled,
+          isFalse,
+        );
+        expect(
+          container
+              .read(settingsControllerProvider)
+              .isCatMoodEnabled(CatMood.happy),
+          isTrue,
+        );
+
+        await tester.tap(toggleAll);
+        await tester.pumpAndSettle();
+        expect(
+          container.read(settingsControllerProvider).allReactiveCatMoodsEnabled,
+          isTrue,
+        );
 
         expect(tester.takeException(), isNull);
       },

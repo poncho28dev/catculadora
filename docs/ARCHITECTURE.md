@@ -132,7 +132,7 @@ catculador/
 │               ├── providers/     # settings_providers
 │               └── screens/       # settings_screen + 4 subpantallas dedicadas
 │                                  # (cat_companion, appearance, audio_haptics, calculation)
-└── test/                          # 17 archivos de pruebas (100 tests totales)
+└── test/                          # 17 archivos de pruebas (102 tests totales)
     ├── widget_test.dart
     ├── core/
     │   ├── math_engine/           # math_engine_service_test

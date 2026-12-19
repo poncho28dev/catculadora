@@ -55,25 +55,22 @@ final class CatCompanionController extends Notifier<CatMood> {
 
   @override
   CatMood build() {
-    final isProfessionalMode = ref.watch(
-      settingsControllerProvider.select(
-        (settings) => settings.professionalMode,
-      ),
-    );
     final policy = ref.watch(catMoodPolicyProvider);
     final bus = ref.watch(catReactionBusProvider);
 
     _cancelAll();
     ref.onDispose(_cancelAll);
 
-    if (isProfessionalMode) {
-      return CatMood.happy;
-    }
+    ref.listen<bool>(
+      settingsControllerProvider.select((s) => s.professionalMode),
+      (_, _) => _syncWithSettings(policy, bus),
+    );
+    ref.listen<Set<CatMood>>(
+      settingsControllerProvider.select((s) => s.disabledCatMoods),
+      (_, _) => _syncWithSettings(policy, bus),
+    );
 
-    _subscription = bus.stream.listen((event) {
-      _handleEvent(event, policy);
-    });
-    _scheduleInactivityTimer(policy);
+    _syncWithSettings(policy, bus, updateState: false);
 
     return CatMood.happy;
   }
@@ -81,7 +78,8 @@ final class CatCompanionController extends Notifier<CatMood> {
   /// Interacción directa del usuario al tocar/acariciar al gato.
   void pet() {
     final settings = ref.read(settingsControllerProvider);
-    if (settings.professionalMode) {
+    if (settings.professionalMode ||
+        !settings.isCatMoodEnabled(CatMood.playful)) {
       return;
     }
 
@@ -98,8 +96,44 @@ final class CatCompanionController extends Notifier<CatMood> {
     ref.read(catReactionBusProvider).emit(const CatPetted());
   }
 
+  void _syncWithSettings(
+    CatMoodPolicy policy,
+    CatReactionBus bus, {
+    bool updateState = true,
+  }) {
+    final settings = ref.read(settingsControllerProvider);
+    final disabledMoods = settings.disabledCatMoods;
+    final anyReactiveEnabled = CatMood.reactiveMoods.any(
+      (mood) => policy.isMoodEnabled(mood, disabledMoods),
+    );
+
+    if (settings.professionalMode || !anyReactiveEnabled) {
+      _cancelAll();
+      if (updateState && state != CatMood.happy) {
+        state = CatMood.happy;
+      }
+      return;
+    }
+
+    if (updateState && !policy.isMoodEnabled(state, disabledMoods)) {
+      _revertTimer?.cancel();
+      state = CatMood.happy;
+    }
+
+    _subscription ??= bus.stream.listen((event) {
+      _handleEvent(event, policy);
+    });
+    _scheduleInactivityTimer(policy, disabledMoods);
+  }
+
   void _handleEvent(CatReactionEvent event, CatMoodPolicy policy) {
-    final transition = policy.nextFor(state, event);
+    final settings = ref.read(settingsControllerProvider);
+    final disabledMoods = settings.disabledCatMoods;
+    final transition = policy.nextFor(
+      state,
+      event,
+      disabledMoods: disabledMoods,
+    );
     state = transition.nextMood;
 
     _revertTimer?.cancel();
@@ -112,12 +146,18 @@ final class CatCompanionController extends Notifier<CatMood> {
     }
 
     if (transition.resetSleepTimer) {
-      _scheduleInactivityTimer(policy);
+      _scheduleInactivityTimer(policy, disabledMoods);
     }
   }
 
-  void _scheduleInactivityTimer(CatMoodPolicy policy) {
+  void _scheduleInactivityTimer(
+    CatMoodPolicy policy,
+    Set<CatMood> disabledMoods,
+  ) {
     _inactivityTimer?.cancel();
+    if (!policy.isMoodEnabled(CatMood.sleepy, disabledMoods)) {
+      return;
+    }
     _inactivityTimer = Timer(policy.inactivityTimeout, () {
       state = CatMood.sleepy;
     });

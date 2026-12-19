@@ -1,6 +1,7 @@
 import '../../../../core/math_engine/models/angle_unit.dart';
 import '../../../../core/theme/app_theme_preference.dart';
 import '../../../../core/theme/cat_appearance.dart';
+import '../../../cat_companion/domain/entities/cat_mood.dart';
 import 'number_grouping_style.dart';
 
 /// Configuración global del usuario persistida localmente (100 % offline).
@@ -8,6 +9,7 @@ final class AppSettings {
   const AppSettings({
     this.themePreference = AppThemePreference.system,
     this.catAppearance = CatAppearance.blackCat,
+    this.disabledCatMoods = const <CatMood>{},
     this.professionalMode = false,
     this.keepScreenOn = false,
     this.soundEnabled = false,
@@ -20,6 +22,7 @@ final class AppSettings {
 
   final AppThemePreference themePreference;
   final CatAppearance catAppearance;
+  final Set<CatMood> disabledCatMoods;
   final bool professionalMode;
   final bool keepScreenOn;
   final bool soundEnabled;
@@ -32,9 +35,22 @@ final class AppSettings {
   bool get thousandsSeparator =>
       numberGroupingStyle != NumberGroupingStyle.none;
 
+  bool isCatMoodEnabled(CatMood mood) =>
+      mood.isBaseMood || !disabledCatMoods.contains(mood);
+
+  bool get anyReactiveCatMoodEnabled =>
+      CatMood.reactiveMoods.any(isCatMoodEnabled);
+
+  bool get allReactiveCatMoodsEnabled =>
+      CatMood.reactiveMoods.every(isCatMoodEnabled);
+
+  int get enabledReactiveCatMoodCount =>
+      CatMood.reactiveMoods.where(isCatMoodEnabled).length;
+
   AppSettings copyWith({
     AppThemePreference? themePreference,
     CatAppearance? catAppearance,
+    Set<CatMood>? disabledCatMoods,
     bool? professionalMode,
     bool? keepScreenOn,
     bool? soundEnabled,
@@ -47,6 +63,7 @@ final class AppSettings {
     return AppSettings(
       themePreference: themePreference ?? this.themePreference,
       catAppearance: catAppearance ?? this.catAppearance,
+      disabledCatMoods: disabledCatMoods ?? this.disabledCatMoods,
       professionalMode: professionalMode ?? this.professionalMode,
       keepScreenOn: keepScreenOn ?? this.keepScreenOn,
       soundEnabled: soundEnabled ?? this.soundEnabled,
@@ -64,6 +81,7 @@ final class AppSettings {
         (other is AppSettings &&
             other.themePreference == themePreference &&
             other.catAppearance == catAppearance &&
+            _setEquals(other.disabledCatMoods, disabledCatMoods) &&
             other.professionalMode == professionalMode &&
             other.keepScreenOn == keepScreenOn &&
             other.soundEnabled == soundEnabled &&
@@ -78,6 +96,7 @@ final class AppSettings {
   int get hashCode => Object.hash(
     themePreference,
     catAppearance,
+    Object.hashAllUnordered(disabledCatMoods),
     professionalMode,
     keepScreenOn,
     soundEnabled,
@@ -87,4 +106,13 @@ final class AppSettings {
     onboardingCompleted,
     featureTourCompleted,
   );
+
+  static bool _setEquals(Set<CatMood> a, Set<CatMood> b) {
+    if (identical(a, b)) return true;
+    if (a.length != b.length) return false;
+    for (final value in a) {
+      if (!b.contains(value)) return false;
+    }
+    return true;
+  }
 }

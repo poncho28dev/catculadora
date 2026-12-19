@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/theme/theme.dart';
 import '../../../cat_companion/data/cat_asset_registry.dart';
+import '../../../cat_companion/domain/entities/cat_mood.dart';
+import '../../../cat_companion/presentation/providers/cat_companion_providers.dart';
 import '../../../cat_companion/presentation/widgets/cat_avatar_widget.dart';
 import '../providers/settings_providers.dart';
 
 /// Subpantalla dedicada a la mascota interactiva, selección de los 6 colores
-/// de gato y el Modo Profesional.
+/// de gato, guía visual de sus 5 estados emocionales y Modo Profesional.
 class CatCompanionSettingsScreen extends ConsumerWidget {
   const CatCompanionSettingsScreen({super.key});
 
@@ -15,8 +18,10 @@ class CatCompanionSettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsControllerProvider);
     final controller = ref.read(settingsControllerProvider.notifier);
+    final registry = ref.watch(catAssetRegistryProvider);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final catTheme = context.catTheme;
 
     final mascotStatus = settings.professionalMode
         ? 'Oculta (Modo Profesional activo)'
@@ -45,7 +50,7 @@ class CatCompanionSettingsScreen extends ConsumerWidget {
                                 height: 112,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: context.catTheme.displaySurface,
+                                  color: catTheme.displaySurface,
                                   border: Border.all(
                                     color: colorScheme.primary.withValues(
                                       alpha: 0.35,
@@ -124,11 +129,101 @@ class CatCompanionSettingsScreen extends ConsumerWidget {
                       onChanged: controller.setProfessionalMode,
                     ),
                   ),
+                  if (!settings.professionalMode) ...[
+                    const SizedBox(height: 18),
+                    Text(
+                      'Estados de tu gato',
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 8),
+                    Card(
+                      key: const ValueKey('cat_moods_guide_card'),
+                      child: Column(
+                        children: [
+                          for (var i = 0; i < CatMood.values.length; i++) ...[
+                            _CatMoodGuideRow(
+                              mood: CatMood.values[i],
+                              svgMarkup: registry.buildFallbackSvg(
+                                appearance: settings.catAppearance,
+                                mood: CatMood.values[i],
+                                theme: catTheme,
+                                accentColor: colorScheme.primary,
+                                errorColor: colorScheme.error,
+                              ),
+                              badgeBackground: catTheme.displaySurface,
+                              badgeBorderColor: colorScheme.primary.withValues(
+                                alpha: 0.28,
+                              ),
+                            ),
+                            if (i < CatMood.values.length - 1)
+                              const Divider(height: 1),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _CatMoodGuideRow extends StatelessWidget {
+  const _CatMoodGuideRow({
+    required this.mood,
+    required this.svgMarkup,
+    required this.badgeBackground,
+    required this.badgeBorderColor,
+  });
+
+  final CatMood mood;
+  final String svgMarkup;
+  final Color badgeBackground;
+  final Color badgeBorderColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      key: ValueKey('cat_mood_guide_${mood.name}'),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: badgeBackground,
+              border: Border.all(color: badgeBorderColor),
+            ),
+            child: SvgPicture.string(
+              svgMarkup,
+              semanticsLabel: 'Estado ${mood.displayName}',
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  mood.displayName,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(mood.shortDescription, style: theme.textTheme.bodyMedium),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

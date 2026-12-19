@@ -1,6 +1,8 @@
 import 'package:catculador/app/app.dart';
 import 'package:catculador/core/platform/platform.dart';
+import 'package:catculador/core/theme/app_theme.dart';
 import 'package:catculador/core/theme/cat_appearance.dart';
+import 'package:catculador/features/cat_companion/domain/entities/cat_mood.dart';
 import 'package:catculador/features/cat_companion/presentation/widgets/cat_avatar_widget.dart';
 import 'package:catculador/features/settings/domain/entities/number_grouping_style.dart';
 import 'package:catculador/features/settings/presentation/providers/settings_providers.dart';
@@ -11,6 +13,7 @@ import 'package:catculador/features/settings/presentation/screens/cat_companion_
 import 'package:catculador/features/settings/presentation/screens/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final class _NoopHapticService implements HapticService {
@@ -105,6 +108,10 @@ void main() {
         await tester.tap(proSwitch);
         await tester.pumpAndSettle();
         expect(find.byType(CatAvatarWidget), findsNothing);
+        expect(
+          find.byKey(const ValueKey('cat_moods_guide_card')),
+          findsNothing,
+        );
         // Volver a desactivar Modo Profesional para continuar
         await tester.ensureVisible(proSwitch);
         await tester.pumpAndSettle();
@@ -229,6 +236,68 @@ void main() {
           scrollable: find.byType(Scrollable).last,
         );
         expect(offlineTile, findsOneWidget);
+
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'CatCompanionSettingsScreen muestra los 5 estados con imagen SVG y descripción sin overflow en 360x640 con TextScaler 1.5x',
+      (tester) async {
+        addTearDown(tester.view.reset);
+        tester.view.devicePixelRatio = 1.0;
+        tester.view.physicalSize = const Size(360, 640);
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              hapticServiceProvider.overrideWithValue(_NoopHapticService()),
+              soundServiceProvider.overrideWithValue(_NoopSoundService()),
+            ],
+            child: MaterialApp(
+              theme: AppTheme.light(useGoogleFonts: false),
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: const TextScaler.linear(1.5)),
+                child: child!,
+              ),
+              home: const CatCompanionSettingsScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final scrollable = find.byType(Scrollable).first;
+        for (final mood in CatMood.values) {
+          final rowFinder = find.byKey(ValueKey('cat_mood_guide_${mood.name}'));
+          await tester.scrollUntilVisible(
+            rowFinder,
+            180,
+            scrollable: scrollable,
+          );
+          await tester.pumpAndSettle();
+
+          expect(rowFinder, findsOneWidget);
+          expect(
+            find.descendant(of: rowFinder, matching: find.byType(SvgPicture)),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(
+              of: rowFinder,
+              matching: find.text(mood.displayName),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(
+              of: rowFinder,
+              matching: find.text(mood.shortDescription),
+            ),
+            findsOneWidget,
+          );
+        }
 
         expect(tester.takeException(), isNull);
       },

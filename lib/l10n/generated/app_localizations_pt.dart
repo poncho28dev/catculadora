@@ -469,11 +469,18 @@ class AppLocalizationsPt extends AppLocalizations {
       'Vibração suave ao tocar teclas e controles';
 
   @override
-  String get audioSoundTitle => 'Sons offline';
+  String get audioSoundTitle => 'Som das teclas';
 
   @override
   String get audioSoundSubtitle =>
-      'Efeitos suaves nas teclas e ao tocar no gato sem pausar sua música';
+      'Efeitos suaves ao tocar nas teclas sem pausar sua música';
+
+  @override
+  String get audioCatSoundTitle => 'Som do gato';
+
+  @override
+  String get audioCatSoundSubtitle =>
+      'Som suave ao tocar ou fazer carinho no gato na tela';
 
   @override
   String get calcAngleUnitTitle => 'Unidade angular padrão';

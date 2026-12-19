@@ -145,10 +145,10 @@ void main() {
         );
         addTearDown(container.dispose);
 
-        // Habilitar sonido para verificar efecto al acariciar.
+        // Habilitar sonido del gato para verificar efecto al acariciar.
         container
             .read(settingsControllerProvider.notifier)
-            .setSoundEnabled(true);
+            .setCatSoundEnabled(true);
 
         expect(container.read(catCompanionControllerProvider), CatMood.happy);
 
@@ -210,7 +210,7 @@ void main() {
           settingsControllerProvider.notifier,
         );
         settingsNotifier
-          ..setSoundEnabled(true)
+          ..setCatSoundEnabled(true)
           ..setCatMoodEnabled(CatMood.sleepy, false)
           ..setCatMoodEnabled(CatMood.playful, false);
 
@@ -256,6 +256,41 @@ void main() {
           container.read(catCompanionControllerProvider),
           CatMood.surprised,
         );
+      },
+    );
+
+    test(
+      'usa catSoundEnabled de forma independiente de soundEnabled al acariciar',
+      () async {
+        final fakeHaptics = _FakeHapticService();
+        final fakeSound = _FakeSoundService();
+        final container = ProviderContainer(
+          overrides: [
+            hapticServiceProvider.overrideWithValue(fakeHaptics),
+            soundServiceProvider.overrideWithValue(fakeSound),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        final settingsNotifier = container.read(
+          settingsControllerProvider.notifier,
+        );
+
+        // Solo sonido de teclas activo: acariciar al gato NO reproduce maullido.
+        settingsNotifier
+          ..setSoundEnabled(true)
+          ..setCatSoundEnabled(false);
+        container.read(catCompanionControllerProvider.notifier).pet();
+        await Future<void>.delayed(Duration.zero);
+        expect(fakeSound.played, isEmpty);
+
+        // Solo sonido del gato activo: acariciar al gato SÍ reproduce maullido.
+        settingsNotifier
+          ..setSoundEnabled(false)
+          ..setCatSoundEnabled(true);
+        container.read(catCompanionControllerProvider.notifier).pet();
+        await Future<void>.delayed(Duration.zero);
+        expect(fakeSound.played, <CatSoundEffect>[CatSoundEffect.catPurr]);
       },
     );
   });

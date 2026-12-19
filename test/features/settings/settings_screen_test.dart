@@ -196,8 +196,36 @@ void main() {
         await tester.tap(find.byKey(const ValueKey('settings_sound_switch')));
         await tester.pumpAndSettle();
         expect(container.read(settingsControllerProvider).soundEnabled, isTrue);
+        expect(
+          container.read(settingsControllerProvider).catSoundEnabled,
+          isFalse,
+        );
+
+        await tester.tap(
+          find.byKey(const ValueKey('settings_cat_sound_switch')),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          container.read(settingsControllerProvider).catSoundEnabled,
+          isTrue,
+        );
+        expect(container.read(settingsControllerProvider).soundEnabled, isTrue);
+
+        // Desactivar sonido de teclas mantiene activo el sonido del gato.
+        await tester.tap(find.byKey(const ValueKey('settings_sound_switch')));
+        await tester.pumpAndSettle();
+        expect(
+          container.read(settingsControllerProvider).soundEnabled,
+          isFalse,
+        );
+        expect(
+          container.read(settingsControllerProvider).catSoundEnabled,
+          isTrue,
+        );
+
         await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
+        expect(find.textContaining('Sonidos activos'), findsOneWidget);
 
         // 4. Subpantalla Cálculo y Formato
         final calcNav = find.byKey(const ValueKey('settings_nav_calculation'));

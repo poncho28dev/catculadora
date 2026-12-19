@@ -125,6 +125,10 @@ final class SettingsController extends Notifier<AppSettings> {
     _update(state.copyWith(soundEnabled: enabled));
   }
 
+  void setCatSoundEnabled(bool enabled) {
+    _update(state.copyWith(catSoundEnabled: enabled));
+  }
+
   void setHapticsEnabled(bool enabled) {
     _update(state.copyWith(hapticsEnabled: enabled));
   }

@@ -91,7 +91,7 @@ final class CatCompanionController extends Notifier<CatMood> {
     unawaited(
       ref
           .read(soundServiceProvider)
-          .play(CatSoundEffect.catPurr, enabled: settings.soundEnabled),
+          .play(CatSoundEffect.catPurr, enabled: settings.catSoundEnabled),
     );
     ref.read(catReactionBusProvider).emit(const CatPetted());
   }

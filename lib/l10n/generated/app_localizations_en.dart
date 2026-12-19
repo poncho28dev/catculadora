@@ -469,11 +469,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Gentle tactile vibration when tapping keys and controls';
 
   @override
-  String get audioSoundTitle => 'Offline sounds';
+  String get audioSoundTitle => 'Key sounds';
 
   @override
   String get audioSoundSubtitle =>
-      'Soft key clicks and cat sounds without interrupting your music';
+      'Soft offline key clicks without interrupting your music';
+
+  @override
+  String get audioCatSoundTitle => 'Cat sound';
+
+  @override
+  String get audioCatSoundSubtitle =>
+      'Gentle cat sound when tapping or petting the cat';
 
   @override
   String get calcAngleUnitTitle => 'Default angle unit';

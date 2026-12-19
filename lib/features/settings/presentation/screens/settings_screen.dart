@@ -72,7 +72,7 @@ class SettingsScreen extends ConsumerWidget {
 
     final audioSubtitle =
         '${settings.hapticsEnabled ? l10n.settingsHapticsOn : l10n.settingsHapticsOff} • '
-        '${settings.soundEnabled ? l10n.settingsSoundOn : l10n.settingsSoundOff}';
+        '${settings.anySoundEnabled ? l10n.settingsSoundOn : l10n.settingsSoundOff}';
 
     final angleLabel = settings.defaultAngleUnit == AngleUnit.degrees
         ? 'DEG'

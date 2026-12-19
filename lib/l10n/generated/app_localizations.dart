@@ -959,14 +959,26 @@ abstract class AppLocalizations {
   /// No description provided for @audioSoundTitle.
   ///
   /// In es, this message translates to:
-  /// **'Sonidos offline'**
+  /// **'Sonido de teclas'**
   String get audioSoundTitle;
 
   /// No description provided for @audioSoundSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Efectos suaves en cada tecla y al acariciar al gato sin interrumpir tu música'**
+  /// **'Efectos suaves al pulsar teclas sin interrumpir tu música'**
   String get audioSoundSubtitle;
+
+  /// No description provided for @audioCatSoundTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sonido del gato'**
+  String get audioCatSoundTitle;
+
+  /// No description provided for @audioCatSoundSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sonido suave al tocar o acariciar al gato en pantalla'**
+  String get audioCatSoundSubtitle;
 
   /// No description provided for @calcAngleUnitTitle.
   ///

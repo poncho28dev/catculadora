@@ -452,10 +452,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get audioHapticsSubtitle => 'キーや操作ボタンをタップした際のやさしい振動';
 
   @override
-  String get audioSoundTitle => 'オフラインサウンド';
+  String get audioSoundTitle => 'キー操作音';
 
   @override
-  String get audioSoundSubtitle => '音楽を止めずにキー音と猫の鳴き声を再生します';
+  String get audioSoundSubtitle => '音楽を止めずにキーをタップしたときの効果音を再生します';
+
+  @override
+  String get audioCatSoundTitle => '猫の鳴き声';
+
+  @override
+  String get audioCatSoundSubtitle => '画面の猫をタップしてなでたときに鳴き声を再生します';
 
   @override
   String get calcAngleUnitTitle => '既定の角度単位';

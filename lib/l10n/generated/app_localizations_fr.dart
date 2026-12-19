@@ -471,11 +471,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Légère vibration tactile à chaque pression sur les touches';
 
   @override
-  String get audioSoundTitle => 'Sons hors ligne';
+  String get audioSoundTitle => 'Sons des touches';
 
   @override
   String get audioSoundSubtitle =>
-      'Effets doux sur les touches et le chat sans couper votre musique';
+      'Effets doux sur chaque touche sans couper votre musique';
+
+  @override
+  String get audioCatSoundTitle => 'Son du chat';
+
+  @override
+  String get audioCatSoundSubtitle =>
+      'Petit son doux lorsque vous touchez ou caressez le chat';
 
   @override
   String get calcAngleUnitTitle => 'Unité d\'angle par défaut';

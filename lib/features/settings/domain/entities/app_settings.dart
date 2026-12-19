@@ -19,6 +19,7 @@ final class AppSettings {
     this.keepScreenOn = false,
     this.allowRotation = true,
     this.soundEnabled = false,
+    this.catSoundEnabled = false,
     this.hapticsEnabled = true,
     this.defaultAngleUnit = AngleUnit.degrees,
     this.numberGroupingStyle = NumberGroupingStyle.commaDot,
@@ -36,6 +37,7 @@ final class AppSettings {
   final bool keepScreenOn;
   final bool allowRotation;
   final bool soundEnabled;
+  final bool catSoundEnabled;
   final bool hapticsEnabled;
   final AngleUnit defaultAngleUnit;
   final NumberGroupingStyle numberGroupingStyle;
@@ -44,6 +46,8 @@ final class AppSettings {
 
   bool get thousandsSeparator =>
       effectiveNumberGroupingStyle != NumberGroupingStyle.none;
+
+  bool get anySoundEnabled => soundEnabled || catSoundEnabled;
 
   bool get effectiveKeepScreenOn => isPro && keepScreenOn;
 
@@ -79,6 +83,7 @@ final class AppSettings {
     bool? keepScreenOn,
     bool? allowRotation,
     bool? soundEnabled,
+    bool? catSoundEnabled,
     bool? hapticsEnabled,
     AngleUnit? defaultAngleUnit,
     NumberGroupingStyle? numberGroupingStyle,
@@ -96,6 +101,7 @@ final class AppSettings {
       keepScreenOn: keepScreenOn ?? this.keepScreenOn,
       allowRotation: allowRotation ?? this.allowRotation,
       soundEnabled: soundEnabled ?? this.soundEnabled,
+      catSoundEnabled: catSoundEnabled ?? this.catSoundEnabled,
       hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
       defaultAngleUnit: defaultAngleUnit ?? this.defaultAngleUnit,
       numberGroupingStyle: numberGroupingStyle ?? this.numberGroupingStyle,
@@ -118,6 +124,7 @@ final class AppSettings {
             other.keepScreenOn == keepScreenOn &&
             other.allowRotation == allowRotation &&
             other.soundEnabled == soundEnabled &&
+            other.catSoundEnabled == catSoundEnabled &&
             other.hapticsEnabled == hapticsEnabled &&
             other.defaultAngleUnit == defaultAngleUnit &&
             other.numberGroupingStyle == numberGroupingStyle &&
@@ -137,6 +144,7 @@ final class AppSettings {
     keepScreenOn,
     allowRotation,
     soundEnabled,
+    catSoundEnabled,
     hapticsEnabled,
     defaultAngleUnit,
     numberGroupingStyle,

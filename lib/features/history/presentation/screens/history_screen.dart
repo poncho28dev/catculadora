@@ -2,11 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../core/monetization/pro_policy.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../calculator/presentation/providers/calculator_controller.dart';
 import '../../../cat_companion/presentation/widgets/kawaii_paw_mark.dart';
-import '../../../pro/pro.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
 import '../../domain/entities/history_entry.dart';
 import '../providers/history_providers.dart';
@@ -46,7 +44,6 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   Widget build(BuildContext context) {
     final entriesAsync = ref.watch(historyControllerProvider);
     final query = ref.watch(historySearchQueryProvider);
-    final isPro = ref.watch(settingsControllerProvider.select((s) => s.isPro));
     final groupingStyle = ref.watch(
       settingsControllerProvider.select((s) => s.effectiveNumberGroupingStyle),
     );
@@ -83,94 +80,43 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 ),
                 child: Column(
                   children: [
-                    if (isPro)
-                      TextField(
-                        key: const ValueKey('history_search_field'),
-                        controller: _searchController,
-                        onChanged: (value) => ref
-                            .read(historySearchQueryProvider.notifier)
-                            .setQuery(value),
-                        decoration: InputDecoration(
-                          hintText: l10n.historySearchHint,
-                          prefixIcon: const Icon(Icons.search_rounded),
-                          suffixIcon: query.isEmpty
-                              ? null
-                              : IconButton(
-                                  tooltip: l10n.historyClearSearchTooltip,
-                                  icon: const Icon(Icons.close_rounded),
-                                  onPressed: () {
-                                    _searchController.clear();
-                                    ref
-                                        .read(
-                                          historySearchQueryProvider.notifier,
-                                        )
-                                        .clear();
-                                  },
-                                ),
-                          filled: true,
-                          fillColor: colorScheme.surfaceContainerLowest,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            borderSide: BorderSide(
-                              color: colorScheme.outline.withValues(alpha: 0.4),
-                            ),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            borderSide: BorderSide(
-                              color: colorScheme.outline.withValues(
-                                alpha: 0.35,
+                    TextField(
+                      key: const ValueKey('history_search_field'),
+                      controller: _searchController,
+                      onChanged: (value) => ref
+                          .read(historySearchQueryProvider.notifier)
+                          .setQuery(value),
+                      decoration: InputDecoration(
+                        hintText: l10n.historySearchHint,
+                        prefixIcon: const Icon(Icons.search_rounded),
+                        suffixIcon: query.isEmpty
+                            ? null
+                            : IconButton(
+                                tooltip: l10n.historyClearSearchTooltip,
+                                icon: const Icon(Icons.close_rounded),
+                                onPressed: () {
+                                  _searchController.clear();
+                                  ref
+                                      .read(historySearchQueryProvider.notifier)
+                                      .clear();
+                                },
                               ),
-                            ),
+                        filled: true,
+                        fillColor: colorScheme.surfaceContainerLowest,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(
+                            color: colorScheme.outline.withValues(alpha: 0.4),
                           ),
                         ),
-                      )
-                    else
-                      Material(
-                        key: const ValueKey('history_pro_search_gate'),
-                        color: colorScheme.surfaceContainerLowest,
-                        shape: RoundedRectangleBorder(
+                        enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
-                          side: BorderSide(
+                          borderSide: BorderSide(
                             color: colorScheme.outline.withValues(alpha: 0.35),
                           ),
                         ),
-                        clipBehavior: Clip.antiAlias,
-                        child: InkWell(
-                          onTap: () => openProUpgradeScreen(
-                            context,
-                            highlightedFeature:
-                                ProFeature.unlimitedHistoryAndSearch,
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 12,
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.search_rounded,
-                                  color: colorScheme.onSurfaceVariant,
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Text(
-                                    l10n.historyProSearchLockedHint,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      color: colorScheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                const ProBadge(compact: true),
-                              ],
-                            ),
-                          ),
-                        ),
                       ),
+                    ),
                     const SizedBox(height: 12),
                     Expanded(
                       child: entriesAsync.when(
@@ -212,57 +158,12 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                             );
                           }
 
-                          final visibleEntries = isPro
-                              ? entries
-                              : entries
-                                    .take(ProPolicy.freeHistoryLimit)
-                                    .toList(growable: false);
-                          final hasHiddenEntries =
-                              !isPro &&
-                              entries.length > ProPolicy.freeHistoryLimit;
-
                           return ListView.separated(
-                            itemCount:
-                                visibleEntries.length +
-                                (hasHiddenEntries ? 1 : 0),
+                            itemCount: entries.length,
                             separatorBuilder: (_, _) =>
                                 const SizedBox(height: 10),
                             itemBuilder: (context, index) {
-                              if (hasHiddenEntries &&
-                                  index == visibleEntries.length) {
-                                return Card(
-                                  key: const ValueKey(
-                                    'history_free_limit_banner',
-                                  ),
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(14),
-                                    child: Row(
-                                      children: [
-                                        Expanded(
-                                          child: Text(
-                                            l10n.historyFreeLimitBanner(
-                                              ProPolicy.freeHistoryLimit,
-                                            ),
-                                            style: theme.textTheme.bodyMedium,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 10),
-                                        FilledButton.tonal(
-                                          onPressed: () => openProUpgradeScreen(
-                                            context,
-                                            highlightedFeature: ProFeature
-                                                .unlimitedHistoryAndSearch,
-                                          ),
-                                          child: Text(
-                                            l10n.historyUnlockProAction,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              }
-                              final entry = visibleEntries[index];
+                              final entry = entries[index];
                               return _HistoryEntryCard(
                                 entry: entry,
                                 formattedResult: formatter(

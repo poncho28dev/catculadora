@@ -838,18 +838,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get proPurchaseUnlocked => 'Done! Catculadora Pro is unlocked.';
 
   @override
-  String get proFeatureCoatsTitle => '4 extra cat coats';
+  String get proFeatureCoatsTitle => '5 extra cat coats';
 
   @override
   String get proFeatureCoatsDesc =>
-      'Unlock Orange, Gray, Siamese, and Calico in addition to Black and White.';
-
-  @override
-  String get proFeatureHistoryTitle => 'Unlimited history & search';
-
-  @override
-  String get proFeatureHistoryDesc =>
-      'Access all saved calculations and search instantly beyond the 10-item limit.';
+      'Unlock White, Orange, Gray, Siamese, and Calico in addition to the Black cat.';
 
   @override
   String get proFeatureMoodsTitle => 'Cat mood controls';
@@ -888,7 +881,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsProCardLockedSubtitle =>
-      'One-time unlock • Extra coats, key sounds, unlimited history & more';
+      'One-time unlock • 5 extra coats, key sounds, moods, formats & awake screen';
 
   @override
   String get audioKeySoundStyleTitle => 'Key sound style';
@@ -908,15 +901,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get keySoundMarimba => 'Marimba';
-
-  @override
-  String get historyProSearchLockedHint => 'History search (Pro)';
-
-  @override
-  String historyFreeLimitBanner(int limit) {
-    return 'Showing the last $limit calculations. Unlock unlimited history & search with Pro.';
-  }
-
-  @override
-  String get historyUnlockProAction => 'View Pro';
 }

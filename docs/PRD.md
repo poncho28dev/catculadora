@@ -89,14 +89,13 @@ Además incluye accesos directos para volver a ver la guía de bienvenida, repet
 
 ### 4.6 Modelo Freemium de Pago Único (**Catculadora Pro** — `catculadora_pro`)
 
-- **Incluido gratis:** calculadora Básica y Científica completa (`Rational`/`Decimal`), paréntesis `( )`, memoria (`MC/MR/M+/M−`), 2 pelajes clásicos (`Negro`, `Blanco`), temas Claro/Oscuro/Sistema (Material You), 5 idiomas con selector manual, rotación de pantalla, Modo Profesional, sonido clásico de teclas, últimos 10 cálculos del historial y todas las guías interactivas.
+- **Incluido gratis:** calculadora Básica y Científica completa (`Rational`/`Decimal`), paréntesis `( )`, memoria (`MC/MR/M+/M−`), **Gato negro**, temas Claro/Oscuro/Sistema (Material You), 5 idiomas con selector manual, rotación de pantalla, Modo Profesional, sonido clásico de teclas, **historial local ilimitado con búsqueda** y todas las guías interactivas.
 - **Desbloqueado para siempre con Catculadora Pro (pago único vitalicio vía Google Play Billing, con caché offline local y botón Restaurar compras):**
-  1. **4 pelajes extra:** `Naranja`, `Gris`, `Siamés` y `Calicó`.
-  2. **Historial ilimitado y búsqueda instantánea** (sin límite de 10 cálculos).
-  3. **Control de estados del gato** (activar/desactivar estados reactivos individualmente o en conjunto).
-  4. **Estilos personalizables de sonido de teclas:** `Suave`, `Mecánico` y `Marimba` (además de `Clásico`), 100 % offline.
-  5. **5 estilos de separador de miles y decimal** configurables.
-  6. **Mantener pantalla encendida** (`FLAG_KEEP_SCREEN_ON`).
+  1. **5 pelajes extra:** `Blanco`, `Naranja`, `Gris`, `Siamés` y `Calicó`.
+  2. **Control de estados del gato** (activar/desactivar estados reactivos individualmente o en conjunto).
+  3. **Estilos personalizables de sonido de teclas:** `Suave`, `Mecánico` y `Marimba` (además de `Clásico`), 100 % offline.
+  4. **5 estilos de separador de miles y decimal** configurables.
+  5. **Mantener pantalla encendida** (`FLAG_KEEP_SCREEN_ON`).
 
 ---
 

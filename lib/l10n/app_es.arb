@@ -331,10 +331,8 @@
   "proPurchaseCancelled": "Compra cancelada.",
   "proPurchaseError": "No se pudo completar la compra. Inténtalo de nuevo.",
   "proPurchaseUnlocked": "¡Listo! Catculadora Pro desbloqueado.",
-  "proFeatureCoatsTitle": "4 pelajes extra de gato",
-  "proFeatureCoatsDesc": "Desbloquea Naranja, Gris, Siamés y Calicó además de Negro y Blanco.",
-  "proFeatureHistoryTitle": "Historial ilimitado y búsqueda",
-  "proFeatureHistoryDesc": "Accede a todos tus cálculos guardados y busca al instante sin límite de 10.",
+  "proFeatureCoatsTitle": "5 pelajes extra de gato",
+  "proFeatureCoatsDesc": "Desbloquea Blanco, Naranja, Gris, Siamés y Calicó además del Gato negro.",
   "proFeatureMoodsTitle": "Control de estados del gato",
   "proFeatureMoodsDesc": "Activa o desactiva cada estado reactivo individualmente o todos juntos.",
   "proFeatureSoundsTitle": "Sonidos personalizables de teclas",
@@ -345,19 +343,11 @@
   "proFeatureScreenAwakeDesc": "Evita que la pantalla se apague durante sesiones largas de cálculo.",
   "settingsProCardTitle": "Catculadora Pro",
   "settingsProCardActiveSubtitle": "Desbloqueado • Todas las funciones Pro activas",
-  "settingsProCardLockedSubtitle": "Pago único • Pelajes extra, sonidos, historial ilimitado y más",
+  "settingsProCardLockedSubtitle": "Pago único • 5 pelajes extra, sonidos, estados, formatos y pantalla encendida",
   "audioKeySoundStyleTitle": "Sonido de las teclas",
   "audioKeySoundStyleSubtitle": "Elige el estilo de clic 100 % offline (Clásico gratis; más estilos en Pro)",
   "keySoundClassic": "Clásico",
   "keySoundSoft": "Suave",
   "keySoundMechanical": "Mecánico",
-  "keySoundMarimba": "Marimba",
-  "historyProSearchLockedHint": "Búsqueda de historial (Pro)",
-  "historyFreeLimitBanner": "Mostrando los últimos {limit} cálculos. Desbloquea historial ilimitado y búsqueda con Pro.",
-  "@historyFreeLimitBanner": {
-    "placeholders": {
-      "limit": { "type": "int" }
-    }
-  },
-  "historyUnlockProAction": "Ver Pro"
+  "keySoundMarimba": "Marimba"
 }

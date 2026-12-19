@@ -1599,26 +1599,14 @@ abstract class AppLocalizations {
   /// No description provided for @proFeatureCoatsTitle.
   ///
   /// In es, this message translates to:
-  /// **'4 pelajes extra de gato'**
+  /// **'5 pelajes extra de gato'**
   String get proFeatureCoatsTitle;
 
   /// No description provided for @proFeatureCoatsDesc.
   ///
   /// In es, this message translates to:
-  /// **'Desbloquea Naranja, Gris, Siamés y Calicó además de Negro y Blanco.'**
+  /// **'Desbloquea Blanco, Naranja, Gris, Siamés y Calicó además del Gato negro.'**
   String get proFeatureCoatsDesc;
-
-  /// No description provided for @proFeatureHistoryTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Historial ilimitado y búsqueda'**
-  String get proFeatureHistoryTitle;
-
-  /// No description provided for @proFeatureHistoryDesc.
-  ///
-  /// In es, this message translates to:
-  /// **'Accede a todos tus cálculos guardados y busca al instante sin límite de 10.'**
-  String get proFeatureHistoryDesc;
 
   /// No description provided for @proFeatureMoodsTitle.
   ///
@@ -1683,7 +1671,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsProCardLockedSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Pago único • Pelajes extra, sonidos, historial ilimitado y más'**
+  /// **'Pago único • 5 pelajes extra, sonidos, estados, formatos y pantalla encendida'**
   String get settingsProCardLockedSubtitle;
 
   /// No description provided for @audioKeySoundStyleTitle.
@@ -1721,24 +1709,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Marimba'**
   String get keySoundMarimba;
-
-  /// No description provided for @historyProSearchLockedHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Búsqueda de historial (Pro)'**
-  String get historyProSearchLockedHint;
-
-  /// No description provided for @historyFreeLimitBanner.
-  ///
-  /// In es, this message translates to:
-  /// **'Mostrando los últimos {limit} cálculos. Desbloquea historial ilimitado y búsqueda con Pro.'**
-  String historyFreeLimitBanner(int limit);
-
-  /// No description provided for @historyUnlockProAction.
-  ///
-  /// In es, this message translates to:
-  /// **'Ver Pro'**
-  String get historyUnlockProAction;
 }
 
 class _AppLocalizationsDelegate

@@ -838,18 +838,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proPurchaseUnlocked => '¡Listo! Catculadora Pro desbloqueado.';
 
   @override
-  String get proFeatureCoatsTitle => '4 pelajes extra de gato';
+  String get proFeatureCoatsTitle => '5 pelajes extra de gato';
 
   @override
   String get proFeatureCoatsDesc =>
-      'Desbloquea Naranja, Gris, Siamés y Calicó además de Negro y Blanco.';
-
-  @override
-  String get proFeatureHistoryTitle => 'Historial ilimitado y búsqueda';
-
-  @override
-  String get proFeatureHistoryDesc =>
-      'Accede a todos tus cálculos guardados y busca al instante sin límite de 10.';
+      'Desbloquea Blanco, Naranja, Gris, Siamés y Calicó además del Gato negro.';
 
   @override
   String get proFeatureMoodsTitle => 'Control de estados del gato';
@@ -888,7 +881,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsProCardLockedSubtitle =>
-      'Pago único • Pelajes extra, sonidos, historial ilimitado y más';
+      'Pago único • 5 pelajes extra, sonidos, estados, formatos y pantalla encendida';
 
   @override
   String get audioKeySoundStyleTitle => 'Sonido de las teclas';
@@ -908,15 +901,4 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get keySoundMarimba => 'Marimba';
-
-  @override
-  String get historyProSearchLockedHint => 'Búsqueda de historial (Pro)';
-
-  @override
-  String historyFreeLimitBanner(int limit) {
-    return 'Mostrando los últimos $limit cálculos. Desbloquea historial ilimitado y búsqueda con Pro.';
-  }
-
-  @override
-  String get historyUnlockProAction => 'Ver Pro';
 }

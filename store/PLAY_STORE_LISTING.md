@@ -31,14 +31,14 @@ MODO BÁSICO Y MODO CIENTÍFICO
 • Copia rápida: mantén presionada la pantalla de resultado para copiar el número al portapapeles al instante.
 
 TU GATO INTERACTIVO (Y MODO PROFESIONAL)
-• Incluye los pelajes Negro y Blanco gratis; desbloquea Naranja, Gris, Siamés y Calicó con Catculadora Pro.
+• Incluye el Gato negro gratis; desbloquea los otros 5 pelajes (Blanco, Naranja, Gris, Siamés y Calicó) con Catculadora Pro.
 • Acarícialo tocándolo: reacciona con animaciones suaves a tus cálculos grandes, errores matemáticos y momentos de inactividad sin retrasar nunca el teclado (en Pro puedes activar o desactivar cada estado individualmente o en conjunto).
 • ¿Prefieres una interfaz completamente sobria para el trabajo o un examen? Activa el Modo Profesional en Ajustes para ocultar la mascota y las decoraciones con un solo toque.
 
 HISTORIAL LOCAL, IDIOMAS Y PERSONALIZACIÓN
 • Disponible en 5 idiomas (Español, Inglés, Portugués, Francés y Japonés) con selector manual.
 • Temas Claro (crema cálido), Oscuro (AMOLED lavanda) o Sistema con la paleta dinámica de colores de tu dispositivo (Material You en Android 12+).
-• Historial local (últimos 10 cálculos gratis; historial ilimitado y búsqueda instantánea en Pro).
+• Historial local ilimitado con búsqueda rápida y reutilización de resultados en un toque.
 • Opción para permitir o bloquear el giro de pantalla, respuesta háptica y sonidos suaves de teclas 100 % offline (estilos Suave, Mecánico y Marimba en Pro).
 • En Catculadora Pro (pago único vitalicio, sin suscripciones): 5 estilos de separador de miles/decimal y opción para mantener la pantalla encendida.
 • Diseño adaptable para teléfonos verticales, horizontales, plegables y tablets.
@@ -75,14 +75,14 @@ BASIC & SCIENTIFIC MODES
 • Quick Copy: long-press the display to copy the result to your clipboard.
 
 INTERACTIVE CAT COMPANION (OR PROFESSIONAL MODE)
-• Includes Black and White coats for free; unlock Orange, Gray, Siamese, and Calico with Catculadora Pro.
+• Includes the Black cat for free; unlock 5 extra coats (White, Orange, Gray, Siamese, and Calico) with Catculadora Pro.
 • Pet your cat anytime—it reacts to big results, math errors, and idle time without ever slowing down the keypad (toggle moods individually or all together in Pro).
 • Need a distraction-free look for work or class? Turn on Professional Mode in Settings to hide the cat and decorations in one tap.
 
 LOCAL HISTORY, LANGUAGES & CUSTOMIZATION
 • Available in 5 languages (Spanish, English, Portuguese, French, and Japanese) with manual language selector.
 • Light (warm cream), Dark (AMOLED lavender), and System theme with Material You dynamic colors on Android 12+.
-• On-device history (last 10 calculations free; unlimited history & instant search in Pro).
+• Unlimited on-device history with instant search and one-tap result reuse.
 • Screen rotation toggle, haptic feedback, and 100% offline key sounds (Soft, Mechanical, and Marimba styles in Pro).
 • Catculadora Pro (one-time purchase, no subscriptions): 5 customizable number formatting styles and Keep-screen-awake option.
 • Responsive layout for phones, landscape mode, foldables, and tablets.

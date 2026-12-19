@@ -88,7 +88,7 @@ final class _FakeProBillingService implements ProBillingService {
 void main() {
   group('Catculadora Pro (Freemium pago único)', () {
     testWidgets(
-      'bloquea las 6 funciones Pro para usuarios gratuitos y las desbloquea tras la compra única',
+      'deja historial ilimitado/búsqueda y Gato negro gratis, bloquea las 5 funciones Pro y desbloquea tras la compra única',
       (tester) async {
         addTearDown(tester.view.reset);
         tester.view.devicePixelRatio = 1.0;
@@ -137,49 +137,57 @@ void main() {
         );
         expect(container.read(settingsControllerProvider).isPro, isFalse);
 
-        // 1. Historial gratuito: muestra solo 10 cálculos, bloquea búsqueda y muestra banner Pro.
+        // 1. Historial gratuito: ilimitado y con búsqueda activa (sin candado Pro).
         await tester.tap(find.byKey(const ValueKey('open_history_button')));
         await tester.pumpAndSettle();
         expect(
-          find.byKey(const ValueKey('history_pro_search_gate')),
+          find.byKey(const ValueKey('history_search_field')),
           findsOneWidget,
         );
         expect(
-          find.byKey(const ValueKey('history_search_field')),
+          find.byKey(const ValueKey('history_pro_search_gate')),
           findsNothing,
         );
-        final limitBanner = find.byKey(
-          const ValueKey('history_free_limit_banner'),
+        expect(
+          find.byKey(const ValueKey('history_free_limit_banner')),
+          findsNothing,
         );
         await tester.scrollUntilVisible(
-          limitBanner,
+          find.text('1+1'),
           250,
           scrollable: find.byType(Scrollable).last,
         );
-        expect(limitBanner, findsOneWidget);
-        expect(find.text('1+1'), findsNothing); // 11ª y 12ª entradas ocultas
+        expect(find.text('1+1'), findsOneWidget);
         await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
 
-        // 2. Mascota y Color: Negro/Blanco gratis, Naranja y control de estados abren Pro.
+        // 2. Mascota y Color: solo Gato negro es gratis; Blanco y Naranja abren Pro.
         await tester.tap(find.byKey(const ValueKey('open_settings_button')));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('settings_nav_cat')));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byKey(const ValueKey('cat_color_whiteCat')));
-        await tester.pumpAndSettle();
         expect(
           container.read(settingsControllerProvider).catAppearance,
-          CatAppearance.whiteCat,
+          CatAppearance.blackCat,
         );
+
+        await tester.tap(find.byKey(const ValueKey('cat_color_whiteCat')));
+        await tester.pumpAndSettle();
+        expect(find.byType(ProUpgradeScreen), findsOneWidget);
+        expect(
+          container.read(settingsControllerProvider).catAppearance,
+          CatAppearance.blackCat,
+        );
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
 
         await tester.tap(find.byKey(const ValueKey('cat_color_orangeCat')));
         await tester.pumpAndSettle();
         expect(find.byType(ProUpgradeScreen), findsOneWidget);
         expect(
           container.read(settingsControllerProvider).catAppearance,
-          CatAppearance.whiteCat,
+          CatAppearance.blackCat,
         );
         await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
@@ -191,6 +199,8 @@ void main() {
           200,
           scrollable: find.byType(Scrollable).last,
         );
+        await tester.ensureVisible(toggleAll);
+        await tester.pumpAndSettle();
         await tester.tap(toggleAll);
         await tester.pumpAndSettle();
         expect(find.byType(ProUpgradeScreen), findsOneWidget);

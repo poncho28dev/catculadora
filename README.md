@@ -18,7 +18,7 @@ Aplicación de calculadora moderna y profesional para Android construida con **F
 - `lib/features/cat_companion/`: Mascota interactiva desacoplada por bus de eventos reactivo, renderizada en SVG vectorial ligero dentro de `RepaintBoundary`.
 - `lib/features/history/`: Historial persistente local en SQLite con búsqueda, reutilización directa y protección contra lecturas obsoletas tras borrado.
 - `lib/features/onboarding/`: Bienvenida inicial en 3 pasos, recorrido *spotlight* de funciones en el primer uso y **Guía interactiva de memoria** (5 pasos + práctica libre).
-- `lib/features/pro/`: Pantalla **Catculadora Pro** y `ProBadge` para desbloquear las 6 funciones Pro de pago único (4 pelajes extra, historial ilimitado + búsqueda, control de estados del gato, 4 estilos de sonido de teclas, 5 formatos numéricos y mantener pantalla encendida).
+- `lib/features/pro/`: Pantalla **Catculadora Pro** y `ProBadge` para desbloquear las 5 funciones Pro de pago único (5 pelajes extra, control de estados del gato, 4 estilos de sonido de teclas, 5 formatos numéricos y mantener pantalla encendida).
 - `lib/features/settings/`: Menú principal con banner Pro y 4 subpantallas dedicadas (Mascota y Color con control individual y en conjunto de estados reactivos, Apariencia y Pantalla con selector manual de 5 idiomas —ES, EN, PT, FR, JA— y bloqueo de rotación, Sonido y Vibración con estilos de sonido de teclas, Cálculo y Formato), mantener pantalla encendida, 5 estilos de separador de miles/decimal y acceso externo a la política de privacidad.
 
 ## Firma Release en Android

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../core/monetization/pro_policy.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../cat_companion/presentation/widgets/kawaii_paw_mark.dart';
 import '../../../history/domain/entities/history_entry.dart';
@@ -18,7 +17,6 @@ class QuickHistoryPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final persistentAsync = ref.watch(historyControllerProvider);
-    final isPro = ref.watch(settingsControllerProvider.select((s) => s.isPro));
     final groupingStyle = ref.watch(
       settingsControllerProvider.select((s) => s.effectiveNumberGroupingStyle),
     );
@@ -31,10 +29,7 @@ class QuickHistoryPanel extends ConsumerWidget {
     final l10n = context.l10n;
 
     // Nunca mostrar copias de operaciones eliminadas durante una recarga.
-    final rawItems = persistentAsync.asData?.value ?? const <HistoryEntry>[];
-    final items = isPro
-        ? rawItems
-        : rawItems.take(ProPolicy.freeHistoryLimit).toList(growable: false);
+    final items = persistentAsync.asData?.value ?? const <HistoryEntry>[];
 
     return Container(
       decoration: BoxDecoration(

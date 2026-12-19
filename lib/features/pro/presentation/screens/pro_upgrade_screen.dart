@@ -65,12 +65,6 @@ class _ProUpgradeScreenState extends ConsumerState<ProUpgradeScreen> {
             desc: l10n.proFeatureCoatsDesc,
           ),
           (
-            feature: ProFeature.unlimitedHistoryAndSearch,
-            icon: Icons.history_rounded,
-            title: l10n.proFeatureHistoryTitle,
-            desc: l10n.proFeatureHistoryDesc,
-          ),
-          (
             feature: ProFeature.catMoodControls,
             icon: Icons.tune_rounded,
             title: l10n.proFeatureMoodsTitle,

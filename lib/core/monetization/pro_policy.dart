@@ -4,7 +4,6 @@ import '../theme/cat_appearance.dart';
 /// Funcionalidades incluidas en la compra única vitalicia **Catculadora Pro**.
 enum ProFeature {
   extraCatCoats,
-  unlimitedHistoryAndSearch,
   catMoodControls,
   keySoundStyles,
   numberGroupingStyles,
@@ -29,12 +28,10 @@ abstract final class ProPolicy {
   /// ID del producto único no consumible en Google Play Console.
   static const String productId = 'catculadora_pro';
 
-  /// Límite de cálculos visibles en el historial para usuarios gratuitos.
-  static const int freeHistoryLimit = 10;
-
+  /// En la versión gratuita solo está disponible el gato negro; los otros 5
+  /// pelajes (Blanco, Naranja, Gris, Siamés y Calicó) se desbloquean en Pro.
   static bool isCatCoatFree(CatAppearance appearance) =>
-      appearance == CatAppearance.blackCat ||
-      appearance == CatAppearance.whiteCat;
+      appearance == CatAppearance.blackCat;
 
   static bool isGroupingStyleFree(NumberGroupingStyle style) =>
       style == NumberGroupingStyle.commaDot;

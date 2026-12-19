@@ -801,16 +801,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get proPurchaseUnlocked => '完了！Catculadora Pro が解除されました。';
 
   @override
-  String get proFeatureCoatsTitle => '追加の猫カラー4種類';
+  String get proFeatureCoatsTitle => '追加の猫カラー5種類';
 
   @override
-  String get proFeatureCoatsDesc => '黒・白に加えて茶トラ・グレー・シャム・三毛を解除できます。';
-
-  @override
-  String get proFeatureHistoryTitle => '無制限の履歴と検索';
-
-  @override
-  String get proFeatureHistoryDesc => '10件制限を解除し、すべての履歴表示と瞬時検索が使えます。';
+  String get proFeatureCoatsDesc => '黒猫に加えて白・茶トラ・グレー・シャム・三毛を解除できます。';
 
   @override
   String get proFeatureMoodsTitle => '猫のリアクション管理';
@@ -844,7 +838,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsProCardActiveSubtitle => '解除済み • すべてのPro機能が有効';
 
   @override
-  String get settingsProCardLockedSubtitle => '買い切り • 猫カラー・キー音・無制限履歴など';
+  String get settingsProCardLockedSubtitle =>
+      '買い切り • 猫カラー5種・キー音・表情管理・表示形式・画面オン維持';
 
   @override
   String get audioKeySoundStyleTitle => 'キー操作音のスタイル';
@@ -863,15 +858,4 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get keySoundMarimba => 'マリンバ';
-
-  @override
-  String get historyProSearchLockedHint => '履歴検索（Pro）';
-
-  @override
-  String historyFreeLimitBanner(int limit) {
-    return '直近$limit件を表示中。Proで無制限の履歴と検索を解除できます。';
-  }
-
-  @override
-  String get historyUnlockProAction => 'Proを見る';
 }

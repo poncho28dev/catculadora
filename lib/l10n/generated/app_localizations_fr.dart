@@ -844,18 +844,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'C\'est fait ! Catculadora Pro est débloqué.';
 
   @override
-  String get proFeatureCoatsTitle => '4 pelages de chat supplémentaires';
+  String get proFeatureCoatsTitle => '5 pelages de chat supplémentaires';
 
   @override
   String get proFeatureCoatsDesc =>
-      'Débloquez Roux, Gris, Siamois et Calico en plus de Noir et Blanc.';
-
-  @override
-  String get proFeatureHistoryTitle => 'Historique illimité et recherche';
-
-  @override
-  String get proFeatureHistoryDesc =>
-      'Consultez tous vos calculs enregistrés et recherchez sans limite de 10.';
+      'Débloquez Blanc, Roux, Gris, Siamois et Calico en plus du Chat noir.';
 
   @override
   String get proFeatureMoodsTitle => 'Contrôle des humeurs du chat';
@@ -894,7 +887,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsProCardLockedSubtitle =>
-      'Paiement unique • Pelages, sons, historique illimité et plus';
+      'Paiement unique • 5 pelages, sons, humeurs, formats et écran allumé';
 
   @override
   String get audioKeySoundStyleTitle => 'Son des touches';
@@ -914,15 +907,4 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get keySoundMarimba => 'Marimba';
-
-  @override
-  String get historyProSearchLockedHint => 'Recherche d\'historique (Pro)';
-
-  @override
-  String historyFreeLimitBanner(int limit) {
-    return 'Affichage des $limit derniers calculs. Débloquez l\'historique illimité et la recherche avec Pro.';
-  }
-
-  @override
-  String get historyUnlockProAction => 'Voir Pro';
 }

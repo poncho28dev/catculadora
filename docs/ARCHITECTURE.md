@@ -67,6 +67,7 @@ catculador/
 │   │   │   ├── haptic_service.dart
 │   │   │   ├── sound_service.dart # OfflineSoundService con AudioPool (SoundPool + MediaPlayer)
 │   │   │   ├── screen_awake_service.dart   # MethodChannel FLAG_KEEP_SCREEN_ON
+│   │   │   ├── screen_orientation_service.dart # SystemChrome.setPreferredOrientations
 │   │   │   ├── external_link_service.dart  # MethodChannel Intent.ACTION_VIEW (https)
 │   │   │   ├── system_palette_service.dart # MethodChannel Material You (Android 12+)
 │   │   │   └── system_ui_config.dart       # Edge-to-Edge y SystemUiOverlayStyle

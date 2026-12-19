@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme.dart';
 import '../providers/settings_providers.dart';
 
-/// Subpantalla dedicada al tema visual (Sistema / Claro / Oscuro) y al
-/// comportamiento de pantalla encendida.
+/// Subpantalla dedicada al tema visual (Sistema / Claro / Oscuro),
+/// pantalla encendida y rotación de pantalla.
 class AppearanceSettingsScreen extends ConsumerWidget {
   const AppearanceSettingsScreen({super.key});
 
@@ -84,14 +84,28 @@ class AppearanceSettingsScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 14),
                   Card(
-                    child: SwitchListTile(
-                      key: const ValueKey('settings_keep_screen_on_switch'),
-                      title: const Text('Mantener pantalla encendida'),
-                      subtitle: const Text(
-                        'Evita que la pantalla se apague mientras usas la calculadora',
-                      ),
-                      value: settings.keepScreenOn,
-                      onChanged: controller.setKeepScreenOn,
+                    child: Column(
+                      children: [
+                        SwitchListTile(
+                          key: const ValueKey('settings_keep_screen_on_switch'),
+                          title: const Text('Mantener pantalla encendida'),
+                          subtitle: const Text(
+                            'Evita que la pantalla se apague mientras usas la calculadora',
+                          ),
+                          value: settings.keepScreenOn,
+                          onChanged: controller.setKeepScreenOn,
+                        ),
+                        const Divider(height: 1),
+                        SwitchListTile(
+                          key: const ValueKey('settings_allow_rotation_switch'),
+                          title: const Text('Permitir girar la pantalla'),
+                          subtitle: const Text(
+                            'Actívalo para rotar a modo horizontal o desactívalo para fijar en vertical',
+                          ),
+                          value: settings.allowRotation,
+                          onChanged: controller.setAllowRotation,
+                        ),
+                      ],
                     ),
                   ),
                 ],

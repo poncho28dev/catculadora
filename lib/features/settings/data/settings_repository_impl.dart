@@ -42,6 +42,7 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
   static const String _kDisabledCatMoods = 'settings.disabled_cat_moods';
   static const String _kProfessionalMode = 'settings.professional_mode';
   static const String _kKeepScreenOn = 'settings.keep_screen_on';
+  static const String _kAllowRotation = 'settings.allow_rotation';
   static const String _kSoundEnabled = 'settings.sound_enabled';
   static const String _kHapticsEnabled = 'settings.haptics_enabled';
   static const String _kAngleUnit = 'settings.default_angle_unit';
@@ -94,6 +95,7 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
       disabledCatMoods: disabledMoods,
       professionalMode: _prefs.getBool(_kProfessionalMode) ?? false,
       keepScreenOn: _prefs.getBool(_kKeepScreenOn) ?? false,
+      allowRotation: _prefs.getBool(_kAllowRotation) ?? true,
       soundEnabled: _prefs.getBool(_kSoundEnabled) ?? false,
       hapticsEnabled: _prefs.getBool(_kHapticsEnabled) ?? true,
       defaultAngleUnit: AngleUnit.values.firstWhere(
@@ -120,6 +122,7 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
       ),
       _prefs.setBool(_kProfessionalMode, settings.professionalMode),
       _prefs.setBool(_kKeepScreenOn, settings.keepScreenOn),
+      _prefs.setBool(_kAllowRotation, settings.allowRotation),
       _prefs.setBool(_kSoundEnabled, settings.soundEnabled),
       _prefs.setBool(_kHapticsEnabled, settings.hapticsEnabled),
       _prefs.setString(_kAngleUnit, settings.defaultAngleUnit.name),

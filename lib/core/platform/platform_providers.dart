@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'external_link_service.dart';
 import 'haptic_service.dart';
 import 'screen_awake_service.dart';
+import 'screen_orientation_service.dart';
 import 'sound_service.dart';
 import 'system_palette_service.dart';
 
@@ -18,6 +19,12 @@ final soundServiceProvider = Provider<SoundService>((ref) {
 
 final screenAwakeServiceProvider = Provider<ScreenAwakeService>((ref) {
   return const PlatformScreenAwakeService();
+});
+
+final screenOrientationServiceProvider = Provider<ScreenOrientationService>((
+  ref,
+) {
+  return const PlatformScreenOrientationService();
 });
 
 final externalLinkServiceProvider = Provider<ExternalLinkService>((ref) {

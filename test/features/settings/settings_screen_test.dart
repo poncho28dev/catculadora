@@ -38,6 +38,15 @@ final class _FakeScreenAwakeService implements ScreenAwakeService {
   }
 }
 
+final class _FakeScreenOrientationService implements ScreenOrientationService {
+  final List<bool> calls = <bool>[];
+
+  @override
+  Future<void> setAllowRotation({required bool allowed}) async {
+    calls.add(allowed);
+  }
+}
+
 final class _FakeExternalLinkService implements ExternalLinkService {
   final List<String> openedUrls = <String>[];
 
@@ -57,6 +66,7 @@ void main() {
         tester.view.devicePixelRatio = 1.0;
         tester.view.physicalSize = const Size(360, 640);
         final fakeScreenAwake = _FakeScreenAwakeService();
+        final fakeScreenOrientation = _FakeScreenOrientationService();
         final fakeExternalLink = _FakeExternalLinkService();
 
         await tester.pumpWidget(
@@ -65,6 +75,9 @@ void main() {
               hapticServiceProvider.overrideWithValue(_NoopHapticService()),
               soundServiceProvider.overrideWithValue(_NoopSoundService()),
               screenAwakeServiceProvider.overrideWithValue(fakeScreenAwake),
+              screenOrientationServiceProvider.overrideWithValue(
+                fakeScreenOrientation,
+              ),
               externalLinkServiceProvider.overrideWithValue(fakeExternalLink),
             ],
             child: const CatculadorApp(),
@@ -139,8 +152,28 @@ void main() {
         await tester.pumpAndSettle();
         expect(container.read(settingsControllerProvider).keepScreenOn, isTrue);
         expect(fakeScreenAwake.calls.last, isTrue);
+
+        expect(
+          container.read(settingsControllerProvider).allowRotation,
+          isTrue,
+        );
+        expect(fakeScreenOrientation.calls.first, isTrue);
+        final rotationSwitch = find.byKey(
+          const ValueKey('settings_allow_rotation_switch'),
+        );
+        await tester.ensureVisible(rotationSwitch);
+        await tester.pumpAndSettle();
+        await tester.tap(rotationSwitch);
+        await tester.pumpAndSettle();
+        expect(
+          container.read(settingsControllerProvider).allowRotation,
+          isFalse,
+        );
+        expect(fakeScreenOrientation.calls.last, isFalse);
+
         await tester.pageBack();
         await tester.pumpAndSettle();
+        expect(find.textContaining('Solo vertical'), findsOneWidget);
 
         // 3. Subpantalla Sonido y Vibración
         await tester.tap(find.byKey(const ValueKey('settings_nav_audio')));

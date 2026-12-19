@@ -12,6 +12,7 @@ final class AppSettings {
     this.disabledCatMoods = const <CatMood>{},
     this.professionalMode = false,
     this.keepScreenOn = false,
+    this.allowRotation = true,
     this.soundEnabled = false,
     this.hapticsEnabled = true,
     this.defaultAngleUnit = AngleUnit.degrees,
@@ -25,6 +26,7 @@ final class AppSettings {
   final Set<CatMood> disabledCatMoods;
   final bool professionalMode;
   final bool keepScreenOn;
+  final bool allowRotation;
   final bool soundEnabled;
   final bool hapticsEnabled;
   final AngleUnit defaultAngleUnit;
@@ -53,6 +55,7 @@ final class AppSettings {
     Set<CatMood>? disabledCatMoods,
     bool? professionalMode,
     bool? keepScreenOn,
+    bool? allowRotation,
     bool? soundEnabled,
     bool? hapticsEnabled,
     AngleUnit? defaultAngleUnit,
@@ -66,6 +69,7 @@ final class AppSettings {
       disabledCatMoods: disabledCatMoods ?? this.disabledCatMoods,
       professionalMode: professionalMode ?? this.professionalMode,
       keepScreenOn: keepScreenOn ?? this.keepScreenOn,
+      allowRotation: allowRotation ?? this.allowRotation,
       soundEnabled: soundEnabled ?? this.soundEnabled,
       hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
       defaultAngleUnit: defaultAngleUnit ?? this.defaultAngleUnit,
@@ -84,6 +88,7 @@ final class AppSettings {
             _setEquals(other.disabledCatMoods, disabledCatMoods) &&
             other.professionalMode == professionalMode &&
             other.keepScreenOn == keepScreenOn &&
+            other.allowRotation == allowRotation &&
             other.soundEnabled == soundEnabled &&
             other.hapticsEnabled == hapticsEnabled &&
             other.defaultAngleUnit == defaultAngleUnit &&
@@ -99,6 +104,7 @@ final class AppSettings {
     Object.hashAllUnordered(disabledCatMoods),
     professionalMode,
     keepScreenOn,
+    allowRotation,
     soundEnabled,
     hapticsEnabled,
     defaultAngleUnit,

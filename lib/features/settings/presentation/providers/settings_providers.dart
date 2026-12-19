@@ -26,6 +26,11 @@ final class SettingsController extends Notifier<AppSettings> {
           .read(screenAwakeServiceProvider)
           .setKeepScreenOn(enabled: loaded.keepScreenOn),
     );
+    unawaited(
+      ref
+          .read(screenOrientationServiceProvider)
+          .setAllowRotation(allowed: loaded.allowRotation),
+    );
     return loaded;
   }
 
@@ -82,6 +87,15 @@ final class SettingsController extends Notifier<AppSettings> {
     _update(state.copyWith(keepScreenOn: enabled));
     unawaited(
       ref.read(screenAwakeServiceProvider).setKeepScreenOn(enabled: enabled),
+    );
+  }
+
+  void setAllowRotation(bool allowed) {
+    _update(state.copyWith(allowRotation: allowed));
+    unawaited(
+      ref
+          .read(screenOrientationServiceProvider)
+          .setAllowRotation(allowed: allowed),
     );
   }
 

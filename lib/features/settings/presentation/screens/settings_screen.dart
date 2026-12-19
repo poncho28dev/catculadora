@@ -68,9 +68,12 @@ class SettingsScreen extends ConsumerWidget {
       AppThemePreference.light => 'Claro',
       AppThemePreference.dark => 'Oscuro',
     };
-    final appearanceSubtitle = settings.keepScreenOn
-        ? 'Tema $themeLabel • Pantalla encendida'
-        : 'Tema $themeLabel';
+    final appearanceParts = <String>[
+      'Tema $themeLabel',
+      if (settings.keepScreenOn) 'Pantalla encendida',
+      if (!settings.allowRotation) 'Solo vertical',
+    ];
+    final appearanceSubtitle = appearanceParts.join(' • ');
 
     final audioSubtitle =
         '${settings.hapticsEnabled ? 'Vibración activa' : 'Sin vibración'} • '

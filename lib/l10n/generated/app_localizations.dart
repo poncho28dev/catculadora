@@ -1787,6 +1787,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Marimba'**
   String get keySoundMarimba;
+
+  /// No description provided for @proPreviewCatTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Vista previa: {coat}'**
+  String proPreviewCatTitle(String coat);
+
+  /// No description provided for @proPreviewSoundTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Muestra de sonido: {style}'**
+  String proPreviewSoundTitle(String style);
+
+  /// No description provided for @proPreviewFormatTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Vista previa de formato'**
+  String get proPreviewFormatTitle;
+
+  /// No description provided for @proPreviewUnlockButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloquear con Pro'**
+  String get proPreviewUnlockButton;
 }
 
 class _AppLocalizationsDelegate

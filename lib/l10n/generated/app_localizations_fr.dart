@@ -947,4 +947,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get keySoundMarimba => 'Marimba';
+
+  @override
+  String proPreviewCatTitle(String coat) {
+    return 'Aperçu : $coat';
+  }
+
+  @override
+  String proPreviewSoundTitle(String style) {
+    return 'Aperçu sonore : $style';
+  }
+
+  @override
+  String get proPreviewFormatTitle => 'Aperçu du format';
+
+  @override
+  String get proPreviewUnlockButton => 'Débloquer avec Pro';
 }

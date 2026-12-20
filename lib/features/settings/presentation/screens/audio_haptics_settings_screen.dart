@@ -9,17 +9,29 @@ import '../../../pro/pro.dart';
 import '../providers/settings_providers.dart';
 
 /// Subpantalla dedicada a la respuesta háptica, sonidos 100 % offline y
-/// estilos de sonido de teclas (Pro).
-class AudioHapticsSettingsScreen extends ConsumerWidget {
+/// estilos de sonido de teclas (con muestra en vivo para estilos Pro).
+class AudioHapticsSettingsScreen extends ConsumerStatefulWidget {
   const AudioHapticsSettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AudioHapticsSettingsScreen> createState() =>
+      _AudioHapticsSettingsScreenState();
+}
+
+class _AudioHapticsSettingsScreenState
+    extends ConsumerState<AudioHapticsSettingsScreen> {
+  KeySoundStyle? _previewStyle;
+
+  @override
+  Widget build(BuildContext context) {
     final settings = ref.watch(settingsControllerProvider);
     final controller = ref.read(settingsControllerProvider.notifier);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final l10n = context.l10n;
+
+    final activePreview = settings.isPro ? null : _previewStyle;
+    final displayedStyle = activePreview ?? settings.effectiveKeySoundStyle;
 
     return PopScope(
       child: Scaffold(
@@ -95,8 +107,7 @@ class AudioHapticsSettingsScreen extends ConsumerWidget {
                                   final isLocked =
                                       !settings.isPro &&
                                       !ProPolicy.isKeySoundStyleFree(style);
-                                  final isSelected =
-                                      settings.effectiveKeySoundStyle == style;
+                                  final isSelected = displayedStyle == style;
                                   return ChoiceChip(
                                     key: ValueKey(
                                       'key_sound_style_${style.name}',
@@ -119,15 +130,7 @@ class AudioHapticsSettingsScreen extends ConsumerWidget {
                                       ],
                                     ),
                                     onSelected: (_) {
-                                      if (isLocked) {
-                                        openProUpgradeScreen(
-                                          context,
-                                          highlightedFeature:
-                                              ProFeature.keySoundStyles,
-                                        );
-                                        return;
-                                      }
-                                      controller.setKeySoundStyle(style);
+                                      // Siempre reproduce la muestra real 100 % offline.
                                       unawaited(
                                         ref
                                             .read(soundServiceProvider)
@@ -136,11 +139,33 @@ class AudioHapticsSettingsScreen extends ConsumerWidget {
                                               enabled: true,
                                             ),
                                       );
+                                      if (isLocked) {
+                                        setState(() => _previewStyle = style);
+                                        return;
+                                      }
+                                      setState(() => _previewStyle = null);
+                                      controller.setKeySoundStyle(style);
                                     },
                                   );
                                 })
                                 .toList(growable: false),
                           ),
+                          if (activePreview != null) ...[
+                            const SizedBox(height: 14),
+                            ProPreviewBanner(
+                              key: const ValueKey('sound_pro_preview_banner'),
+                              unlockButtonKey: const ValueKey(
+                                'sound_pro_preview_unlock_button',
+                              ),
+                              title: l10n.proPreviewSoundTitle(
+                                l10n.keySoundLabel(activePreview),
+                              ),
+                              onUnlock: () => openProUpgradeScreen(
+                                context,
+                                highlightedFeature: ProFeature.keySoundStyles,
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),

@@ -279,5 +279,9 @@
   "keySoundClassic": "Classic",
   "keySoundSoft": "Soft",
   "keySoundMechanical": "Mechanical",
-  "keySoundMarimba": "Marimba"
+  "keySoundMarimba": "Marimba",
+  "proPreviewCatTitle": "Preview: {coat}",
+  "proPreviewSoundTitle": "Sound preview: {style}",
+  "proPreviewFormatTitle": "Format preview",
+  "proPreviewUnlockButton": "Unlock with Pro"
 }

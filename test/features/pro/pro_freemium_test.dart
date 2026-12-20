@@ -160,7 +160,7 @@ void main() {
         await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
 
-        // 2. Mascota y Color: solo Gato negro es gratis; Blanco y Naranja abren Pro.
+        // 2. Mascota y Color: solo Gato negro es gratis; Blanco y Naranja muestran vista previa en vivo antes de abrir Pro.
         await tester.tap(find.byKey(const ValueKey('open_settings_button')));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('settings_nav_cat')));
@@ -173,21 +173,35 @@ void main() {
 
         await tester.tap(find.byKey(const ValueKey('cat_color_whiteCat')));
         await tester.pumpAndSettle();
-        expect(find.byType(ProUpgradeScreen), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('cat_pro_preview_banner')),
+          findsOneWidget,
+        );
+        expect(find.text('Vista previa: Gato blanco'), findsAtLeastNWidgets(1));
         expect(
           container.read(settingsControllerProvider).catAppearance,
           CatAppearance.blackCat,
         );
-        await tester.tap(find.byType(BackButton));
-        await tester.pumpAndSettle();
 
         await tester.tap(find.byKey(const ValueKey('cat_color_orangeCat')));
         await tester.pumpAndSettle();
-        expect(find.byType(ProUpgradeScreen), findsOneWidget);
+        expect(
+          find.text('Vista previa: Gato naranja'),
+          findsAtLeastNWidgets(1),
+        );
         expect(
           container.read(settingsControllerProvider).catAppearance,
           CatAppearance.blackCat,
         );
+
+        final unlockCatBtn = find.byKey(
+          const ValueKey('cat_pro_preview_unlock_button'),
+        );
+        await tester.ensureVisible(unlockCatBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(unlockCatBtn);
+        await tester.pumpAndSettle();
+        expect(find.byType(ProUpgradeScreen), findsOneWidget);
         await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
 
@@ -208,24 +222,36 @@ void main() {
         await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
 
-        // 3. Sonido y Vibración: Clásico gratis, Mecánico bloqueado -> abre Pro.
+        // 3. Sonido y Vibración: Clásico gratis, Mecánico reproduce muestra en vivo y muestra banner Pro.
         await tester.tap(find.byKey(const ValueKey('settings_nav_audio')));
         await tester.pumpAndSettle();
         await tester.tap(
           find.byKey(const ValueKey('key_sound_style_mechanical')),
         );
         await tester.pumpAndSettle();
-        expect(find.byType(ProUpgradeScreen), findsOneWidget);
+        expect(fakeSound.played, contains(CatSoundEffect.keyTapMechanical));
+        expect(
+          find.byKey(const ValueKey('sound_pro_preview_banner')),
+          findsOneWidget,
+        );
         expect(
           container.read(settingsControllerProvider).effectiveKeySoundStyle,
           KeySoundStyle.classic,
         );
+        final unlockSoundBtn = find.byKey(
+          const ValueKey('sound_pro_preview_unlock_button'),
+        );
+        await tester.ensureVisible(unlockSoundBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(unlockSoundBtn);
+        await tester.pumpAndSettle();
+        expect(find.byType(ProUpgradeScreen), findsOneWidget);
         await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
         await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
 
-        // 4. Cálculo y Formato: dotComma bloqueado -> abre Pro.
+        // 4. Cálculo y Formato: dotComma actualiza muestra en vivo y ofrece desbloquear en Pro.
         await tester.tap(
           find.byKey(const ValueKey('settings_nav_calculation')),
         );
@@ -235,13 +261,25 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(dotComma);
         await tester.pumpAndSettle();
-        expect(find.byType(ProUpgradeScreen), findsOneWidget);
+        expect(find.text('1.234.567,89'), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('format_pro_preview_banner')),
+          findsOneWidget,
+        );
         expect(
           container
               .read(settingsControllerProvider)
               .effectiveNumberGroupingStyle,
           NumberGroupingStyle.commaDot,
         );
+        final unlockFormatBtn = find.byKey(
+          const ValueKey('format_pro_preview_unlock_button'),
+        );
+        await tester.ensureVisible(unlockFormatBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(unlockFormatBtn);
+        await tester.pumpAndSettle();
+        expect(find.byType(ProUpgradeScreen), findsOneWidget);
         await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
         await tester.tap(find.byType(BackButton));

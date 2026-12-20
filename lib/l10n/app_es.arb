@@ -362,5 +362,19 @@
   "keySoundClassic": "Clásico",
   "keySoundSoft": "Suave",
   "keySoundMechanical": "Mecánico",
-  "keySoundMarimba": "Marimba"
+  "keySoundMarimba": "Marimba",
+  "proPreviewCatTitle": "Vista previa: {coat}",
+  "@proPreviewCatTitle": {
+    "placeholders": {
+      "coat": { "type": "String" }
+    }
+  },
+  "proPreviewSoundTitle": "Muestra de sonido: {style}",
+  "@proPreviewSoundTitle": {
+    "placeholders": {
+      "style": { "type": "String" }
+    }
+  },
+  "proPreviewFormatTitle": "Vista previa de formato",
+  "proPreviewUnlockButton": "Desbloquear con Pro"
 }

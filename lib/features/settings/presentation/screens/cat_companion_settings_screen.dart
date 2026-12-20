@@ -12,12 +12,22 @@ import '../../../pro/pro.dart';
 import '../providers/settings_providers.dart';
 
 /// Subpantalla dedicada a la mascota interactiva, selección de los 6 colores
-/// de gato, guía y control de sus 5 estados emocionales y Modo Profesional.
-class CatCompanionSettingsScreen extends ConsumerWidget {
+/// de gato (con vista previa interactiva para pelajes Pro), guía y control de
+/// sus 5 estados emocionales y Modo Profesional.
+class CatCompanionSettingsScreen extends ConsumerStatefulWidget {
   const CatCompanionSettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CatCompanionSettingsScreen> createState() =>
+      _CatCompanionSettingsScreenState();
+}
+
+class _CatCompanionSettingsScreenState
+    extends ConsumerState<CatCompanionSettingsScreen> {
+  CatAppearance? _previewCoat;
+
+  @override
+  Widget build(BuildContext context) {
     final settings = ref.watch(settingsControllerProvider);
     final controller = ref.read(settingsControllerProvider.notifier);
     final registry = ref.watch(catAssetRegistryProvider);
@@ -26,8 +36,13 @@ class CatCompanionSettingsScreen extends ConsumerWidget {
     final catTheme = context.catTheme;
     final l10n = context.l10n;
 
+    final activePreview = settings.isPro ? null : _previewCoat;
+    final displayedCoat = activePreview ?? settings.catAppearance;
+
     final mascotStatus = settings.professionalMode
         ? l10n.catSettingsHiddenStatus
+        : activePreview != null
+        ? l10n.proPreviewCatTitle(l10n.catCoatName(activePreview))
         : l10n.catSettingsSelectedStatus(
             l10n.catCoatName(settings.catAppearance),
           );
@@ -63,7 +78,9 @@ class CatCompanionSettingsScreen extends ConsumerWidget {
                                   ),
                                 ),
                                 padding: const EdgeInsets.all(10),
-                                child: const CatAvatarWidget(),
+                                child: CatAvatarWidget(
+                                  previewAppearance: activePreview,
+                                ),
                               ),
                             ),
                             const SizedBox(height: 14),
@@ -97,8 +114,7 @@ class CatCompanionSettingsScreen extends ConsumerWidget {
                                     final palette = CatAssetRegistry.paletteFor(
                                       coat,
                                     );
-                                    final isSelected =
-                                        settings.catAppearance == coat;
+                                    final isSelected = displayedCoat == coat;
                                     final isLocked =
                                         !settings.isPro &&
                                         !ProPolicy.isCatCoatFree(coat);
@@ -134,19 +150,32 @@ class CatCompanionSettingsScreen extends ConsumerWidget {
                                       ),
                                       onSelected: (_) {
                                         if (isLocked) {
-                                          openProUpgradeScreen(
-                                            context,
-                                            highlightedFeature:
-                                                ProFeature.extraCatCoats,
-                                          );
+                                          setState(() => _previewCoat = coat);
                                           return;
                                         }
+                                        setState(() => _previewCoat = null);
                                         controller.setCatAppearance(coat);
                                       },
                                     );
                                   })
                                   .toList(growable: false),
                             ),
+                            if (activePreview != null) ...[
+                              const SizedBox(height: 14),
+                              ProPreviewBanner(
+                                key: const ValueKey('cat_pro_preview_banner'),
+                                unlockButtonKey: const ValueKey(
+                                  'cat_pro_preview_unlock_button',
+                                ),
+                                title: l10n.proPreviewCatTitle(
+                                  l10n.catCoatName(activePreview),
+                                ),
+                                onUnlock: () => openProUpgradeScreen(
+                                  context,
+                                  highlightedFeature: ProFeature.extraCatCoats,
+                                ),
+                              ),
+                            ],
                           ],
                         ],
                       ),
@@ -240,7 +269,7 @@ class CatCompanionSettingsScreen extends ConsumerWidget {
                                       );
                                     },
                               svgMarkup: registry.buildFallbackSvg(
-                                appearance: settings.catAppearance,
+                                appearance: displayedCoat,
                                 mood: CatMood.values[i],
                                 theme: catTheme,
                                 accentColor: colorScheme.primary,

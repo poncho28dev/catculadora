@@ -279,5 +279,9 @@
   "keySoundClassic": "クラシック",
   "keySoundSoft": "ソフト",
   "keySoundMechanical": "メカニカル",
-  "keySoundMarimba": "マリンバ"
+  "keySoundMarimba": "マリンバ",
+  "proPreviewCatTitle": "プレビュー：{coat}",
+  "proPreviewSoundTitle": "サウンド試聴：{style}",
+  "proPreviewFormatTitle": "表示形式のプレビュー",
+  "proPreviewUnlockButton": "Proでロック解除"
 }

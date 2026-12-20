@@ -10,12 +10,21 @@ import '../../domain/entities/number_grouping_style.dart';
 import '../providers/settings_providers.dart';
 
 /// Subpantalla dedicada a la unidad angular por defecto y al formato numérico
-/// configurable (separador de miles y símbolo decimal).
-class CalculationSettingsScreen extends ConsumerWidget {
+/// configurable (con vista previa en vivo para estilos Pro).
+class CalculationSettingsScreen extends ConsumerStatefulWidget {
   const CalculationSettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CalculationSettingsScreen> createState() =>
+      _CalculationSettingsScreenState();
+}
+
+class _CalculationSettingsScreenState
+    extends ConsumerState<CalculationSettingsScreen> {
+  NumberGroupingStyle? _previewStyle;
+
+  @override
+  Widget build(BuildContext context) {
     final settings = ref.watch(settingsControllerProvider);
     final controller = ref.read(settingsControllerProvider.notifier);
     final formatter = ref.watch(formatDisplayNumberUseCaseProvider);
@@ -23,8 +32,10 @@ class CalculationSettingsScreen extends ConsumerWidget {
     final colorScheme = theme.colorScheme;
     final l10n = context.l10n;
 
-    final activeGroupingStyle = settings.effectiveNumberGroupingStyle;
-    final formattedSample = formatter('1234567.89', style: activeGroupingStyle);
+    final activePreview = settings.isPro ? null : _previewStyle;
+    final displayedStyle =
+        activePreview ?? settings.effectiveNumberGroupingStyle;
+    final formattedSample = formatter('1234567.89', style: displayedStyle);
 
     return PopScope(
       child: Scaffold(
@@ -136,7 +147,7 @@ class CalculationSettingsScreen extends ConsumerWidget {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            l10n.groupingDescription(activeGroupingStyle),
+                            l10n.groupingDescription(displayedStyle),
                             style: theme.textTheme.bodyMedium,
                           ),
                           const SizedBox(height: 12),
@@ -152,7 +163,7 @@ class CalculationSettingsScreen extends ConsumerWidget {
                                     key: ValueKey(
                                       'grouping_style_${style.name}',
                                     ),
-                                    selected: activeGroupingStyle == style,
+                                    selected: displayedStyle == style,
                                     label: Semantics(
                                       label: isLocked
                                           ? '${l10n.groupingDescription(style)}, ${l10n.semanticsProLocked}'
@@ -182,19 +193,32 @@ class CalculationSettingsScreen extends ConsumerWidget {
                                     ),
                                     onSelected: (_) {
                                       if (isLocked) {
-                                        openProUpgradeScreen(
-                                          context,
-                                          highlightedFeature:
-                                              ProFeature.numberGroupingStyles,
-                                        );
+                                        setState(() => _previewStyle = style);
                                         return;
                                       }
+                                      setState(() => _previewStyle = null);
                                       controller.setNumberGroupingStyle(style);
                                     },
                                   );
                                 })
                                 .toList(growable: false),
                           ),
+                          if (activePreview != null) ...[
+                            const SizedBox(height: 14),
+                            ProPreviewBanner(
+                              key: const ValueKey('format_pro_preview_banner'),
+                              unlockButtonKey: const ValueKey(
+                                'format_pro_preview_unlock_button',
+                              ),
+                              title:
+                                  '${l10n.proPreviewFormatTitle} • ${activePreview.label}',
+                              onUnlock: () => openProUpgradeScreen(
+                                context,
+                                highlightedFeature:
+                                    ProFeature.numberGroupingStyles,
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),

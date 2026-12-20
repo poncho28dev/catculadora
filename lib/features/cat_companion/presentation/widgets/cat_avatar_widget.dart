@@ -20,17 +20,20 @@ class CatAvatarWidget extends ConsumerWidget {
     super.key,
     this.compact = false,
     this.interactive = true,
+    this.previewAppearance,
   });
 
   final bool compact;
   final bool interactive;
+  final CatAppearance? previewAppearance;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mood = ref.watch(catCompanionControllerProvider);
-    final appearance = ref.watch(
+    final savedAppearance = ref.watch(
       settingsControllerProvider.select((s) => s.catAppearance),
     );
+    final appearance = previewAppearance ?? savedAppearance;
     final isPlayfulEnabled = ref.watch(
       settingsControllerProvider.select(
         (s) => s.isCatMoodEnabled(CatMood.playful),

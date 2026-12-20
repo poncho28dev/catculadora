@@ -6,8 +6,12 @@ import '../../../../core/math_engine/models/angle_unit.dart';
 import '../providers/calculator_controller.dart';
 import 'calculator_key_button.dart';
 
-/// Rejilla científica proporcional con todas las funciones requeridas:
-/// `DEG`/`RAD`, `sin`, `cos`, `tan`, `ln`, `log`, `√`, `x^y`, `!`, `π`, `e`, `(`, `)`.
+/// Rejilla científica proporcional `3×4` alineada con la barra de memoria y el
+/// teclado principal.
+///
+/// - Fila 1: `DEG`/`RAD`, `INV`, `π`, `e` (los paréntesis ya viven en `( )`).
+/// - Filas 2 y 3: `sin`, `cos`, `tan`, `√`, `ln`, `log`, `x^y`, `!`
+///   (con `INV` activo: `sin⁻¹`, `cos⁻¹`, `tan⁻¹`, `x²`, `eˣ`, `10ˣ`).
 class ScientificKeypad extends ConsumerWidget {
   const ScientificKeypad({required this.spacing, super.key});
 
@@ -17,6 +21,9 @@ class ScientificKeypad extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final angleUnit = ref.watch(
       calculatorControllerProvider.select((state) => state.angleUnit),
+    );
+    final isInverse = ref.watch(
+      calculatorControllerProvider.select((state) => state.isInverseMode),
     );
     final controller = ref.read(calculatorControllerProvider.notifier);
     final l10n = context.l10n;
@@ -28,6 +35,7 @@ class ScientificKeypad extends ConsumerWidget {
             children: [
               Expanded(
                 child: CalculatorKeyButton(
+                  key: const ValueKey('key_angle_toggle'),
                   label: angleUnit.label,
                   semanticLabel: angleUnit == AngleUnit.degrees
                       ? l10n.keyAngleDegToRad
@@ -40,19 +48,12 @@ class ScientificKeypad extends ConsumerWidget {
               SizedBox(width: spacing),
               Expanded(
                 child: CalculatorKeyButton(
-                  label: '(',
-                  semanticLabel: l10n.keyOpenParen,
-                  variant: CalculatorKeyVariant.scientific,
-                  onPressed: () => controller.inputParenthesis('('),
-                ),
-              ),
-              SizedBox(width: spacing),
-              Expanded(
-                child: CalculatorKeyButton(
-                  label: ')',
-                  semanticLabel: l10n.keyCloseParen,
-                  variant: CalculatorKeyVariant.scientific,
-                  onPressed: () => controller.inputParenthesis(')'),
+                  key: const ValueKey('key_inverse_toggle'),
+                  label: 'INV',
+                  semanticLabel: l10n.keyInverseToggle,
+                  variant: CalculatorKeyVariant.accentToggle,
+                  isActive: isInverse,
+                  onPressed: controller.toggleInverseMode,
                 ),
               ),
               SizedBox(width: spacing),
@@ -82,37 +83,46 @@ class ScientificKeypad extends ConsumerWidget {
             children: [
               Expanded(
                 child: CalculatorKeyButton(
-                  label: 'sin',
-                  semanticLabel: l10n.keySin,
+                  key: ValueKey(isInverse ? 'key_asin' : 'key_sin'),
+                  label: isInverse ? 'sin⁻¹' : 'sin',
+                  semanticLabel: isInverse ? l10n.keyAsin : l10n.keySin,
                   variant: CalculatorKeyVariant.scientific,
-                  onPressed: () => controller.inputFunction('sin'),
+                  onPressed: () =>
+                      controller.inputFunction(isInverse ? 'asin' : 'sin'),
                 ),
               ),
               SizedBox(width: spacing),
               Expanded(
                 child: CalculatorKeyButton(
-                  label: 'cos',
-                  semanticLabel: l10n.keyCos,
+                  key: ValueKey(isInverse ? 'key_acos' : 'key_cos'),
+                  label: isInverse ? 'cos⁻¹' : 'cos',
+                  semanticLabel: isInverse ? l10n.keyAcos : l10n.keyCos,
                   variant: CalculatorKeyVariant.scientific,
-                  onPressed: () => controller.inputFunction('cos'),
+                  onPressed: () =>
+                      controller.inputFunction(isInverse ? 'acos' : 'cos'),
                 ),
               ),
               SizedBox(width: spacing),
               Expanded(
                 child: CalculatorKeyButton(
-                  label: 'tan',
-                  semanticLabel: l10n.keyTan,
+                  key: ValueKey(isInverse ? 'key_atan' : 'key_tan'),
+                  label: isInverse ? 'tan⁻¹' : 'tan',
+                  semanticLabel: isInverse ? l10n.keyAtan : l10n.keyTan,
                   variant: CalculatorKeyVariant.scientific,
-                  onPressed: () => controller.inputFunction('tan'),
+                  onPressed: () =>
+                      controller.inputFunction(isInverse ? 'atan' : 'tan'),
                 ),
               ),
               SizedBox(width: spacing),
               Expanded(
                 child: CalculatorKeyButton(
-                  label: '√',
-                  semanticLabel: l10n.keySqrt,
+                  key: ValueKey(isInverse ? 'key_square' : 'key_sqrt'),
+                  label: isInverse ? 'x²' : '√',
+                  semanticLabel: isInverse ? l10n.keySquare : l10n.keySqrt,
                   variant: CalculatorKeyVariant.scientific,
-                  onPressed: () => controller.inputFunction('√'),
+                  onPressed: isInverse
+                      ? controller.inputSquare
+                      : () => controller.inputFunction('√'),
                 ),
               ),
             ],
@@ -124,19 +134,25 @@ class ScientificKeypad extends ConsumerWidget {
             children: [
               Expanded(
                 child: CalculatorKeyButton(
-                  label: 'ln',
-                  semanticLabel: l10n.keyLn,
+                  key: ValueKey(isInverse ? 'key_exp_e' : 'key_ln'),
+                  label: isInverse ? 'eˣ' : 'ln',
+                  semanticLabel: isInverse ? l10n.keyExpE : l10n.keyLn,
                   variant: CalculatorKeyVariant.scientific,
-                  onPressed: () => controller.inputFunction('ln'),
+                  onPressed: isInverse
+                      ? () => controller.inputPowerBase('e')
+                      : () => controller.inputFunction('ln'),
                 ),
               ),
               SizedBox(width: spacing),
               Expanded(
                 child: CalculatorKeyButton(
-                  label: 'log',
-                  semanticLabel: l10n.keyLog,
+                  key: ValueKey(isInverse ? 'key_pow_10' : 'key_log'),
+                  label: isInverse ? '10ˣ' : 'log',
+                  semanticLabel: isInverse ? l10n.keyPow10 : l10n.keyLog,
                   variant: CalculatorKeyVariant.scientific,
-                  onPressed: () => controller.inputFunction('log'),
+                  onPressed: isInverse
+                      ? () => controller.inputPowerBase('10')
+                      : () => controller.inputFunction('log'),
                 ),
               ),
               SizedBox(width: spacing),

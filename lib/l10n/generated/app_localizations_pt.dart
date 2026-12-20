@@ -169,6 +169,27 @@ class AppLocalizationsPt extends AppLocalizations {
   String get keyFactorial => 'Fatorial';
 
   @override
+  String get keyInverseToggle => 'Funções inversas';
+
+  @override
+  String get keyAsin => 'Arco seno';
+
+  @override
+  String get keyAcos => 'Arco cosseno';
+
+  @override
+  String get keyAtan => 'Arco tangente';
+
+  @override
+  String get keySquare => 'Ao quadrado';
+
+  @override
+  String get keyExpE => 'Exponencial base e';
+
+  @override
+  String get keyPow10 => 'Dez elevado a x';
+
+  @override
   String get historyTitle => 'Histórico';
 
   @override

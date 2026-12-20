@@ -223,6 +223,9 @@ final class AstEvaluator {
       'sin' => _evalSin(argument, angleUnit),
       'cos' => _evalCos(argument, angleUnit),
       'tan' => _evalTan(argument, angleUnit),
+      'asin' => _evalAsin(argument, angleUnit),
+      'acos' => _evalAcos(argument, angleUnit),
+      'atan' => _evalAtan(argument, angleUnit),
       'ln' => _evalLn(argument),
       'log' => _evalLog10(argument),
       'sqrt' => _evalSqrt(argument),
@@ -347,6 +350,58 @@ final class AstEvaluator {
       return Rational.zero;
     }
     return _fromDouble(tanVal);
+  }
+
+  Rational _evalAsin(Rational argument, AngleUnit angleUnit) {
+    if (argument < -Rational.one || argument > Rational.one) {
+      throw const MathEngineException(
+        type: MathErrorType.domainError,
+        messageKey: 'math.error.inverse_trig_domain',
+      );
+    }
+    if (argument == Rational.zero) {
+      return Rational.zero;
+    }
+    if (angleUnit == AngleUnit.degrees) {
+      if (argument == Rational.one) return Rational.fromInt(90);
+      if (argument == -Rational.one) return Rational.fromInt(-90);
+      if (argument == _half) return Rational.fromInt(30);
+      if (argument == _negHalf) return Rational.fromInt(-30);
+      return _fromDouble(math.asin(argument.toDouble()) * 180.0 / math.pi);
+    }
+    return _fromDouble(math.asin(argument.toDouble()));
+  }
+
+  Rational _evalAcos(Rational argument, AngleUnit angleUnit) {
+    if (argument < -Rational.one || argument > Rational.one) {
+      throw const MathEngineException(
+        type: MathErrorType.domainError,
+        messageKey: 'math.error.inverse_trig_domain',
+      );
+    }
+    if (argument == Rational.one) {
+      return Rational.zero;
+    }
+    if (angleUnit == AngleUnit.degrees) {
+      if (argument == Rational.zero) return Rational.fromInt(90);
+      if (argument == -Rational.one) return Rational.fromInt(180);
+      if (argument == _half) return Rational.fromInt(60);
+      if (argument == _negHalf) return Rational.fromInt(120);
+      return _fromDouble(math.acos(argument.toDouble()) * 180.0 / math.pi);
+    }
+    return _fromDouble(math.acos(argument.toDouble()));
+  }
+
+  Rational _evalAtan(Rational argument, AngleUnit angleUnit) {
+    if (argument == Rational.zero) {
+      return Rational.zero;
+    }
+    if (angleUnit == AngleUnit.degrees) {
+      if (argument == Rational.one) return Rational.fromInt(45);
+      if (argument == -Rational.one) return Rational.fromInt(-45);
+      return _fromDouble(math.atan(argument.toDouble()) * 180.0 / math.pi);
+    }
+    return _fromDouble(math.atan(argument.toDouble()));
   }
 
   Rational _evalLn(Rational argument) {

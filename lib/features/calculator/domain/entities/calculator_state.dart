@@ -15,6 +15,7 @@ final class CalculatorState {
     this.justEvaluated = false,
     this.mode = CalculatorMode.basic,
     this.angleUnit = AngleUnit.degrees,
+    this.isInverseMode = false,
     Decimal? memoryValue,
   }) : memoryValue = memoryValue ?? Decimal.zero;
 
@@ -26,6 +27,7 @@ final class CalculatorState {
   final bool justEvaluated;
   final CalculatorMode mode;
   final AngleUnit angleUnit;
+  final bool isInverseMode;
   final Decimal memoryValue;
 
   bool get hasMemory => memoryValue != Decimal.zero;
@@ -42,6 +44,7 @@ final class CalculatorState {
     bool? justEvaluated,
     CalculatorMode? mode,
     AngleUnit? angleUnit,
+    bool? isInverseMode,
     Decimal? memoryValue,
   }) {
     return CalculatorState(
@@ -56,6 +59,7 @@ final class CalculatorState {
       justEvaluated: justEvaluated ?? this.justEvaluated,
       mode: mode ?? this.mode,
       angleUnit: angleUnit ?? this.angleUnit,
+      isInverseMode: isInverseMode ?? this.isInverseMode,
       memoryValue: memoryValue ?? this.memoryValue,
     );
   }

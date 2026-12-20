@@ -168,6 +168,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String get keyFactorial => 'Factorielle';
 
   @override
+  String get keyInverseToggle => 'Fonctions inverses';
+
+  @override
+  String get keyAsin => 'Arc sinus';
+
+  @override
+  String get keyAcos => 'Arc cosinus';
+
+  @override
+  String get keyAtan => 'Arc tangente';
+
+  @override
+  String get keySquare => 'Au carré';
+
+  @override
+  String get keyExpE => 'Exponentielle base e';
+
+  @override
+  String get keyPow10 => 'Dix puissance x';
+
+  @override
   String get historyTitle => 'Historique';
 
   @override

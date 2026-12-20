@@ -27,9 +27,13 @@ final class InputNormalizer {
   const InputNormalizer();
 
   String normalize(String raw) {
+    final normalizedInverse = raw
+        .replaceAll('sin⁻¹', 'asin')
+        .replaceAll('cos⁻¹', 'acos')
+        .replaceAll('tan⁻¹', 'atan');
     final buffer = StringBuffer();
-    for (var i = 0; i < raw.length; i++) {
-      final char = raw[i];
+    for (var i = 0; i < normalizedInverse.length; i++) {
+      final char = normalizedInverse[i];
       switch (char) {
         case '×':
         case '·':

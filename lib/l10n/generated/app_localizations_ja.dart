@@ -168,6 +168,27 @@ class AppLocalizationsJa extends AppLocalizations {
   String get keyFactorial => '階乗';
 
   @override
+  String get keyInverseToggle => '逆関数';
+
+  @override
+  String get keyAsin => '逆正弦';
+
+  @override
+  String get keyAcos => '逆余弦';
+
+  @override
+  String get keyAtan => '逆正接';
+
+  @override
+  String get keySquare => '2乗';
+
+  @override
+  String get keyExpE => 'eのx乗';
+
+  @override
+  String get keyPow10 => '10のx乗';
+
+  @override
   String get historyTitle => '履歴';
 
   @override

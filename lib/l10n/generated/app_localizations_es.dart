@@ -168,6 +168,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get keyFactorial => 'Factorial';
 
   @override
+  String get keyInverseToggle => 'Funciones inversas';
+
+  @override
+  String get keyAsin => 'Arcoseno';
+
+  @override
+  String get keyAcos => 'Arcocoseno';
+
+  @override
+  String get keyAtan => 'Arcotangente';
+
+  @override
+  String get keySquare => 'Al cuadrado';
+
+  @override
+  String get keyExpE => 'Exponencial base e';
+
+  @override
+  String get keyPow10 => 'Diez elevado a x';
+
+  @override
   String get historyTitle => 'Historial';
 
   @override

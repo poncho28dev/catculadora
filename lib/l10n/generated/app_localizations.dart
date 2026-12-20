@@ -410,6 +410,48 @@ abstract class AppLocalizations {
   /// **'Factorial'**
   String get keyFactorial;
 
+  /// No description provided for @keyInverseToggle.
+  ///
+  /// In es, this message translates to:
+  /// **'Funciones inversas'**
+  String get keyInverseToggle;
+
+  /// No description provided for @keyAsin.
+  ///
+  /// In es, this message translates to:
+  /// **'Arcoseno'**
+  String get keyAsin;
+
+  /// No description provided for @keyAcos.
+  ///
+  /// In es, this message translates to:
+  /// **'Arcocoseno'**
+  String get keyAcos;
+
+  /// No description provided for @keyAtan.
+  ///
+  /// In es, this message translates to:
+  /// **'Arcotangente'**
+  String get keyAtan;
+
+  /// No description provided for @keySquare.
+  ///
+  /// In es, this message translates to:
+  /// **'Al cuadrado'**
+  String get keySquare;
+
+  /// No description provided for @keyExpE.
+  ///
+  /// In es, this message translates to:
+  /// **'Exponencial base e'**
+  String get keyExpE;
+
+  /// No description provided for @keyPow10.
+  ///
+  /// In es, this message translates to:
+  /// **'Diez elevado a x'**
+  String get keyPow10;
+
   /// No description provided for @historyTitle.
   ///
   /// In es, this message translates to:

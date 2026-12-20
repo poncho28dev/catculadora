@@ -334,5 +334,64 @@ void main() {
         );
       },
     );
+
+    test(
+      'modo INV: inputSquare, inputPowerBase (eˣ, 10ˣ) y borrado atómico de tokens inversos',
+      () {
+        final container = createContainer();
+        addTearDown(container.dispose);
+
+        final ctrl = container.read(calculatorControllerProvider.notifier);
+
+        expect(
+          container.read(calculatorControllerProvider).isInverseMode,
+          isFalse,
+        );
+        ctrl.toggleInverseMode();
+        expect(
+          container.read(calculatorControllerProvider).isInverseMode,
+          isTrue,
+        );
+
+        // 5^2 = 25
+        ctrl
+          ..inputDigit('5')
+          ..inputSquare()
+          ..evaluate();
+        expect(
+          container.read(calculatorControllerProvider).displayResult,
+          '25',
+        );
+
+        // 10^(3) = 1000
+        ctrl
+          ..inputPowerBase('10')
+          ..inputDigit('3')
+          ..inputSmartParenthesis()
+          ..evaluate();
+        expect(
+          container.read(calculatorControllerProvider).displayResult,
+          '1000',
+        );
+
+        // e^(0) = 1
+        ctrl
+          ..inputPowerBase('e')
+          ..inputDigit('0')
+          ..inputSmartParenthesis()
+          ..evaluate();
+        expect(container.read(calculatorControllerProvider).displayResult, '1');
+
+        // Borrar elimina 'asin(' en una sola pulsación.
+        ctrl
+          ..clearAll()
+          ..inputFunction('asin')
+          ..deleteLast();
+        expect(
+          container.read(calculatorControllerProvider).expression,
+          isEmpty,
+        );
+      },
+    );
   });
 }

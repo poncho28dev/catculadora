@@ -27,6 +27,11 @@ final formatDisplayNumberUseCaseProvider = Provider<FormatDisplayNumberUseCase>(
 /// mascota mediante [catReactionBusProvider] de forma totalmente desacoplada.
 final class CalculatorController extends Notifier<CalculatorState> {
   static const List<String> _functionTokens = <String>[
+    'asin(',
+    'acos(',
+    'atan(',
+    '10^(',
+    'e^(',
     'sin(',
     'cos(',
     'tan(',
@@ -169,6 +174,43 @@ final class CalculatorController extends Notifier<CalculatorState> {
 
     final base = state.justEvaluated || state.hasError ? '' : state.expression;
     _updateExpression('$base$symbol');
+  }
+
+  /// Eleva al cuadrado el operando o resultado actual (`^2`).
+  void inputSquare() {
+    _triggerFeedback(CatHapticType.operatorKey, CatSoundEffect.keyTap);
+    _notifyUserInteracted();
+
+    if (state.hasError) {
+      return;
+    }
+
+    final expr = state.justEvaluated ? state.displayResult : state.expression;
+    if (expr.isEmpty) {
+      return;
+    }
+
+    final lastChar = expr[expr.length - 1];
+    if (_binaryOperators.contains(lastChar) || lastChar == '(') {
+      return;
+    }
+
+    _updateExpression('$expr^2');
+  }
+
+  /// Inserta una potencia exponencial con base conocida (`e^(` o `10^(`).
+  void inputPowerBase(String baseToken) {
+    _triggerFeedback(CatHapticType.operatorKey, CatSoundEffect.keyTap);
+    _notifyUserInteracted();
+
+    final base = state.justEvaluated || state.hasError ? '' : state.expression;
+    _updateExpression('$base$baseToken^(');
+  }
+
+  void toggleInverseMode() {
+    _triggerFeedback(CatHapticType.operatorKey, CatSoundEffect.keyTap);
+    _notifyUserInteracted();
+    state = state.copyWith(isInverseMode: !state.isInverseMode);
   }
 
   void inputParenthesis(String paren) {

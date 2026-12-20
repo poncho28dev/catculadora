@@ -229,6 +229,21 @@ void main() {
         expect(expectSuccess('sqrt(81)').formatted, '9');
       });
 
+      test('funciones trigonométricas inversas exactas (asin, acos, atan)', () {
+        expect(expectSuccess('asin(0)').formatted, '0');
+        expect(expectSuccess('asin(0.5)').formatted, '30');
+        expect(expectSuccess('sin⁻¹(0.5)').formatted, '30');
+        expect(expectSuccess('asin(1)').formatted, '90');
+        expect(expectSuccess('asin(-1)').formatted, '-90');
+        expect(expectSuccess('acos(1)').formatted, '0');
+        expect(expectSuccess('acos(0.5)').formatted, '60');
+        expect(expectSuccess('acos(0)').formatted, '90');
+        expect(expectSuccess('acos(-1)').formatted, '180');
+        expect(expectSuccess('atan(0)').formatted, '0');
+        expect(expectSuccess('atan(1)').formatted, '45');
+        expect(expectSuccess('atan(-1)').formatted, '-45');
+      });
+
       test('factorial exacto con BigInt hasta 170!', () {
         expect(expectSuccess('0!').formatted, '1');
         expect(expectSuccess('1!').formatted, '1');
@@ -272,6 +287,8 @@ void main() {
       expectError('(-3)!', MathErrorType.domainError);
       expectError('2.5!', MathErrorType.domainError);
       expectError('(-2) ^ 0.5', MathErrorType.domainError);
+      expectError('asin(2)', MathErrorType.domainError);
+      expectError('acos(-1.5)', MathErrorType.domainError);
     });
 
     test('desbordamiento (overflow)', () {

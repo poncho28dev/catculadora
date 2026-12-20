@@ -93,12 +93,23 @@ void main() {
             findsOneWidget,
           );
         } else {
-          // En vertical alterna fluido a modo científico sin overflows.
+          // En vertical alterna fluido a modo científico 3x4 con INV (sin paréntesis duplicados).
           await tester.tap(find.text('Básica'));
           await tester.pumpAndSettle();
           expect(find.text('Científica'), findsOneWidget);
           expect(find.text('sin'), findsOneWidget);
+          expect(find.text('INV'), findsOneWidget);
           expect(find.text('DEG'), findsAtLeastNWidgets(1));
+          expect(find.text('('), findsNothing);
+          expect(find.text(')'), findsNothing);
+
+          // Activar INV cambia a funciones inversas (sin⁻¹, x², eˣ, 10ˣ).
+          await tester.tap(find.byKey(const ValueKey('key_inverse_toggle')));
+          await tester.pumpAndSettle();
+          expect(find.text('sin⁻¹'), findsOneWidget);
+          expect(find.text('x²'), findsOneWidget);
+          expect(find.text('eˣ'), findsOneWidget);
+          expect(find.text('10ˣ'), findsOneWidget);
         }
 
         expect(tester.takeException(), isNull);

@@ -78,42 +78,55 @@ class QuickHistoryPanel extends ConsumerWidget {
                   item.result,
                   style: groupingStyle,
                 );
-                return InkWell(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: () => ref
-                      .read(calculatorControllerProvider.notifier)
-                      .reuseResult(item.result),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 4,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          item.expression,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.numericStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            color: colorScheme.onSurfaceVariant,
-                            useGoogleFonts: false,
+                return Semantics(
+                  button: true,
+                  excludeSemantics: true,
+                  label: '${item.expression} = $displayValue',
+                  hint: l10n.historyReuseResultHint,
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () => ref
+                          .read(calculatorControllerProvider.notifier)
+                          .reuseResult(item.result),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 6,
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                item.expression,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.numericStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                  color: colorScheme.onSurfaceVariant,
+                                  useGoogleFonts: false,
+                                ),
+                              ),
+                              Text(
+                                '= $displayValue',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.numericStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                  color: colorScheme.onSurface,
+                                  useGoogleFonts: false,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        Text(
-                          '= $displayValue',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.numericStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: colorScheme.onSurface,
-                            useGoogleFonts: false,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 );

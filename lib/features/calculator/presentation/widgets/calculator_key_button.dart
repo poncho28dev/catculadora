@@ -23,6 +23,9 @@ class CalculatorKeyButton extends StatelessWidget {
     this.icon,
     this.variant = CalculatorKeyVariant.digit,
     this.semanticLabel,
+    this.semanticHint,
+    this.onLongPressHint,
+    this.semanticSelected,
     this.isNumericLabel = false,
     this.onLongPress,
     this.isActive = false,
@@ -36,6 +39,9 @@ class CalculatorKeyButton extends StatelessWidget {
   final VoidCallback? onLongPress;
   final CalculatorKeyVariant variant;
   final String? semanticLabel;
+  final String? semanticHint;
+  final String? onLongPressHint;
+  final bool? semanticSelected;
   final bool isNumericLabel;
   final bool isActive;
   final Widget? cornerDecoration;
@@ -129,7 +135,13 @@ class CalculatorKeyButton extends StatelessWidget {
 
     return Semantics(
       button: true,
+      excludeSemantics: true,
       label: semanticLabel ?? label,
+      hint: semanticHint,
+      onLongPressHint: onLongPressHint,
+      selected:
+          semanticSelected ??
+          (variant == CalculatorKeyVariant.accentToggle ? isActive : null),
       child: Material(
         color: backgroundColor,
         shape: RoundedRectangleBorder(

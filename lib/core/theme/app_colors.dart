@@ -10,12 +10,14 @@ abstract final class AppColors {
   static const Color lightSurface = Color(0xFFFFE2BC);
   static const Color lightSurfaceHigh = Color(0xFFF7D2A3);
   static const Color lightSurfaceLowest = Color(0xFFFFF9F0);
-  static const Color lightAccent = Color(0xFFE99B4D);
-  static const Color lightOnAccent = Color(0xFF2D241E);
+  static const Color lightAccent = Color(0xFF8A4B0E);
+  static const Color lightOnAccent = Color(0xFFFFFFFF);
+  static const Color lightEqualsAccent = Color(0xFFE99B4D);
+  static const Color lightOnEqualsAccent = Color(0xFF2D241E);
   static const Color lightTextPrimary = Color(0xFF2D241E);
   static const Color lightTextSecondary = Color(0xFF6E5A4B);
-  static const Color lightOutline = Color(0xFFE3C6A2);
-  static const Color lightError = Color(0xFFC84B4B);
+  static const Color lightOutline = Color(0xFF8C745D);
+  static const Color lightError = Color(0xFFB33A3A);
   static const Color lightErrorContainer = Color(0xFFFADCD9);
   static const Color lightOnErrorContainer = Color(0xFF631E1E);
 
@@ -30,11 +32,11 @@ abstract final class AppColors {
   static const Color darkSurface = Color(0xFF23212D);
   static const Color darkSurfaceHigh = Color(0xFF2E2B3B);
   static const Color darkSurfaceLowest = Color(0xFF0E0D12);
-  static const Color darkAccent = Color(0xFF9674CC);
+  static const Color darkAccent = Color(0xFFC2A8F5);
   static const Color darkOnAccent = Color(0xFF16151C);
   static const Color darkTextPrimary = Color(0xFFF4F0FF);
   static const Color darkTextSecondary = Color(0xFFB4ABC9);
-  static const Color darkOutline = Color(0xFF3E3A4F);
+  static const Color darkOutline = Color(0xFF7A7391);
   static const Color darkError = Color(0xFFF28B82);
   static const Color darkErrorContainer = Color(0xFF3D2429);
   static const Color darkOnErrorContainer = Color(0xFFFFDAD6);

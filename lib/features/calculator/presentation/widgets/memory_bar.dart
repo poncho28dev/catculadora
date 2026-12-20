@@ -25,6 +25,7 @@ class MemoryBar extends ConsumerWidget {
           child: CalculatorKeyButton(
             label: 'MC',
             semanticLabel: l10n.keyMemoryClear,
+            semanticSelected: hasMemory,
             variant: CalculatorKeyVariant.memory,
             isActive: hasMemory,
             onPressed: controller.memoryClear,
@@ -35,6 +36,7 @@ class MemoryBar extends ConsumerWidget {
           child: CalculatorKeyButton(
             label: 'MR',
             semanticLabel: l10n.keyMemoryRecall,
+            semanticSelected: hasMemory,
             variant: CalculatorKeyVariant.memory,
             isActive: hasMemory,
             onPressed: controller.memoryRecall,

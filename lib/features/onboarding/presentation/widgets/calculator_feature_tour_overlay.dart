@@ -196,34 +196,50 @@ class _CalculatorFeatureTourOverlayState
             onSkip: _finish,
           );
 
-          return Stack(
-            children: [
-              // Capa oscura con recorte spotlight animado que bloquea toques accidentales.
-              Positioned.fill(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: _goNext,
-                  child: TweenAnimationBuilder<Rect?>(
-                    tween: RectTween(end: targetRect),
-                    duration: const Duration(milliseconds: 240),
-                    curve: Curves.easeOutCubic,
-                    builder: (context, animatedRect, _) {
-                      return CustomPaint(
-                        painter: _SpotlightScrimPainter(
-                          holeRect: animatedRect ?? targetRect,
-                          ringColor: colorScheme.primary,
+          return BlockSemantics(
+            child: FocusScope(
+              autofocus: true,
+              child: Semantics(
+                scopesRoute: true,
+                namesRoute: true,
+                explicitChildNodes: true,
+                label: context.l10n.tourQuickGuideProgress(
+                  _stepIndex + 1,
+                  _activeSteps.length,
+                ),
+                child: Stack(
+                  children: [
+                    // Capa oscura con recorte spotlight animado que bloquea toques accidentales.
+                    Positioned.fill(
+                      child: ExcludeSemantics(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: _goNext,
+                          child: TweenAnimationBuilder<Rect?>(
+                            tween: RectTween(end: targetRect),
+                            duration: const Duration(milliseconds: 240),
+                            curve: Curves.easeOutCubic,
+                            builder: (context, animatedRect, _) {
+                              return CustomPaint(
+                                painter: _SpotlightScrimPainter(
+                                  holeRect: animatedRect ?? targetRect,
+                                  ringColor: colorScheme.primary,
+                                ),
+                              );
+                            },
+                          ),
                         ),
-                      );
-                    },
-                  ),
+                      ),
+                    ),
+                    _positionTooltip(
+                      viewport: viewport,
+                      targetRect: targetRect,
+                      child: card,
+                    ),
+                  ],
                 ),
               ),
-              _positionTooltip(
-                viewport: viewport,
-                targetRect: targetRect,
-                child: card,
-              ),
-            ],
+            ),
           );
         },
       ),
@@ -391,20 +407,22 @@ class _TourTooltipCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Container(
-                  width: 30,
-                  height: 30,
-                  decoration: BoxDecoration(
-                    color: colorScheme.primary.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(10),
+                ExcludeSemantics(
+                  child: Container(
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      color: colorScheme.primary.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(_icon, size: 17, color: colorScheme.primary),
                   ),
-                  child: Icon(_icon, size: 17, color: colorScheme.primary),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     l10n.tourQuickGuideProgress(stepIndex + 1, totalSteps),
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: colorScheme.primary,
@@ -415,8 +433,8 @@ class _TourTooltipCard extends StatelessWidget {
                 TextButton(
                   key: const ValueKey('tour_skip_button'),
                   style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    minimumSize: const Size(48, 48),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
                   ),
                   onPressed: onSkip,
                   child: Text(l10n.onboardingSkip),
@@ -430,10 +448,14 @@ class _TourTooltipCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      l10n.tourTargetTitle(target),
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
+                    Semantics(
+                      header: true,
+                      liveRegion: true,
+                      child: Text(
+                        l10n.tourTargetTitle(target),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -450,7 +472,7 @@ class _TourTooltipCard extends StatelessWidget {
                         child: FilledButton.tonalIcon(
                           key: const ValueKey('tour_open_memory_guide_button'),
                           style: FilledButton.styleFrom(
-                            visualDensity: VisualDensity.compact,
+                            minimumSize: const Size(48, 48),
                           ),
                           onPressed: () {
                             Navigator.of(context).push<void>(
@@ -460,10 +482,7 @@ class _TourTooltipCard extends StatelessWidget {
                             );
                           },
                           icon: const Icon(Icons.play_arrow_rounded, size: 17),
-                          label: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(l10n.tourTryMemoryGuide),
-                          ),
+                          label: Text(l10n.tourTryMemoryGuide),
                         ),
                       ),
                     ],
@@ -479,12 +498,13 @@ class _TourTooltipCard extends StatelessWidget {
                     child: OutlinedButton(
                       key: const ValueKey('tour_back_button'),
                       style: OutlinedButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
+                        minimumSize: const Size(48, 48),
                       ),
                       onPressed: onBack,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(l10n.onboardingBack),
+                      child: Text(
+                        l10n.onboardingBack,
+                        maxLines: 2,
+                        textAlign: TextAlign.center,
                       ),
                     ),
                   ),
@@ -497,14 +517,13 @@ class _TourTooltipCard extends StatelessWidget {
                       isLast ? 'tour_finish_button' : 'tour_next_button',
                     ),
                     style: FilledButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
+                      minimumSize: const Size(48, 48),
                     ),
                     onPressed: onNext,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        isLast ? l10n.tourGotIt : l10n.onboardingNext,
-                      ),
+                    child: Text(
+                      isLast ? l10n.tourGotIt : l10n.onboardingNext,
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
                     ),
                   ),
                 ),

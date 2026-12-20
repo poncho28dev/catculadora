@@ -185,7 +185,7 @@ class _MemoryGuideScreenState extends ConsumerState<MemoryGuideScreen> {
             TextButton(
               key: const ValueKey('memory_guide_mode_toggle'),
               style: TextButton.styleFrom(
-                visualDensity: VisualDensity.compact,
+                minimumSize: const Size(48, 48),
                 padding: const EdgeInsets.symmetric(horizontal: 10),
               ),
               onPressed: () {
@@ -487,6 +487,8 @@ class _MemoryGuideScreenState extends ConsumerState<MemoryGuideScreen> {
                 child: _GuideMemoryKeyButton(
                   key: ValueKey('guide_key_${action.name}'),
                   label: action.label,
+                  semanticLabel:
+                      '${context.l10n.memoryActionShortTitle(action)} (${action.label})',
                   highlighted: isHighlighted,
                   onPressed: () => _onMemoryKeyTapped(action),
                 ),
@@ -506,31 +508,35 @@ class _MemoryGuideScreenState extends ConsumerState<MemoryGuideScreen> {
         ? Icons.info_outline_rounded
         : Icons.check_circle_outline_rounded;
 
-    return Container(
-      key: const ValueKey('memory_guide_feedback'),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: (_feedbackIsHint ? colorScheme.error : colorScheme.primary)
-              .withValues(alpha: 0.45),
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: Container(
+        key: const ValueKey('memory_guide_feedback'),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: (_feedbackIsHint ? colorScheme.error : colorScheme.primary)
+                .withValues(alpha: 0.45),
+          ),
         ),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 20, color: fg),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              _feedbackMessage!,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: colorScheme.onSurface,
+        child: Row(
+          children: [
+            ExcludeSemantics(child: Icon(icon, size: 20, color: fg)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                _feedbackMessage!,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: colorScheme.onSurface,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -619,10 +625,13 @@ class _MemoryGuideScreenState extends ConsumerState<MemoryGuideScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              l10n.memoryGuideCheatSheetTitle,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w800,
+            Semantics(
+              header: true,
+              child: Text(
+                l10n.memoryGuideCheatSheetTitle,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
             const SizedBox(height: 10),
@@ -633,8 +642,11 @@ class _MemoryGuideScreenState extends ConsumerState<MemoryGuideScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
-                      width: 44,
-                      padding: const EdgeInsets.symmetric(vertical: 3),
+                      constraints: const BoxConstraints(minWidth: 44),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: colorScheme.primary.withValues(alpha: 0.14),
@@ -675,12 +687,14 @@ class _MemoryGuideScreenState extends ConsumerState<MemoryGuideScreen> {
 class _GuideMemoryKeyButton extends StatelessWidget {
   const _GuideMemoryKeyButton({
     required this.label,
+    required this.semanticLabel,
     required this.highlighted,
     required this.onPressed,
     super.key,
   });
 
   final String label;
+  final String semanticLabel;
   final bool highlighted;
   final VoidCallback onPressed;
 
@@ -691,7 +705,10 @@ class _GuideMemoryKeyButton extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: label,
+      excludeSemantics: true,
+      label: highlighted
+          ? '$semanticLabel, ${context.l10n.memoryGuideTapLabel}'
+          : semanticLabel,
       child: Material(
         color: highlighted
             ? colorScheme.primary
@@ -708,16 +725,17 @@ class _GuideMemoryKeyButton extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onPressed,
-          child: SizedBox(
-            height: 56,
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+              child: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       label,
+                      textAlign: TextAlign.center,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w800,
                         color: highlighted
@@ -728,6 +746,7 @@ class _GuideMemoryKeyButton extends StatelessWidget {
                     if (highlighted)
                       Text(
                         context.l10n.memoryGuideTapLabel,
+                        textAlign: TextAlign.center,
                         style: theme.textTheme.labelSmall?.copyWith(
                           fontSize: 10,
                           fontWeight: FontWeight.w800,

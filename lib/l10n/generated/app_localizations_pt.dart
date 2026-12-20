@@ -55,6 +55,18 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mantenha pressionado para copiar o resultado';
 
   @override
+  String get semanticsMemoryActive => 'Memória ativa';
+
+  @override
+  String get semanticsProLocked => 'Requer Catculadora Pro';
+
+  @override
+  String get semanticsProUnlocked => 'Desbloqueado';
+
+  @override
+  String get historyReuseResultHint => 'Toque para reutilizar o resultado';
+
+  @override
   String get mathErrorDivisionByZero => 'Não é possível dividir por 0';
 
   @override

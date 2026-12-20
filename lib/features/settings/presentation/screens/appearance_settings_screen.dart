@@ -36,9 +36,12 @@ class AppearanceSettingsScreen extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(
-                            l10n.appearanceThemeTitle,
-                            style: theme.textTheme.titleMedium,
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              l10n.appearanceThemeTitle,
+                              style: theme.textTheme.titleMedium,
+                            ),
                           ),
                           const SizedBox(height: 4),
                           Text(
@@ -94,9 +97,12 @@ class AppearanceSettingsScreen extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(
-                            l10n.appearanceLanguageTitle,
-                            style: theme.textTheme.titleMedium,
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              l10n.appearanceLanguageTitle,
+                              style: theme.textTheme.titleMedium,
+                            ),
                           ),
                           const SizedBox(height: 4),
                           Text(
@@ -131,30 +137,37 @@ class AppearanceSettingsScreen extends ConsumerWidget {
                   Card(
                     child: Column(
                       children: [
-                        SwitchListTile(
-                          key: const ValueKey('settings_keep_screen_on_switch'),
-                          title: Wrap(
-                            spacing: 8,
-                            runSpacing: 4,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              Text(l10n.appearanceKeepScreenOnTitle),
-                              if (!settings.isPro)
-                                const ProBadge(compact: true),
-                            ],
+                        Semantics(
+                          hint: !settings.isPro
+                              ? l10n.semanticsProLocked
+                              : null,
+                          child: SwitchListTile(
+                            key: const ValueKey(
+                              'settings_keep_screen_on_switch',
+                            ),
+                            title: Wrap(
+                              spacing: 8,
+                              runSpacing: 4,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(l10n.appearanceKeepScreenOnTitle),
+                                if (!settings.isPro)
+                                  const ProBadge(compact: true),
+                              ],
+                            ),
+                            subtitle: Text(l10n.appearanceKeepScreenOnSubtitle),
+                            value: settings.effectiveKeepScreenOn,
+                            onChanged: (enabled) {
+                              if (!settings.isPro) {
+                                openProUpgradeScreen(
+                                  context,
+                                  highlightedFeature: ProFeature.keepScreenOn,
+                                );
+                                return;
+                              }
+                              controller.setKeepScreenOn(enabled);
+                            },
                           ),
-                          subtitle: Text(l10n.appearanceKeepScreenOnSubtitle),
-                          value: settings.effectiveKeepScreenOn,
-                          onChanged: (enabled) {
-                            if (!settings.isPro) {
-                              openProUpgradeScreen(
-                                context,
-                                highlightedFeature: ProFeature.keepScreenOn,
-                              );
-                              return;
-                            }
-                            controller.setKeepScreenOn(enabled);
-                          },
                         ),
                         const Divider(height: 1),
                         SwitchListTile(

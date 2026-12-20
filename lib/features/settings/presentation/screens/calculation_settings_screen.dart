@@ -43,9 +43,12 @@ class CalculationSettingsScreen extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(
-                            l10n.calcAngleUnitTitle,
-                            style: theme.textTheme.titleMedium,
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              l10n.calcAngleUnitTitle,
+                              style: theme.textTheme.titleMedium,
+                            ),
                           ),
                           const SizedBox(height: 4),
                           Text(
@@ -89,19 +92,20 @@ class CalculationSettingsScreen extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Row(
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 6,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              Expanded(
+                              Semantics(
+                                header: true,
                                 child: Text(
                                   l10n.calcNumberFormatTitle,
                                   style: theme.textTheme.titleMedium,
                                 ),
                               ),
-                              if (!settings.isPro) ...[
-                                const SizedBox(width: 6),
+                              if (!settings.isPro)
                                 const ProBadge(compact: true),
-                              ],
-                              const SizedBox(width: 8),
                               Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 10,
@@ -112,7 +116,7 @@ class CalculationSettingsScreen extends ConsumerWidget {
                                   borderRadius: BorderRadius.circular(10),
                                   border: Border.all(
                                     color: colorScheme.outline.withValues(
-                                      alpha: 0.4,
+                                      alpha: 0.65,
                                     ),
                                   ),
                                 ),
@@ -150,26 +154,32 @@ class CalculationSettingsScreen extends ConsumerWidget {
                                       'grouping_style_${style.name}',
                                     ),
                                     selected: activeGroupingStyle == style,
-                                    label: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Text(
-                                          style.label,
-                                          style: AppTypography.numericStyle(
-                                            fontSize: 13,
-                                            color: colorScheme.onSurface,
-                                            useGoogleFonts: false,
+                                    label: Semantics(
+                                      label: isLocked
+                                          ? '${l10n.groupingDescription(style)}, ${l10n.semanticsProLocked}'
+                                          : l10n.groupingDescription(style),
+                                      excludeSemantics: true,
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            style.label,
+                                            style: AppTypography.numericStyle(
+                                              fontSize: 13,
+                                              color: colorScheme.onSurface,
+                                              useGoogleFonts: false,
+                                            ),
                                           ),
-                                        ),
-                                        if (isLocked) ...[
-                                          const SizedBox(width: 4),
-                                          Icon(
-                                            Icons.lock_outline_rounded,
-                                            size: 13,
-                                            color: colorScheme.primary,
-                                          ),
+                                          if (isLocked) ...[
+                                            const SizedBox(width: 4),
+                                            Icon(
+                                              Icons.lock_outline_rounded,
+                                              size: 13,
+                                              color: colorScheme.primary,
+                                            ),
+                                          ],
                                         ],
-                                      ],
+                                      ),
                                     ),
                                     onSelected: (_) {
                                       if (isLocked) {

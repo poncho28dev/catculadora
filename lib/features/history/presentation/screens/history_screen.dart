@@ -80,39 +80,47 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 ),
                 child: Column(
                   children: [
-                    TextField(
-                      key: const ValueKey('history_search_field'),
-                      controller: _searchController,
-                      onChanged: (value) => ref
-                          .read(historySearchQueryProvider.notifier)
-                          .setQuery(value),
-                      decoration: InputDecoration(
-                        hintText: l10n.historySearchHint,
-                        prefixIcon: const Icon(Icons.search_rounded),
-                        suffixIcon: query.isEmpty
-                            ? null
-                            : IconButton(
-                                tooltip: l10n.historyClearSearchTooltip,
-                                icon: const Icon(Icons.close_rounded),
-                                onPressed: () {
-                                  _searchController.clear();
-                                  ref
-                                      .read(historySearchQueryProvider.notifier)
-                                      .clear();
-                                },
-                              ),
-                        filled: true,
-                        fillColor: colorScheme.surfaceContainerLowest,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide(
-                            color: colorScheme.outline.withValues(alpha: 0.4),
+                    Semantics(
+                      textField: true,
+                      label: l10n.historySearchHint,
+                      child: TextField(
+                        key: const ValueKey('history_search_field'),
+                        controller: _searchController,
+                        onChanged: (value) => ref
+                            .read(historySearchQueryProvider.notifier)
+                            .setQuery(value),
+                        decoration: InputDecoration(
+                          hintText: l10n.historySearchHint,
+                          prefixIcon: const ExcludeSemantics(
+                            child: Icon(Icons.search_rounded),
                           ),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide(
-                            color: colorScheme.outline.withValues(alpha: 0.35),
+                          suffixIcon: query.isEmpty
+                              ? null
+                              : IconButton(
+                                  tooltip: l10n.historyClearSearchTooltip,
+                                  icon: const Icon(Icons.close_rounded),
+                                  onPressed: () {
+                                    _searchController.clear();
+                                    ref
+                                        .read(
+                                          historySearchQueryProvider.notifier,
+                                        )
+                                        .clear();
+                                  },
+                                ),
+                          filled: true,
+                          fillColor: colorScheme.surfaceContainerLowest,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide(color: colorScheme.outline),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide(
+                              color: colorScheme.outline.withValues(
+                                alpha: 0.85,
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -130,30 +138,35 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                         ),
                         data: (entries) {
                           if (entries.isEmpty) {
-                            return Center(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  if (!professionalMode) ...[
-                                    KawaiiPawMark(
-                                      size: 40,
-                                      angle: -0.14,
-                                      color: colorScheme.primary.withValues(
-                                        alpha: 0.35,
+                            return Semantics(
+                              container: true,
+                              liveRegion: query.isNotEmpty,
+                              child: Center(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (!professionalMode) ...[
+                                      KawaiiPawMark(
+                                        size: 40,
+                                        angle: -0.14,
+                                        color: colorScheme.primary.withValues(
+                                          alpha: 0.35,
+                                        ),
                                       ),
+                                      const SizedBox(height: 12),
+                                    ],
+                                    Text(
+                                      query.isEmpty
+                                          ? l10n.historyEmpty
+                                          : l10n.historyNoMatches(query),
+                                      textAlign: TextAlign.center,
+                                      style: theme.textTheme.bodyLarge
+                                          ?.copyWith(
+                                            color: colorScheme.onSurfaceVariant,
+                                          ),
                                     ),
-                                    const SizedBox(height: 12),
                                   ],
-                                  Text(
-                                    query.isEmpty
-                                        ? l10n.historyEmpty
-                                        : l10n.historyNoMatches(query),
-                                    textAlign: TextAlign.center,
-                                    style: theme.textTheme.bodyLarge?.copyWith(
-                                      color: colorScheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ],
+                                ),
                               ),
                             );
                           }
@@ -274,82 +287,94 @@ class _HistoryEntryCard extends StatelessWidget {
         ),
         child: Icon(Icons.delete_rounded, color: colorScheme.onErrorContainer),
       ),
-      child: Material(
-        color: colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(20),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTapResult,
-          onLongPress: onReuseExpression,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colorScheme.surfaceContainerHigh,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        entry.angleUnit.label,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
+      child: Semantics(
+        container: true,
+        onTapHint: context.l10n.historyReuseResultHint,
+        onLongPressHint: context.l10n.historyReuseExpressionTooltip,
+        child: Material(
+          color: colorScheme.surfaceContainer,
+          borderRadius: BorderRadius.circular(20),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTapResult,
+            onLongPress: onReuseExpression,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colorScheme.surfaceContainerHigh,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          entry.angleUnit.label,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        _formatTimestamp(entry.createdAt),
-                        style: theme.textTheme.labelMedium,
-                        overflow: TextOverflow.ellipsis,
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _formatTimestamp(entry.createdAt),
+                          style: theme.textTheme.labelMedium,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: context.l10n.historyReuseExpressionTooltip,
-                      icon: const Icon(Icons.replay_rounded, size: 18),
-                      onPressed: onReuseExpression,
-                    ),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: context.l10n.historyDeleteEntryTooltip,
-                      icon: const Icon(Icons.close_rounded, size: 18),
-                      onPressed: onDelete,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  entry.expression,
-                  textAlign: TextAlign.right,
-                  style: AppTypography.numericStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
-                    color: colorScheme.onSurfaceVariant,
-                    useGoogleFonts: false,
+                      IconButton(
+                        constraints: const BoxConstraints(
+                          minWidth: 48,
+                          minHeight: 48,
+                        ),
+                        tooltip: context.l10n.historyReuseExpressionTooltip,
+                        icon: const Icon(Icons.replay_rounded, size: 20),
+                        onPressed: onReuseExpression,
+                      ),
+                      const SizedBox(width: 4),
+                      IconButton(
+                        constraints: const BoxConstraints(
+                          minWidth: 48,
+                          minHeight: 48,
+                        ),
+                        tooltip: context.l10n.historyDeleteEntryTooltip,
+                        icon: const Icon(Icons.close_rounded, size: 20),
+                        onPressed: onDelete,
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '= $formattedResult',
-                  textAlign: TextAlign.right,
-                  style: AppTypography.numericStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
-                    color: colorScheme.onSurface,
-                    useGoogleFonts: false,
+                  const SizedBox(height: 4),
+                  Text(
+                    entry.expression,
+                    textAlign: TextAlign.right,
+                    style: AppTypography.numericStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                      color: colorScheme.onSurfaceVariant,
+                      useGoogleFonts: false,
+                    ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 2),
+                  Text(
+                    '= $formattedResult',
+                    textAlign: TextAlign.right,
+                    style: AppTypography.numericStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      color: colorScheme.onSurface,
+                      useGoogleFonts: false,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

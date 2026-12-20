@@ -16,9 +16,14 @@ import '../providers/cat_companion_providers.dart';
 /// - Renderizado 100 % vectorial SVG ligero con microanimaciones nativas
 ///   (`flutter_animate`) para los 6 pelajes y 5 estados emocionales reactivos.
 class CatAvatarWidget extends ConsumerWidget {
-  const CatAvatarWidget({super.key, this.compact = false});
+  const CatAvatarWidget({
+    super.key,
+    this.compact = false,
+    this.interactive = true,
+  });
 
   final bool compact;
+  final bool interactive;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -51,13 +56,32 @@ class CatAvatarWidget extends ConsumerWidget {
       mood: mood,
     );
 
+    if (!interactive) {
+      return RepaintBoundary(
+        child: ExcludeSemantics(
+          child: Padding(
+            padding: EdgeInsets.all(compact ? 2 : 6),
+            child: AspectRatio(aspectRatio: 1, child: animatedCat),
+          ),
+        ),
+      );
+    }
+
+    final shouldAnnounceMood =
+        mood == CatMood.playful ||
+        mood == CatMood.surprised ||
+        mood == CatMood.confused;
+
     return RepaintBoundary(
       child: Semantics(
         button: isPlayfulEnabled,
+        excludeSemantics: true,
+        liveRegion: shouldAnnounceMood,
         label: '$semanticCat $semanticMood',
         hint: isPlayfulEnabled ? l10n.catAvatarPetHint : null,
         child: Tooltip(
           message: '$semanticCat • $semanticMood',
+          excludeFromSemantics: true,
           child: Material(
             color: Colors.transparent,
             child: InkWell(

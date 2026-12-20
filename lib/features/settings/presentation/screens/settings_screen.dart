@@ -114,9 +114,12 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
-                    l10n.settingsSectionConfig,
-                    style: theme.textTheme.titleMedium,
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      l10n.settingsSectionConfig,
+                      style: theme.textTheme.titleMedium,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Card(
@@ -132,7 +135,10 @@ class SettingsScreen extends ConsumerWidget {
                               : const SizedBox(
                                   width: 40,
                                   height: 40,
-                                  child: CatAvatarWidget(compact: true),
+                                  child: CatAvatarWidget(
+                                    compact: true,
+                                    interactive: false,
+                                  ),
                                 ),
                           title: l10n.settingsCatTitle,
                           subtitle: catSubtitle,
@@ -183,9 +189,12 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 18),
-                  Text(
-                    l10n.settingsSectionGuidesPrivacy,
-                    style: theme.textTheme.titleMedium,
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      l10n.settingsSectionGuidesPrivacy,
+                      style: theme.textTheme.titleMedium,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Card(
@@ -252,9 +261,11 @@ class SettingsScreen extends ConsumerWidget {
                   const SizedBox(height: 14),
                   Card(
                     child: ListTile(
-                      leading: Icon(
-                        Icons.verified_user_outlined,
-                        color: colorScheme.primary,
+                      leading: ExcludeSemantics(
+                        child: Icon(
+                          Icons.verified_user_outlined,
+                          color: colorScheme.primary,
+                        ),
                       ),
                       title: Text(l10n.settingsAboutTitle),
                       subtitle: Text(l10n.settingsAboutSubtitle),
@@ -300,7 +311,7 @@ class _SettingsNavTile extends StatelessWidget {
       leading: leading,
       title: Text(title),
       subtitle: Text(subtitle),
-      trailing: Icon(trailingIcon),
+      trailing: ExcludeSemantics(child: Icon(trailingIcon)),
       onTap: onTap,
     );
   }
@@ -314,14 +325,16 @@ class _IconBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(12),
+    return ExcludeSemantics(
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(icon, size: 22, color: color),
       ),
-      child: Icon(icon, size: 22, color: color),
     );
   }
 }

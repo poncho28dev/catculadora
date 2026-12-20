@@ -47,9 +47,9 @@ class CalculatorHeader extends ConsumerWidget {
             : 76.0;
         final avatarMaxExtent = math
             .min(maxByHeight, maxByWidth)
-            .clamp(40.0, 82.0);
+            .clamp(48.0, 82.0);
         final iconSize = isNarrow ? 22.0 : 25.0;
-        final iconExtent = isNarrow ? 38.0 : 42.0;
+        const iconExtent = 48.0;
 
         return Row(
           children: [
@@ -72,12 +72,15 @@ class CalculatorHeader extends ConsumerWidget {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(
-                    l10n.appTitle,
-                    maxLines: 1,
-                    softWrap: false,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      l10n.appTitle,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ),
@@ -141,8 +144,7 @@ class _HeaderIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IconButton(
-      visualDensity: VisualDensity.compact,
-      padding: const EdgeInsets.all(6),
+      padding: const EdgeInsets.all(8),
       constraints: BoxConstraints(minWidth: minExtent, minHeight: minExtent),
       tooltip: tooltip,
       icon: Icon(icon, size: iconSize),

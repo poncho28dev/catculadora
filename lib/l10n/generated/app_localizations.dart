@@ -182,6 +182,30 @@ abstract class AppLocalizations {
   /// **'Mantén presionado para copiar el resultado'**
   String get semanticsCopyHint;
 
+  /// No description provided for @semanticsMemoryActive.
+  ///
+  /// In es, this message translates to:
+  /// **'Memoria activa'**
+  String get semanticsMemoryActive;
+
+  /// No description provided for @semanticsProLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Requiere Catculadora Pro'**
+  String get semanticsProLocked;
+
+  /// No description provided for @semanticsProUnlocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloqueado'**
+  String get semanticsProUnlocked;
+
+  /// No description provided for @historyReuseResultHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca para reutilizar el resultado'**
+  String get historyReuseResultHint;
+
   /// No description provided for @mathErrorDivisionByZero.
   ///
   /// In es, this message translates to:

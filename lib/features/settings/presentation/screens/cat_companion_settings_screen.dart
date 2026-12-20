@@ -69,12 +69,15 @@ class CatCompanionSettingsScreen extends ConsumerWidget {
                             ),
                             const SizedBox(height: 14),
                           ],
-                          Text(
-                            l10n.catSettingsColorTitle,
-                            textAlign: settings.professionalMode
-                                ? TextAlign.start
-                                : TextAlign.center,
-                            style: theme.textTheme.titleMedium,
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              l10n.catSettingsColorTitle,
+                              textAlign: settings.professionalMode
+                                  ? TextAlign.start
+                                  : TextAlign.center,
+                              style: theme.textTheme.titleMedium,
+                            ),
                           ),
                           const SizedBox(height: 4),
                           Text(
@@ -124,6 +127,8 @@ class CatCompanionSettingsScreen extends ConsumerWidget {
                                               Icons.lock_outline_rounded,
                                               size: 13,
                                               color: colorScheme.primary,
+                                              semanticLabel:
+                                                  l10n.semanticsProLocked,
                                             ),
                                           ],
                                         ],
@@ -163,9 +168,12 @@ class CatCompanionSettingsScreen extends ConsumerWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
-                            l10n.catSettingsMoodsSectionTitle,
-                            style: theme.textTheme.titleMedium,
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              l10n.catSettingsMoodsSectionTitle,
+                              style: theme.textTheme.titleMedium,
+                            ),
                           ),
                         ),
                         if (!settings.isPro) const ProBadge(),
@@ -304,30 +312,26 @@ class _CatMoodGuideRow extends StatelessWidget {
                 color: badgeBackground,
                 border: Border.all(color: badgeBorderColor),
               ),
-              child: SvgPicture.string(svgMarkup, semanticsLabel: moodTitle),
+              child: SvgPicture.string(svgMarkup, excludeFromSemantics: true),
             ),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: AnimatedOpacity(
-              opacity: isEnabled ? 1 : 0.55,
-              duration: const Duration(milliseconds: 180),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    moodTitle,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  moodTitle,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    l10n.catMoodDescription(mood),
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  l10n.catMoodDescription(mood),
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ],
             ),
           ),
           const SizedBox(width: 8),
@@ -352,6 +356,7 @@ class _CatMoodGuideRow extends StatelessWidget {
               key: ValueKey('cat_mood_lock_${mood.name}'),
               size: 20,
               color: colorScheme.primary,
+              semanticLabel: l10n.semanticsProLocked,
             )
           else
             Switch(
@@ -367,6 +372,11 @@ class _CatMoodGuideRow extends StatelessWidget {
       return content;
     }
 
-    return InkWell(onTap: () => onChanged!(!isEnabled), child: content);
+    return MergeSemantics(
+      child: Semantics(
+        hint: isProLocked ? l10n.semanticsProLocked : null,
+        child: InkWell(onTap: () => onChanged!(!isEnabled), child: content),
+      ),
+    );
   }
 }

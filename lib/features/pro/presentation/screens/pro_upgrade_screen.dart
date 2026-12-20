@@ -124,21 +124,26 @@ class _ProUpgradeScreenState extends ConsumerState<ProUpgradeScreen> {
                             ),
                             padding: const EdgeInsets.all(10),
                             child: professionalMode
-                                ? Icon(
-                                    Icons.workspace_premium_rounded,
-                                    size: 42,
-                                    color: colorScheme.primary,
+                                ? ExcludeSemantics(
+                                    child: Icon(
+                                      Icons.workspace_premium_rounded,
+                                      size: 42,
+                                      color: colorScheme.primary,
+                                    ),
                                   )
                                 : const CatAvatarWidget(),
                           ),
                           const SizedBox(height: 12),
-                          Text(
-                            isPro
-                                ? l10n.proActiveBannerTitle
-                                : l10n.proScreenTitle,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.w800,
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              isPro
+                                  ? l10n.proActiveBannerTitle
+                                  : l10n.proScreenTitle,
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.headlineSmall?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -178,28 +183,32 @@ class _ProUpgradeScreenState extends ConsumerState<ProUpgradeScreen> {
                   ),
                   if (statusMessage != null) ...[
                     const SizedBox(height: 12),
-                    Container(
-                      key: const ValueKey('pro_status_banner'),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color:
-                            purchaseState.lastEvent?.type ==
-                                ProPurchaseEventType.unlocked
-                            ? colorScheme.primary.withValues(alpha: 0.14)
-                            : colorScheme.surfaceContainerHigh,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: colorScheme.primary.withValues(alpha: 0.35),
+                    Semantics(
+                      container: true,
+                      liveRegion: true,
+                      child: Container(
+                        key: const ValueKey('pro_status_banner'),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
                         ),
-                      ),
-                      child: Text(
-                        statusMessage,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
+                        decoration: BoxDecoration(
+                          color:
+                              purchaseState.lastEvent?.type ==
+                                  ProPurchaseEventType.unlocked
+                              ? colorScheme.primary.withValues(alpha: 0.14)
+                              : colorScheme.surfaceContainerHigh,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: colorScheme.primary.withValues(alpha: 0.55),
+                          ),
+                        ),
+                        child: Text(
+                          statusMessage,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
@@ -289,14 +298,16 @@ class _ProFeatureRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: colorScheme.primary.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(10),
+          ExcludeSemantics(
+            child: Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: colorScheme.primary.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, size: 20, color: colorScheme.primary),
             ),
-            child: Icon(icon, size: 20, color: colorScheme.primary),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -325,6 +336,7 @@ class _ProFeatureRow extends StatelessWidget {
               Icons.check_circle_rounded,
               size: 20,
               color: colorScheme.primary,
+              semanticLabel: context.l10n.semanticsProUnlocked,
             ),
           ],
         ],

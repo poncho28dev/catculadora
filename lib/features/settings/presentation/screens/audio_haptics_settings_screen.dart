@@ -71,9 +71,12 @@ class AudioHapticsSettingsScreen extends ConsumerWidget {
                           Row(
                             children: [
                               Expanded(
-                                child: Text(
-                                  l10n.audioKeySoundStyleTitle,
-                                  style: theme.textTheme.titleMedium,
+                                child: Semantics(
+                                  header: true,
+                                  child: Text(
+                                    l10n.audioKeySoundStyleTitle,
+                                    style: theme.textTheme.titleMedium,
+                                  ),
                                 ),
                               ),
                               if (!settings.isPro) const ProBadge(),
@@ -110,6 +113,8 @@ class AudioHapticsSettingsScreen extends ConsumerWidget {
                                             Icons.lock_outline_rounded,
                                             size: 13,
                                             color: colorScheme.primary,
+                                            semanticLabel:
+                                                l10n.semanticsProLocked,
                                           ),
                                         ],
                                       ],

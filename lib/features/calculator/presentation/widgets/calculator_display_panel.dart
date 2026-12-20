@@ -57,225 +57,305 @@ class CalculatorDisplayPanel extends ConsumerWidget {
         ? l10n.mathErrorMessage(calcState.errorType!)
         : '';
 
-    return GestureDetector(
-      onLongPress: () async {
-        final copyValue = calcState.justEvaluated
-            ? calcState.displayResult
-            : (calcState.livePreview.isNotEmpty
-                  ? calcState.livePreview
-                  : primaryRaw);
-        if (copyValue.isEmpty) {
-          return;
-        }
-        await Clipboard.setData(ClipboardData(text: copyValue));
-        if (context.mounted) {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(
-                content: Text(l10n.copiedValue(copyValue)),
-                behavior: SnackBarBehavior.floating,
-                duration: const Duration(milliseconds: 1400),
-              ),
-            );
-        }
-      },
-      child: Semantics(
-        liveRegion: true,
-        label: errorMessage.isNotEmpty
-            ? l10n.semanticsError(errorMessage)
-            : l10n.semanticsDisplayResult(primaryDisplay),
-        hint: l10n.semanticsCopyHint,
-        child: Container(
-          decoration: BoxDecoration(
-            color: catTheme.displaySurface,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(
-              color: calcState.hasError
-                  ? colorScheme.error.withValues(alpha: 0.6)
-                  : colorScheme.outline.withValues(alpha: 0.35),
+    Future<void> copyDisplayValue() async {
+      final copyValue = calcState.justEvaluated
+          ? calcState.displayResult
+          : (calcState.livePreview.isNotEmpty
+                ? calcState.livePreview
+                : primaryRaw);
+      if (copyValue.isEmpty) {
+        return;
+      }
+      await Clipboard.setData(ClipboardData(text: copyValue));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(l10n.copiedValue(copyValue)),
+              behavior: SnackBarBehavior.floating,
+              duration: const Duration(milliseconds: 1400),
             ),
-          ),
-          padding: EdgeInsets.symmetric(
-            horizontal: compact ? 14 : 18,
-            vertical: compact ? 8 : 12,
-          ),
-          child: Stack(
+          );
+      }
+    }
+
+    final minControlHeight = compact ? 36.0 : 48.0;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: catTheme.displaySurface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: calcState.hasError
+              ? colorScheme.error.withValues(alpha: 0.7)
+              : colorScheme.outline.withValues(alpha: 0.45),
+        ),
+      ),
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 14 : 18,
+        vertical: compact ? 6 : 8,
+      ),
+      child: Stack(
+        children: [
+          if (!professionalMode)
+            Positioned(
+              left: 0,
+              bottom: 0,
+              child: KawaiiPawMark(
+                size: compact ? 22 : 28,
+                angle: -0.22,
+                color: catTheme.catFurColor.withValues(alpha: 0.11),
+              ),
+            ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (!professionalMode)
-                Positioned(
-                  left: 0,
-                  bottom: 0,
-                  child: KawaiiPawMark(
-                    size: compact ? 22 : 28,
-                    angle: -0.22,
-                    color: catTheme.catFurColor.withValues(alpha: 0.11),
-                  ),
-                ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+              // Indicadores interactivos: modo Básica/Científica, memoria y ángulo.
+              Row(
                 children: [
-                  // Indicadores discretos: modo Básica/Científica, memoria y ángulo.
-                  Row(
-                    children: [
-                      if (showModeToggle)
-                        Padding(
-                          key: modeToggleAnchorKey,
-                          padding: const EdgeInsets.only(right: 6),
-                          child: Semantics(
-                            button: true,
-                            label: calcState.mode == CalculatorMode.basic
-                                ? l10n.switchToScientific
-                                : l10n.switchToBasic,
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(10),
-                              onTap: () => ref
-                                  .read(calculatorControllerProvider.notifier)
-                                  .toggleMode(),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 3,
-                                ),
-                                decoration: BoxDecoration(
-                                  color:
-                                      calcState.mode ==
-                                          CalculatorMode.scientific
-                                      ? colorScheme.primary.withValues(
-                                          alpha: 0.2,
+                  Flexible(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (showModeToggle)
+                            Padding(
+                              key: modeToggleAnchorKey,
+                              padding: const EdgeInsets.only(right: 4),
+                              child: Semantics(
+                                button: true,
+                                excludeSemantics: true,
+                                label: calcState.mode == CalculatorMode.basic
+                                    ? l10n.switchToScientific
+                                    : l10n.switchToBasic,
+                                child: Material(
+                                  type: MaterialType.transparency,
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(12),
+                                    onTap: () => ref
+                                        .read(
+                                          calculatorControllerProvider.notifier,
                                         )
-                                      : colorScheme.surfaceContainer,
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                    color:
-                                        calcState.mode ==
-                                            CalculatorMode.scientific
-                                        ? colorScheme.primary
-                                        : colorScheme.outline.withValues(
-                                            alpha: 0.4,
+                                        .toggleMode(),
+                                    child: ConstrainedBox(
+                                      constraints: BoxConstraints(
+                                        minWidth: 48,
+                                        minHeight: minControlHeight,
+                                      ),
+                                      child: Center(
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 4,
                                           ),
+                                          decoration: BoxDecoration(
+                                            color:
+                                                calcState.mode ==
+                                                    CalculatorMode.scientific
+                                                ? colorScheme.primary
+                                                      .withValues(alpha: 0.14)
+                                                : colorScheme.surfaceContainer,
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
+                                            border: Border.all(
+                                              color:
+                                                  calcState.mode ==
+                                                      CalculatorMode.scientific
+                                                  ? colorScheme.primary
+                                                  : colorScheme.outline
+                                                        .withValues(
+                                                          alpha: 0.55,
+                                                        ),
+                                            ),
+                                          ),
+                                          child: Text(
+                                            calcState.mode ==
+                                                    CalculatorMode.scientific
+                                                ? l10n.modeScientific
+                                                : l10n.modeBasic,
+                                            maxLines: 1,
+                                            softWrap: false,
+                                            style: theme.textTheme.labelMedium
+                                                ?.copyWith(
+                                                  color:
+                                                      calcState.mode ==
+                                                          CalculatorMode
+                                                              .scientific
+                                                      ? colorScheme.primary
+                                                      : colorScheme.onSurface,
+                                                  fontWeight: FontWeight.w800,
+                                                  fontSize: 12,
+                                                ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
                                   ),
                                 ),
+                              ),
+                            ),
+                          if (calcState.hasMemory)
+                            Semantics(
+                              excludeSemantics: true,
+                              label: l10n.semanticsMemoryActive,
+                              child: _DisplayBadge(
+                                label: 'M',
+                                backgroundColor: colorScheme.primary.withValues(
+                                  alpha: 0.14,
+                                ),
+                                foregroundColor: colorScheme.primary,
+                              ),
+                            ),
+                          if (calcState.hasMemory) const SizedBox(width: 4),
+                          if (calcState.mode == CalculatorMode.scientific ||
+                              calcState.angleUnit == AngleUnit.radians)
+                            Semantics(
+                              button: true,
+                              excludeSemantics: true,
+                              label: calcState.angleUnit == AngleUnit.degrees
+                                  ? l10n.keyAngleDegToRad
+                                  : l10n.keyAngleRadToDeg,
+                              child: Material(
+                                type: MaterialType.transparency,
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(10),
+                                  onTap: () => ref
+                                      .read(
+                                        calculatorControllerProvider.notifier,
+                                      )
+                                      .toggleAngleUnit(),
+                                  child: ConstrainedBox(
+                                    constraints: BoxConstraints(
+                                      minWidth: 48,
+                                      minHeight: minControlHeight,
+                                    ),
+                                    child: Center(
+                                      child: _DisplayBadge(
+                                        label: calcState.angleUnit.label,
+                                        backgroundColor:
+                                            colorScheme.surfaceContainerHigh,
+                                        foregroundColor:
+                                            colorScheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (secondaryText.isNotEmpty) ...[
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          reverse: true,
+                          child: Text(
+                            secondaryText,
+                            maxLines: 1,
+                            style: AppTypography.numericStyle(
+                              fontSize: compact ? 13 : 15,
+                              fontWeight: FontWeight.w500,
+                              color: colorScheme.onSurfaceVariant,
+                              useGoogleFonts: false,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              // Área numérica de resultado y vista previa con liveRegion solo al evaluar o error.
+              Expanded(
+                child: Semantics(
+                  container: true,
+                  liveRegion: calcState.justEvaluated || calcState.hasError,
+                  readOnly: true,
+                  excludeSemantics: true,
+                  label: errorMessage.isNotEmpty
+                      ? l10n.semanticsError(errorMessage)
+                      : l10n.semanticsDisplayResult(primaryDisplay),
+                  hint: l10n.semanticsCopyHint,
+                  onLongPressHint: l10n.semanticsCopyHint,
+                  onLongPress: copyDisplayValue,
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onLongPress: copyDisplayValue,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // Expresión / Resultado principal auto-escalable con tabularFigures.
+                          Expanded(
+                            flex: 3,
+                            child: Align(
+                              alignment: Alignment.centerRight,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerRight,
                                 child: Text(
-                                  calcState.mode == CalculatorMode.scientific
-                                      ? l10n.modeScientific
-                                      : l10n.modeBasic,
+                                  primaryDisplay,
                                   maxLines: 1,
                                   softWrap: false,
-                                  style: theme.textTheme.labelMedium?.copyWith(
-                                    color:
-                                        calcState.mode ==
-                                            CalculatorMode.scientific
-                                        ? colorScheme.primary
-                                        : colorScheme.onSurface,
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 12,
+                                  style: AppTypography.numericStyle(
+                                    fontSize: compact ? 36 : 48,
+                                    fontWeight: FontWeight.w700,
+                                    color: colorScheme.onSurface,
+                                    height: 1.05,
+                                    useGoogleFonts: false,
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                      if (calcState.hasMemory)
-                        _DisplayBadge(
-                          label: 'M',
-                          backgroundColor: colorScheme.primary.withValues(
-                            alpha: 0.2,
-                          ),
-                          foregroundColor: colorScheme.primary,
-                        ),
-                      if (calcState.hasMemory) const SizedBox(width: 6),
-                      if (calcState.mode == CalculatorMode.scientific ||
-                          calcState.angleUnit == AngleUnit.radians)
-                        GestureDetector(
-                          onTap: () => ref
-                              .read(calculatorControllerProvider.notifier)
-                              .toggleAngleUnit(),
-                          child: _DisplayBadge(
-                            label: calcState.angleUnit.label,
-                            backgroundColor: colorScheme.surfaceContainerHigh,
-                            foregroundColor: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      const Spacer(),
-                      if (secondaryText.isNotEmpty)
-                        Flexible(
-                          child: SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            reverse: true,
-                            child: Text(
-                              secondaryText,
-                              maxLines: 1,
-                              style: AppTypography.numericStyle(
-                                fontSize: compact ? 13 : 15,
-                                fontWeight: FontWeight.w500,
-                                color: colorScheme.onSurfaceVariant,
-                                useGoogleFonts: false,
+                          // Vista previa en vivo o mensaje de error matemático.
+                          Expanded(
+                            child: Align(
+                              alignment: Alignment.centerRight,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerRight,
+                                child: Text(
+                                  errorMessage.isNotEmpty
+                                      ? errorMessage
+                                      : previewFormatted,
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  style: errorMessage.isNotEmpty
+                                      ? (theme.textTheme.bodyMedium ??
+                                                const TextStyle())
+                                            .copyWith(
+                                              color: colorScheme.error,
+                                              fontWeight: FontWeight.w700,
+                                            )
+                                      : AppTypography.numericStyle(
+                                          fontSize: compact ? 16 : 20,
+                                          fontWeight: FontWeight.w500,
+                                          color: colorScheme.onSurfaceVariant,
+                                          useGoogleFonts: false,
+                                        ),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  // Expresión / Resultado principal auto-escalable con tabularFigures.
-                  Expanded(
-                    flex: 3,
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerRight,
-                        child: Text(
-                          primaryDisplay,
-                          maxLines: 1,
-                          softWrap: false,
-                          style: AppTypography.numericStyle(
-                            fontSize: compact ? 36 : 48,
-                            fontWeight: FontWeight.w700,
-                            color: colorScheme.onSurface,
-                            height: 1.05,
-                            useGoogleFonts: false,
-                          ),
-                        ),
+                        ],
                       ),
                     ),
                   ),
-                  // Vista previa en vivo o mensaje de error matemático.
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerRight,
-                        child: Text(
-                          errorMessage.isNotEmpty
-                              ? errorMessage
-                              : previewFormatted,
-                          maxLines: 1,
-                          softWrap: false,
-                          style: errorMessage.isNotEmpty
-                              ? (theme.textTheme.bodyMedium ??
-                                        const TextStyle())
-                                    .copyWith(
-                                      color: colorScheme.error,
-                                      fontWeight: FontWeight.w700,
-                                    )
-                              : AppTypography.numericStyle(
-                                  fontSize: compact ? 16 : 20,
-                                  fontWeight: FontWeight.w500,
-                                  color: colorScheme.onSurfaceVariant,
-                                  useGoogleFonts: false,
-                                ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ],
           ),
-        ),
+        ],
       ),
     );
   }

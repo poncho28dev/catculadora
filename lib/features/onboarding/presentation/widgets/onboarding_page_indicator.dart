@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
+
 /// Indicador animado de páginas para el flujo de onboarding.
 class OnboardingPageIndicator extends StatelessWidget {
   const OnboardingPageIndicator({
@@ -16,7 +18,8 @@ class OnboardingPageIndicator extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Semantics(
-      label: 'Paso ${currentIndex + 1} de $count',
+      label: context.l10n.memoryGuideStepProgress(currentIndex + 1, count),
+      excludeSemantics: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: List<Widget>.generate(count, (index) {
@@ -30,7 +33,7 @@ class OnboardingPageIndicator extends StatelessWidget {
             decoration: BoxDecoration(
               color: isActive
                   ? colorScheme.primary
-                  : colorScheme.outline.withValues(alpha: 0.45),
+                  : colorScheme.outline.withValues(alpha: 0.85),
               borderRadius: BorderRadius.circular(999),
             ),
           );

@@ -28,7 +28,8 @@ void main() {
       expect(catExt!.catAppearance, CatAppearance.blackCat);
       expect(theme.colorScheme.surface, const Color(0xFFFFF3E2));
       expect(theme.colorScheme.surfaceContainer, const Color(0xFFFFE2BC));
-      expect(theme.colorScheme.primary, const Color(0xFFE99B4D));
+      expect(theme.colorScheme.primary, AppColors.lightAccent);
+      expect(catExt.equalsKeySurface, AppColors.lightEqualsAccent);
       expect(theme.colorScheme.onSurface, const Color(0xFF2D241E));
     });
 
@@ -40,7 +41,7 @@ void main() {
       expect(catExt!.catAppearance, CatAppearance.whiteCat);
       expect(theme.colorScheme.surface, const Color(0xFF16151C));
       expect(theme.colorScheme.surfaceContainer, const Color(0xFF23212D));
-      expect(theme.colorScheme.primary, const Color(0xFF9674CC));
+      expect(theme.colorScheme.primary, AppColors.darkAccent);
       expect(theme.colorScheme.onSurface, const Color(0xFFF4F0FF));
     });
 

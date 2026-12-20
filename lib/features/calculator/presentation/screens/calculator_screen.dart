@@ -114,7 +114,7 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-            flex: professionalMode ? 8 : (isScientific ? 12 : 14),
+            flex: professionalMode ? 8 : (isScientific ? 10 : 14),
             child: CalculatorHeader(
               catAnchorKey: _catTourKey,
               actionsAnchorKey: _actionsTourKey,
@@ -128,7 +128,7 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
           ),
           SizedBox(height: spacing * 0.6),
           Expanded(
-            flex: isScientific ? 20 : (professionalMode ? 28 : 24),
+            flex: isScientific ? 18 : (professionalMode ? 28 : 24),
             child: CalculatorDisplayPanel(
               key: _displayTourKey,
               showModeToggle: true,
@@ -137,12 +137,12 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
           ),
           SizedBox(height: spacing * 0.8),
           Expanded(
-            flex: 8,
+            flex: isScientific ? 9 : 8,
             child: MemoryBar(key: _memoryTourKey, spacing: spacing),
           ),
           SizedBox(height: spacing * 0.8),
           if (isScientific) ...[
-            Expanded(flex: 21, child: ScientificKeypad(spacing: spacing)),
+            Expanded(flex: 24, child: ScientificKeypad(spacing: spacing)),
             SizedBox(height: spacing * 0.8),
           ],
           Expanded(
@@ -171,82 +171,85 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
         children: [
           Expanded(
             flex: 46,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  flex: metrics.isShortHeight ? 21 : 16,
-                  child: CalculatorHeader(
-                    catAnchorKey: _catTourKey,
-                    actionsAnchorKey: _actionsTourKey,
-                    onOpenHistory: widget.showTopNavigation
-                        ? widget.onOpenHistory
-                        : null,
-                    onOpenSettings: widget.showTopNavigation
-                        ? widget.onOpenSettings
-                        : null,
-                    trailingAction: Padding(
-                      key: _modeTourKey,
-                      padding: const EdgeInsets.only(right: 2),
-                      child: ActionChip(
-                        key: const ValueKey('two_pane_tab_toggle'),
-                        visualDensity: VisualDensity.compact,
-                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        backgroundColor: colorScheme.surfaceContainer,
-                        label: Text(
-                          _leftTab == _TwoPaneLeftTab.scientific
-                              ? context.l10n.navHistory
-                              : context.l10n.modeScientific,
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: colorScheme.onSurface,
+            child: FocusTraversalGroup(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    flex: metrics.isShortHeight ? 21 : 16,
+                    child: CalculatorHeader(
+                      catAnchorKey: _catTourKey,
+                      actionsAnchorKey: _actionsTourKey,
+                      onOpenHistory: widget.showTopNavigation
+                          ? widget.onOpenHistory
+                          : null,
+                      onOpenSettings: widget.showTopNavigation
+                          ? widget.onOpenSettings
+                          : null,
+                      trailingAction: Padding(
+                        key: _modeTourKey,
+                        padding: const EdgeInsets.only(right: 2),
+                        child: ActionChip(
+                          key: const ValueKey('two_pane_tab_toggle'),
+                          materialTapTargetSize: MaterialTapTargetSize.padded,
+                          backgroundColor: colorScheme.surfaceContainer,
+                          label: Text(
+                            _leftTab == _TwoPaneLeftTab.scientific
+                                ? context.l10n.navHistory
+                                : context.l10n.modeScientific,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: colorScheme.onSurface,
+                            ),
                           ),
+                          onPressed: () {
+                            setState(() {
+                              _leftTab = _leftTab == _TwoPaneLeftTab.scientific
+                                  ? _TwoPaneLeftTab.history
+                                  : _TwoPaneLeftTab.scientific;
+                            });
+                          },
                         ),
-                        onPressed: () {
-                          setState(() {
-                            _leftTab = _leftTab == _TwoPaneLeftTab.scientific
-                                ? _TwoPaneLeftTab.history
-                                : _TwoPaneLeftTab.scientific;
-                          });
-                        },
                       ),
                     ),
                   ),
-                ),
-                SizedBox(height: spacing * 0.6),
-                Expanded(
-                  flex: metrics.isShortHeight ? 35 : 36,
-                  child: CalculatorDisplayPanel(
-                    key: _displayTourKey,
-                    compact: metrics.isShortHeight,
+                  SizedBox(height: spacing * 0.6),
+                  Expanded(
+                    flex: metrics.isShortHeight ? 35 : 36,
+                    child: CalculatorDisplayPanel(
+                      key: _displayTourKey,
+                      compact: metrics.isShortHeight,
+                    ),
                   ),
-                ),
-                SizedBox(height: spacing * 0.8),
-                Expanded(
-                  flex: metrics.isShortHeight ? 44 : 48,
-                  child: _leftTab == _TwoPaneLeftTab.scientific
-                      ? ScientificKeypad(spacing: spacing * 0.85)
-                      : const QuickHistoryPanel(),
-                ),
-              ],
+                  SizedBox(height: spacing * 0.8),
+                  Expanded(
+                    flex: metrics.isShortHeight ? 44 : 48,
+                    child: _leftTab == _TwoPaneLeftTab.scientific
+                        ? ScientificKeypad(spacing: spacing * 0.85)
+                        : const QuickHistoryPanel(),
+                  ),
+                ],
+              ),
             ),
           ),
           SizedBox(width: spacing * 1.2),
           Expanded(
             flex: 54,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 560),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      flex: 13,
-                      child: MemoryBar(key: _memoryTourKey, spacing: spacing),
-                    ),
-                    SizedBox(height: spacing * 0.8),
-                    Expanded(flex: 87, child: BasicKeypad(spacing: spacing)),
-                  ],
+            child: FocusTraversalGroup(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 560),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        flex: 13,
+                        child: MemoryBar(key: _memoryTourKey, spacing: spacing),
+                      ),
+                      SizedBox(height: spacing * 0.8),
+                      Expanded(flex: 87, child: BasicKeypad(spacing: spacing)),
+                    ],
+                  ),
                 ),
               ),
             ),

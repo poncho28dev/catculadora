@@ -74,7 +74,6 @@ class OnboardingPersonalizePanel extends ConsumerWidget {
                   return ChoiceChip(
                     key: ValueKey('onboarding_cat_${coat.name}'),
                     selected: isSelected,
-                    visualDensity: VisualDensity.compact,
                     avatar: Container(
                       width: 14,
                       height: 14,
@@ -94,6 +93,7 @@ class OnboardingPersonalizePanel extends ConsumerWidget {
                             Icons.lock_outline_rounded,
                             size: 12,
                             color: colorScheme.primary,
+                            semanticLabel: l10n.semanticsProLocked,
                           ),
                         ],
                       ],

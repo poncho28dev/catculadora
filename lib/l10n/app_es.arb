@@ -28,6 +28,10 @@
     }
   },
   "semanticsCopyHint": "Mantén presionado para copiar el resultado",
+  "semanticsMemoryActive": "Memoria activa",
+  "semanticsProLocked": "Requiere Catculadora Pro",
+  "semanticsProUnlocked": "Desbloqueado",
+  "historyReuseResultHint": "Toca para reutilizar el resultado",
   "mathErrorDivisionByZero": "No se puede dividir entre 0",
   "mathErrorDomain": "Fuera de dominio matemático",
   "mathErrorOverflow": "Número demasiado grande",

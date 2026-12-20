@@ -204,6 +204,7 @@ class BasicKeypad extends ConsumerWidget {
                   label: l10n.keyBackspaceLabel,
                   icon: Icons.backspace_outlined,
                   semanticLabel: l10n.keyBackspaceSemantic,
+                  onLongPressHint: l10n.keyClearAll,
                   variant: CalculatorKeyVariant.action,
                   onPressed: controller.deleteLast,
                   onLongPress: controller.clearAll,

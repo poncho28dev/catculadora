@@ -21,6 +21,7 @@ class CalculatorKeyButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.labelWidget,
     this.variant = CalculatorKeyVariant.digit,
     this.semanticLabel,
     this.semanticHint,
@@ -35,6 +36,7 @@ class CalculatorKeyButton extends StatelessWidget {
 
   final String label;
   final IconData? icon;
+  final Widget? labelWidget;
   final VoidCallback onPressed;
   final VoidCallback? onLongPress;
   final CalculatorKeyVariant variant;
@@ -170,6 +172,11 @@ class CalculatorKeyButton extends StatelessWidget {
                             icon,
                             size: baseFontSize + 6,
                             color: foregroundColor,
+                          )
+                        : labelWidget != null
+                        ? DefaultTextStyle.merge(
+                            style: textStyle,
+                            child: labelWidget!,
                           )
                         : Text(
                             label,

@@ -106,10 +106,10 @@ void main() {
           // Activar INV cambia a funciones inversas (sin⁻¹, x², eˣ, 10ˣ).
           await tester.tap(find.byKey(const ValueKey('key_inverse_toggle')));
           await tester.pumpAndSettle();
-          expect(find.text('sin⁻¹'), findsOneWidget);
-          expect(find.text('x²'), findsOneWidget);
-          expect(find.text('eˣ'), findsOneWidget);
-          expect(find.text('10ˣ'), findsOneWidget);
+          expect(find.byKey(const ValueKey('key_asin')), findsOneWidget);
+          expect(find.byKey(const ValueKey('key_square')), findsOneWidget);
+          expect(find.byKey(const ValueKey('key_exp_e')), findsOneWidget);
+          expect(find.byKey(const ValueKey('key_pow_10')), findsOneWidget);
         }
 
         expect(tester.takeException(), isNull);

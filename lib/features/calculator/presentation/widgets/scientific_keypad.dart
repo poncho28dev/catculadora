@@ -85,6 +85,9 @@ class ScientificKeypad extends ConsumerWidget {
                 child: CalculatorKeyButton(
                   key: ValueKey(isInverse ? 'key_asin' : 'key_sin'),
                   label: isInverse ? 'sin⁻¹' : 'sin',
+                  labelWidget: isInverse
+                      ? const _SuperscriptKeyLabel(base: 'sin', exponent: '-1')
+                      : null,
                   semanticLabel: isInverse ? l10n.keyAsin : l10n.keySin,
                   variant: CalculatorKeyVariant.scientific,
                   onPressed: () =>
@@ -96,6 +99,9 @@ class ScientificKeypad extends ConsumerWidget {
                 child: CalculatorKeyButton(
                   key: ValueKey(isInverse ? 'key_acos' : 'key_cos'),
                   label: isInverse ? 'cos⁻¹' : 'cos',
+                  labelWidget: isInverse
+                      ? const _SuperscriptKeyLabel(base: 'cos', exponent: '-1')
+                      : null,
                   semanticLabel: isInverse ? l10n.keyAcos : l10n.keyCos,
                   variant: CalculatorKeyVariant.scientific,
                   onPressed: () =>
@@ -107,6 +113,9 @@ class ScientificKeypad extends ConsumerWidget {
                 child: CalculatorKeyButton(
                   key: ValueKey(isInverse ? 'key_atan' : 'key_tan'),
                   label: isInverse ? 'tan⁻¹' : 'tan',
+                  labelWidget: isInverse
+                      ? const _SuperscriptKeyLabel(base: 'tan', exponent: '-1')
+                      : null,
                   semanticLabel: isInverse ? l10n.keyAtan : l10n.keyTan,
                   variant: CalculatorKeyVariant.scientific,
                   onPressed: () =>
@@ -118,6 +127,9 @@ class ScientificKeypad extends ConsumerWidget {
                 child: CalculatorKeyButton(
                   key: ValueKey(isInverse ? 'key_square' : 'key_sqrt'),
                   label: isInverse ? 'x²' : '√',
+                  labelWidget: isInverse
+                      ? const _SuperscriptKeyLabel(base: 'x', exponent: '2')
+                      : null,
                   semanticLabel: isInverse ? l10n.keySquare : l10n.keySqrt,
                   variant: CalculatorKeyVariant.scientific,
                   onPressed: isInverse
@@ -136,6 +148,9 @@ class ScientificKeypad extends ConsumerWidget {
                 child: CalculatorKeyButton(
                   key: ValueKey(isInverse ? 'key_exp_e' : 'key_ln'),
                   label: isInverse ? 'eˣ' : 'ln',
+                  labelWidget: isInverse
+                      ? const _SuperscriptKeyLabel(base: 'e', exponent: 'x')
+                      : null,
                   semanticLabel: isInverse ? l10n.keyExpE : l10n.keyLn,
                   variant: CalculatorKeyVariant.scientific,
                   onPressed: isInverse
@@ -148,6 +163,9 @@ class ScientificKeypad extends ConsumerWidget {
                 child: CalculatorKeyButton(
                   key: ValueKey(isInverse ? 'key_pow_10' : 'key_log'),
                   label: isInverse ? '10ˣ' : 'log',
+                  labelWidget: isInverse
+                      ? const _SuperscriptKeyLabel(base: '10', exponent: 'x')
+                      : null,
                   semanticLabel: isInverse ? l10n.keyPow10 : l10n.keyLog,
                   variant: CalculatorKeyVariant.scientific,
                   onPressed: isInverse
@@ -174,6 +192,38 @@ class ScientificKeypad extends ConsumerWidget {
                 ),
               ),
             ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Etiqueta matemática con superíndice real en `Nunito` (sin depender de
+/// glifos Unicode de superíndice ausentes en la fuente).
+class _SuperscriptKeyLabel extends StatelessWidget {
+  const _SuperscriptKeyLabel({required this.base, required this.exponent});
+
+  final String base;
+  final String exponent;
+
+  @override
+  Widget build(BuildContext context) {
+    final baseStyle = DefaultTextStyle.of(context).style;
+    final expSize = (baseStyle.fontSize ?? 18.5) * 0.64;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(base, maxLines: 1, softWrap: false),
+        Transform.translate(
+          offset: const Offset(0.5, -2.5),
+          child: Text(
+            exponent,
+            maxLines: 1,
+            softWrap: false,
+            style: baseStyle.copyWith(fontSize: expSize, height: 1.0),
           ),
         ),
       ],

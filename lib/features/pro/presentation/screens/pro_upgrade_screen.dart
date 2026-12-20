@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../core/monetization/monetization.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../cat_companion/presentation/widgets/cat_avatar_widget.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
+import '../../data/pro_billing_service.dart';
+import '../../domain/pro_policy.dart';
+import '../providers/pro_providers.dart';
 
 /// Abre la pantalla de compra única **Catculadora Pro**.
 Future<void> openProUpgradeScreen(

@@ -1,5 +1,8 @@
-import '../../features/settings/domain/entities/number_grouping_style.dart';
-import '../theme/cat_appearance.dart';
+import '../../../core/platform/key_sound_style.dart';
+import '../../../core/theme/cat_appearance.dart';
+import '../../settings/domain/entities/number_grouping_style.dart';
+
+export '../../../core/platform/key_sound_style.dart';
 
 /// Funcionalidades incluidas en la compra única vitalicia **Catculadora Pro**.
 enum ProFeature {
@@ -8,18 +11,6 @@ enum ProFeature {
   keySoundStyles,
   numberGroupingStyles,
   keepScreenOn,
-}
-
-/// Estilos de sonido 100 % offline disponibles para las teclas.
-enum KeySoundStyle {
-  classic(isPro: false),
-  soft(isPro: true),
-  mechanical(isPro: true),
-  marimba(isPro: true);
-
-  const KeySoundStyle({required this.isPro});
-
-  final bool isPro;
 }
 
 /// Reglas puras (Dart puro, sin dependencias de Flutter) del modelo Freemium

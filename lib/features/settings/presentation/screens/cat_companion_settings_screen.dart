@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../core/monetization/pro_policy.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../cat_companion/data/cat_asset_registry.dart';
 import '../../../cat_companion/domain/entities/cat_mood.dart';

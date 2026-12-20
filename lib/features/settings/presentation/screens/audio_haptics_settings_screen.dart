@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../core/monetization/pro_policy.dart';
 import '../../../../core/platform/platform.dart';
 import '../../../pro/pro.dart';
 import '../providers/settings_providers.dart';

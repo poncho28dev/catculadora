@@ -57,7 +57,6 @@ catculador/
 │   ├── core/
 │   │   ├── l10n/                  # Extensiones context.l10n y mapeo de entidades de dominio
 │   │   ├── math_engine/           # 100 % Dart puro (0 imports de Flutter)
-│   │   ├── monetization/          # ProPolicy (Dart puro), PlayBillingProService, ProPurchaseController
 │   │   │   ├── math_engine.dart
 │   │   │   ├── math_engine_service.dart
 │   │   │   ├── models/            # angle_unit, math_error, math_result, token
@@ -67,6 +66,7 @@ catculador/
 │   │   │   ├── platform.dart
 │   │   │   ├── platform_providers.dart
 │   │   │   ├── haptic_service.dart
+│   │   │   ├── key_sound_style.dart # 4 estilos de sonido de teclas 100 % offline
 │   │   │   ├── sound_service.dart # OfflineSoundService con AudioPool (SoundPool + MediaPlayer)
 │   │   │   ├── screen_awake_service.dart   # MethodChannel FLAG_KEEP_SCREEN_ON
 │   │   │   ├── screen_orientation_service.dart # SystemChrome.setPreferredOrientations
@@ -88,6 +88,7 @@ catculador/
 │   │       └── theme_providers.dart
 │   └── features/
 │       ├── calculator/
+│       │   ├── calculator.dart
 │       │   ├── domain/
 │       │   │   ├── entities/      # calculator_mode, calculator_state
 │       │   │   └── usecases/      # format_display_number_usecase
@@ -98,6 +99,7 @@ catculador/
 │       │                          # basic_keypad, scientific_keypad, calculator_key_button,
 │       │                          # quick_history_panel
 │       ├── cat_companion/
+│       │   ├── cat_companion.dart
 │       │   ├── domain/
 │       │   │   ├── entities/      # cat_mood
 │       │   │   └── services/      # cat_mood_policy
@@ -108,6 +110,7 @@ catculador/
 │       │       └── widgets/       # cat_avatar_widget (RepaintBoundary + SVG + flutter_animate),
 │       │                          # kawaii_paw_mark
 │       ├── history/
+│       │   ├── history.dart
 │       │   ├── domain/
 │       │   │   ├── entities/      # history_entry
 │       │   │   └── repositories/  # history_repository
@@ -124,13 +127,20 @@ catculador/
 │       │       ├── screens/       # onboarding_screen, memory_guide_screen
 │       │       └── widgets/       # onboarding_welcome_hero, onboarding_features_preview,
 │       │                          # onboarding_personalize_panel, onboarding_page_indicator,
-│       │                          # calculator_feature_tour_overlay
+│       │                          # calculator_feature_tour_overlay, feature_tour_components,
+│       │                          # memory_guide_widgets
 │       ├── pro/
 │       │   ├── pro.dart
-│       │   └── presentation/      # pro_upgrade_screen, pro_badge
+│       │   ├── domain/            # pro_policy (reglas puras Freemium / Catculadora Pro)
+│       │   ├── data/              # pro_billing_service (Google Play Billing)
+│       │   └── presentation/
+│       │       ├── providers/     # pro_providers (ProPurchaseController)
+│       │       ├── screens/       # pro_upgrade_screen
+│       │       └── widgets/       # pro_badge
 │       └── settings/
+│           ├── settings.dart
 │           ├── domain/
-│           │   ├── entities/      # app_settings, number_grouping_style
+│           │   ├── entities/      # app_settings, app_language_preference, number_grouping_style
 │           │   └── repositories/  # settings_repository
 │           ├── data/
 │           │   └── settings_repository_impl.dart # SharedPreferences
@@ -139,9 +149,11 @@ catculador/
 │               └── screens/       # settings_screen + 4 subpantallas dedicadas
 │                                  # (cat_companion, appearance, audio_haptics, calculation)
 │   ├── l10n/                      # Archivos ARB (es, en, pt, fr, ja) y clases generadas
-└── test/                          # 19 archivos de pruebas (110 tests totales)
+└── test/                          # 20 archivos de pruebas (114 tests totales)
     ├── widget_test.dart
     ├── core/
+    │   ├── a11y/                  # a11y_guidelines_test (meetsGuideline WCAG + TextScaler 2.0x)
+    │   ├── l10n/                  # localization_test
     │   ├── math_engine/           # math_engine_service_test
     │   ├── platform/              # offline_audio_assets_test, sound_service_test
     │   ├── responsive/            # window_metrics_test
@@ -151,6 +163,7 @@ catculador/
         ├── cat_companion/         # cat_companion_test, cat_layered_svg_assets_test
         ├── history/               # history_feature_test, history_privacy_test
         ├── onboarding/            # onboarding_screen_test, feature_tour_test, memory_guide_test
+        ├── pro/                   # pro_freemium_test
         └── settings/              # settings_screen_test
 ```
 

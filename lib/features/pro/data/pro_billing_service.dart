@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
-import 'pro_policy.dart';
+import '../domain/pro_policy.dart';
 
 /// Metadatos del producto único **Catculadora Pro** consultados en Google Play.
 final class ProProductInfo {

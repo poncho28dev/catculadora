@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../features/settings/presentation/providers/settings_providers.dart';
-import 'pro_billing_service.dart';
-import 'pro_policy.dart';
+import '../../../settings/presentation/providers/settings_providers.dart';
+import '../../data/pro_billing_service.dart';
+import '../../domain/pro_policy.dart';
 
 final proBillingServiceProvider = Provider<ProBillingService>((ref) {
   final service = PlayBillingProService();

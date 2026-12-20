@@ -47,7 +47,7 @@ class _CatculadorAppState extends ConsumerState<CatculadorApp>
 
   @override
   Widget build(BuildContext context) {
-    final settingsTheme = ref.watch(
+    final activePreference = ref.watch(
       settingsControllerProvider.select((s) => s.themePreference),
     );
     final languagePreference = ref.watch(
@@ -57,10 +57,6 @@ class _CatculadorAppState extends ConsumerState<CatculadorApp>
       settingsControllerProvider.select((s) => s.onboardingCompleted),
     );
     final dynamicPalette = ref.watch(systemDynamicPaletteProvider);
-    final explicitTheme = ref.watch(themePreferenceProvider);
-    final activePreference = explicitTheme != AppThemePreference.system
-        ? explicitTheme
-        : settingsTheme;
 
     final paletteForTheme = activePreference == AppThemePreference.system
         ? dynamicPalette

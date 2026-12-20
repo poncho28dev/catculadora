@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:catculador/app/app.dart';
-import 'package:catculador/core/monetization/monetization.dart';
 import 'package:catculador/core/platform/platform.dart';
 import 'package:catculador/core/theme/theme.dart';
 import 'package:catculador/features/history/data/history_repository_impl.dart';

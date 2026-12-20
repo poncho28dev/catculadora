@@ -1,7 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/math_engine/models/angle_unit.dart';
-import '../../../core/monetization/pro_policy.dart';
+import '../../../core/platform/key_sound_style.dart';
 import '../../../core/theme/app_theme_preference.dart';
 import '../../../core/theme/cat_appearance.dart';
 import '../../cat_companion/domain/entities/cat_mood.dart';

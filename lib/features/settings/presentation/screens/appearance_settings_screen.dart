@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../core/monetization/pro_policy.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../pro/pro.dart';
 import '../../domain/entities/app_language_preference.dart';

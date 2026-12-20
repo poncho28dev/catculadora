@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/math_engine/models/angle_unit.dart';
-import '../../../../core/monetization/pro_policy.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../calculator/presentation/providers/calculator_controller.dart';
 import '../../../pro/pro.dart';

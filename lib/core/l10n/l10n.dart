@@ -9,7 +9,7 @@ import '../../features/settings/domain/entities/number_grouping_style.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../l10n/generated/app_localizations_es.dart';
 import '../math_engine/models/math_error.dart';
-import '../monetization/pro_policy.dart';
+import '../platform/key_sound_style.dart';
 import '../theme/app_theme_preference.dart';
 import '../theme/cat_appearance.dart';
 

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 
-import '../monetization/pro_policy.dart';
+import 'key_sound_style.dart';
 
 /// Efectos sonoros 100 % offline reproducibles por Catculadora.
 enum CatSoundEffect {

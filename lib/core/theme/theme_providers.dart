@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app_theme_preference.dart';
 import 'cat_theme_extension.dart';
@@ -30,30 +29,3 @@ extension AppThemePreferenceFlutter on AppThemePreference {
     return CatAppearanceBrightness.fromBrightness(effective);
   }
 }
-
-/// Controlador reactivo de la preferencia de tema (`Light` / `Dark` / `System`).
-final class ThemePreferenceNotifier extends Notifier<AppThemePreference> {
-  @override
-  AppThemePreference build() => AppThemePreference.system;
-
-  void setPreference(AppThemePreference preference) {
-    state = preference;
-  }
-
-  void cycle() {
-    state = switch (state) {
-      AppThemePreference.system => AppThemePreference.light,
-      AppThemePreference.light => AppThemePreference.dark,
-      AppThemePreference.dark => AppThemePreference.system,
-    };
-  }
-}
-
-final themePreferenceProvider =
-    NotifierProvider<ThemePreferenceNotifier, AppThemePreference>(
-      ThemePreferenceNotifier.new,
-    );
-
-final themeModeProvider = Provider<ThemeMode>((ref) {
-  return ref.watch(themePreferenceProvider).toThemeMode();
-});

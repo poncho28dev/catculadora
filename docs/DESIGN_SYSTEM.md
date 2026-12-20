@@ -16,8 +16,8 @@ Construido sobre **Material 3** (`useMaterial3: true`), con tres opciones en **A
 
 | Preferencia (`AppThemePreference`) | Fuente de Colores | Comportamiento |
 | :--- | :--- | :--- |
-| **`Claro` (`light`)** | Paleta oficial **Pastel Cálido / Crema** | Mantiene siempre la identidad crema cálido (`#FFF3E2`, `#FFE2BC`, acento `#E99B4D`). |
-| **`Oscuro` (`dark`)** | Paleta oficial **Nocturno / AMOLED Lavanda** | Mantiene siempre la identidad oscura AMOLED (`#16151C`, `#23212D`, acento `#9674CC`). |
+| **`Claro` (`light`)** | Paleta oficial **Pastel Cálido / Crema** | Mantiene siempre la identidad crema cálido (`#FFF3E2`, `#FFE2BC`, acento accesible `#8A4B0E` y tecla `=` `#E99B4D`). |
+| **`Oscuro` (`dark`)** | Paleta oficial **Nocturno / AMOLED Lavanda** | Mantiene siempre la identidad oscura AMOLED (`#16151C`, `#23212D`, acento accesible `#C2A8F5`). |
 | **`Sistema` (`system`)** | **Material You (Android 12+)** + brillo del SO | Lee `system_accent1_500`, `system_accent2_500` y `system_accent3_500` desde Android (`MethodChannel`) y genera el `ColorScheme` (`ColorScheme.fromSeed`) y `CatThemeExtension.fromColorScheme` acordes al fondo de pantalla del dispositivo. En Android < 12 (o cuando no hay paleta dinámica disponible), hace *fallback* suave a las paletas oficiales Claro/Oscuro. |
 
 ### Resolución en Código (`CatThemeExtension`)
@@ -38,11 +38,13 @@ Una `ThemeExtension<CatThemeExtension>` adjunta al `ThemeData` expone los tokens
 | `surfaceContainer` (Superficie) | `#FFE2BC` | Teclas numéricas, tarjetas de historial, tarjetas de ajustes |
 | `surfaceContainerHigh` | `#F7D2A3` | Teclas de operadores (`( )`, `%`, `÷`, `×`, `−`, `+`) |
 | `surfaceContainerLowest` | `#FFF9F0` | Contenedor del display y teclas científicas |
-| `primary` (Acento) | `#E99B4D` | Botón `=`, estado activo `DEG/RAD`, indicadores seleccionados |
-| `onPrimary` | `#2D241E` | Texto/iconos sobre acento cálido (alto contraste) |
+| `primary` (Acento accesible) | `#8A4B0E` | Botones primarios, texto/iconos de acento, `DEG/RAD` activo y badge Pro (WCAG AA `≥ 4.75:1`) |
+| `onPrimary` | `#FFFFFF` | Texto/iconos sobre `primary` (`6.79:1`) |
+| `equalsKeySurface` / `equalsKeyForeground` | `#E99B4D` / `#2D241E` | Tecla `=` cálida distintiva (`6.70:1`) |
 | `onSurface` (Texto principal) | `#2D241E` | Display numérico, dígitos, títulos |
 | `onSurfaceVariant` (Texto secundario) | `#6E5A4B` | Expresión secundaria, vista previa, subtítulos |
-| `error` / `errorContainer` | `#C84B4B` / `#FADCD9` | Mensajes de error matemático y teclas de acción (`AC`, `⌫`) |
+| `outline` | `#8C745D` | Bordes de campos y divisores accesibles (`≥ 4.0:1`) |
+| `error` / `errorContainer` | `#B33A3A` / `#FADCD9` | Mensajes de error matemático (`5.60:1`) y teclas de acción (`AC`, `⌫`) |
 
 ### 3.2 Tema Oscuro — Nocturno / AMOLED Lavanda
 
@@ -52,10 +54,11 @@ Una `ThemeExtension<CatThemeExtension>` adjunta al `ThemeData` expone los tokens
 | `surfaceContainer` (Superficie) | `#23212D` | Teclas numéricas, tarjetas de historial, tarjetas de ajustes |
 | `surfaceContainerHigh` | `#2E2B3B` | Teclas de operadores (`( )`, `%`, `÷`, `×`, `−`, `+`) |
 | `surfaceContainerLowest` | `#0E0D12` | Contenedor del display y teclas científicas |
-| `primary` (Acento) | `#9674CC` | Botón `=`, estado activo `DEG/RAD`, indicadores seleccionados |
-| `onPrimary` | `#16151C` | Texto/iconos de alto contraste sobre acento lavanda |
+| `primary` (Acento accesible) | `#C2A8F5` | Botón `=`, estado activo `DEG/RAD`, indicadores seleccionados (WCAG AA `≥ 5.5:1`) |
+| `onPrimary` | `#16151C` | Texto/iconos de alto contraste sobre acento lavanda (`8.82:1`) |
 | `onSurface` (Texto principal) | `#F4F0FF` | Display numérico, dígitos, títulos |
 | `onSurfaceVariant` (Texto secundario) | `#B4ABC9` | Expresión secundaria, vista previa, subtítulos |
+| `outline` | `#7A7391` | Bordes de campos y divisores accesibles (`≥ 3.5:1`) |
 | `error` / `errorContainer` | `#F28B82` / `#3D2429` | Mensajes de error matemático y teclas de acción (`AC`, `⌫`) |
 
 ---

@@ -1,3 +1,6 @@
+import 'package:decimal/decimal.dart';
+import 'package:rational/rational.dart';
+
 import 'evaluator/ast_evaluator.dart';
 import 'evaluator/number_formatter.dart';
 import 'models/angle_unit.dart';
@@ -36,10 +39,13 @@ final class MathEngineService {
   ///
   /// Si [autoCloseParentheses] es `true` (útil para vista previa en vivo),
   /// cierra automáticamente paréntesis abiertos pendientes al final de la cadena.
+  /// [variables] permite inyectar valores racionales exactos (ej. encadenamiento
+  /// transparente tras `=` o memoria `MR`) sin pérdida de precisión.
   MathResult evaluate(
     String expression, {
     AngleUnit angleUnit = AngleUnit.degrees,
     bool autoCloseParentheses = false,
+    Map<String, Rational> variables = const <String, Rational>{},
   }) {
     if (expression.trim().isEmpty) {
       return const MathError(
@@ -51,17 +57,26 @@ final class MathEngineService {
 
     try {
       final normalized = _normalizer.normalize(expression);
-      final rawTokens = _lexer.tokenize(normalized);
+      final rawTokens = _lexer.tokenize(
+        normalized,
+        variableNames: variables.keys.toSet(),
+      );
       final tokens = _implicitMultiplication.apply(rawTokens);
       final parser = RecursiveDescentParser(
         tokens,
         autoCloseParentheses: autoCloseParentheses,
       );
       final ast = parser.parse();
-      final value = _evaluator.evaluate(ast, angleUnit: angleUnit);
+      final exactValue = _evaluator.evaluateRational(
+        ast,
+        angleUnit: angleUnit,
+        variables: variables,
+      );
+      final value = _evaluator.toFinalDecimal(exactValue);
 
       return MathSuccess(
         value: value,
+        exactValue: exactValue,
         formatted: _formatter.format(value),
         isLargeMagnitude: _formatter.isLargeMagnitude(value),
       );
@@ -74,4 +89,11 @@ final class MathEngineService {
       );
     }
   }
+
+  /// Convierte un [Rational] exacto a su [Decimal] redondeado de presentación.
+  Decimal toDisplayDecimal(Rational value) => _evaluator.toFinalDecimal(value);
+
+  /// Formatea un [Rational] exacto para su visualización en pantalla.
+  String formatRational(Rational value) =>
+      _formatter.format(_evaluator.toFinalDecimal(value));
 }

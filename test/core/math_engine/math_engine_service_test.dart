@@ -341,5 +341,24 @@ void main() {
       final reused = expectSuccess('${huge.formatted} * 2');
       expect(reused.formatted, '2E15');
     });
+
+    test(
+      'notación científica redondea half-up en vez de truncar y sqrt mantiene alta precisión',
+      () {
+        // 1.74532925199433E-13 redondea la 10.ª cifra a ...252 (no trunca a ...251).
+        final tinySin = expectSuccess('sin(0.00000000001)');
+        expect(tinySin.formatted, '1.745329252E-13');
+
+        // Acarreo al redondear 9.99999999995E12 -> 1E13.
+        final carry = expectSuccess('9999999999950');
+        expect(carry.formatted, '1E13');
+
+        // Identidades con raíces y trigonometría sin ruido residual en pantalla.
+        expect(expectSuccess('√(2) ^ 2').formatted, '2');
+        expect(expectSuccess('√(3) ^ 2').formatted, '3');
+        expect(expectSuccess('√(0.25)').formatted, '0.5');
+        expect(expectSuccess('sin(45) ^ 2 + cos(45) ^ 2').formatted, '1');
+      },
+    );
   });
 }

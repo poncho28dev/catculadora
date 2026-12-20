@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rational/rational.dart';
 
 import '../../../../core/math_engine/math_engine.dart';
 import '../../../../core/platform/platform.dart';
@@ -42,6 +42,10 @@ final class CalculatorController extends Notifier<CalculatorState> {
 
   static const Set<String> _binaryOperators = <String>{'+', '−', '×', '÷', '^'};
 
+  static final RegExp _standaloneNegativeNumberPattern = RegExp(
+    r'^[−-](?:\d+(?:\.\d+)?|\.\d+)(?:E[+-]?\d+)?$',
+  );
+
   @override
   CalculatorState build() {
     final defaultAngle = ref.read(settingsControllerProvider).defaultAngleUnit;
@@ -52,7 +56,9 @@ final class CalculatorController extends Notifier<CalculatorState> {
     _triggerFeedback(CatHapticType.digit, CatSoundEffect.keyTap);
     _notifyUserInteracted();
 
-    var expr = state.justEvaluated || state.hasError ? '' : state.expression;
+    final reset = state.justEvaluated || state.hasError;
+    var expr = reset ? '' : state.expression;
+    final anchors = reset ? const <ExactValueAnchor>[] : state.exactAnchors;
 
     if (digit == '00') {
       final token = _currentNumberToken(expr);
@@ -72,14 +78,16 @@ final class CalculatorController extends Notifier<CalculatorState> {
       }
     }
 
-    _updateExpression(expr);
+    _updateExpression(expr, anchors: anchors);
   }
 
   void inputDecimal() {
     _triggerFeedback(CatHapticType.digit, CatSoundEffect.keyTap);
     _notifyUserInteracted();
 
-    final base = state.justEvaluated || state.hasError ? '' : state.expression;
+    final reset = state.justEvaluated || state.hasError;
+    final base = reset ? '' : state.expression;
+    final anchors = reset ? const <ExactValueAnchor>[] : state.exactAnchors;
     final token = _currentNumberToken(base);
 
     if (token.contains('.')) {
@@ -87,7 +95,7 @@ final class CalculatorController extends Notifier<CalculatorState> {
     }
 
     final next = token.isEmpty ? '${base}0.' : '$base.';
-    _updateExpression(next);
+    _updateExpression(next, anchors: anchors);
   }
 
   void inputOperator(String operatorSymbol) {
@@ -96,16 +104,20 @@ final class CalculatorController extends Notifier<CalculatorState> {
 
     if (state.hasError) {
       if (operatorSymbol == '−') {
-        _updateExpression('−');
+        _updateExpression('−', anchors: const <ExactValueAnchor>[]);
       }
       return;
     }
 
-    var expr = state.justEvaluated ? state.displayResult : state.expression;
+    final chained = _prepareBaseForChaining(
+      wrapNegative: operatorSymbol == '^',
+    );
+    var expr = chained.expression;
+    final anchors = chained.anchors;
 
     if (expr.isEmpty) {
       if (operatorSymbol == '−') {
-        _updateExpression('−');
+        _updateExpression('−', anchors: const <ExactValueAnchor>[]);
       }
       return;
     }
@@ -118,7 +130,7 @@ final class CalculatorController extends Notifier<CalculatorState> {
             lastChar == '×' ||
             lastChar == '÷' ||
             lastChar == '^')) {
-      _updateExpression('$expr−');
+      _updateExpression('$expr−', anchors: anchors);
       return;
     }
 
@@ -135,7 +147,7 @@ final class CalculatorController extends Notifier<CalculatorState> {
       expr = '$expr$operatorSymbol';
     }
 
-    _updateExpression(expr);
+    _updateExpression(expr, anchors: anchors);
   }
 
   void inputPostfix(String symbol) {
@@ -146,7 +158,9 @@ final class CalculatorController extends Notifier<CalculatorState> {
       return;
     }
 
-    final expr = state.justEvaluated ? state.displayResult : state.expression;
+    final chained = _prepareBaseForChaining(wrapNegative: symbol == '!');
+    final expr = chained.expression;
+    final anchors = chained.anchors;
     if (expr.isEmpty) {
       return;
     }
@@ -156,27 +170,35 @@ final class CalculatorController extends Notifier<CalculatorState> {
       return;
     }
 
-    _updateExpression('$expr$symbol');
+    _updateExpression('$expr$symbol', anchors: anchors);
   }
 
   void inputFunction(String functionName) {
     _triggerFeedback(CatHapticType.operatorKey, CatSoundEffect.keyTap);
     _notifyUserInteracted();
 
-    final base = state.justEvaluated || state.hasError ? '' : state.expression;
+    final reset = state.justEvaluated || state.hasError;
+    final base = reset ? '' : state.expression;
+    final anchors = reset ? const <ExactValueAnchor>[] : state.exactAnchors;
     final token = functionName == '√' ? '√(' : '$functionName(';
-    _updateExpression('$base$token');
+    _updateExpression('$base$token', anchors: anchors);
   }
 
   void inputConstant(String symbol) {
     _triggerFeedback(CatHapticType.digit, CatSoundEffect.keyTap);
     _notifyUserInteracted();
 
-    final base = state.justEvaluated || state.hasError ? '' : state.expression;
-    _updateExpression('$base$symbol');
+    final reset = state.justEvaluated || state.hasError;
+    final base = reset ? '' : state.expression;
+    final anchors = reset ? const <ExactValueAnchor>[] : state.exactAnchors;
+    _updateExpression('$base$symbol', anchors: anchors);
   }
 
   /// Eleva al cuadrado el operando o resultado actual (`^2`).
+  ///
+  /// Protege bases negativas tras `=` (ej. `-5` -> `(-5)^2 = 25`) o cuando la
+  /// expresión completa es un único número negativo (`−5` -> `(−5)^2 = 25`),
+  /// manteniendo la precedencia estándar en expresiones compuestas (`10 − 5^2`).
   void inputSquare() {
     _triggerFeedback(CatHapticType.operatorKey, CatSoundEffect.keyTap);
     _notifyUserInteracted();
@@ -185,7 +207,12 @@ final class CalculatorController extends Notifier<CalculatorState> {
       return;
     }
 
-    final expr = state.justEvaluated ? state.displayResult : state.expression;
+    final chained = _prepareBaseForChaining(
+      wrapNegative: true,
+      wrapStandaloneNegative: true,
+    );
+    final expr = chained.expression;
+    final anchors = chained.anchors;
     if (expr.isEmpty) {
       return;
     }
@@ -195,7 +222,7 @@ final class CalculatorController extends Notifier<CalculatorState> {
       return;
     }
 
-    _updateExpression('$expr^2');
+    _updateExpression('$expr^2', anchors: anchors);
   }
 
   /// Inserta una potencia exponencial con base conocida (`e^(` o `10^(`).
@@ -203,8 +230,10 @@ final class CalculatorController extends Notifier<CalculatorState> {
     _triggerFeedback(CatHapticType.operatorKey, CatSoundEffect.keyTap);
     _notifyUserInteracted();
 
-    final base = state.justEvaluated || state.hasError ? '' : state.expression;
-    _updateExpression('$base$baseToken^(');
+    final reset = state.justEvaluated || state.hasError;
+    final base = reset ? '' : state.expression;
+    final anchors = reset ? const <ExactValueAnchor>[] : state.exactAnchors;
+    _updateExpression('$base$baseToken^(', anchors: anchors);
   }
 
   void toggleInverseMode() {
@@ -217,7 +246,9 @@ final class CalculatorController extends Notifier<CalculatorState> {
     _triggerFeedback(CatHapticType.operatorKey, CatSoundEffect.keyTap);
     _notifyUserInteracted();
 
-    final base = state.justEvaluated || state.hasError ? '' : state.expression;
+    final reset = state.justEvaluated || state.hasError;
+    final base = reset ? '' : state.expression;
+    final anchors = reset ? const <ExactValueAnchor>[] : state.exactAnchors;
     if (paren == ')') {
       final openCount = _countChar(base, '(');
       final closeCount = _countChar(base, ')');
@@ -225,7 +256,7 @@ final class CalculatorController extends Notifier<CalculatorState> {
         return;
       }
     }
-    _updateExpression('$base$paren');
+    _updateExpression('$base$paren', anchors: anchors);
   }
 
   /// Inserta `(` o `)` de forma inteligente según el contexto de la expresión:
@@ -236,7 +267,9 @@ final class CalculatorController extends Notifier<CalculatorState> {
     _triggerFeedback(CatHapticType.operatorKey, CatSoundEffect.keyTap);
     _notifyUserInteracted();
 
-    final base = state.justEvaluated || state.hasError ? '' : state.expression;
+    final reset = state.justEvaluated || state.hasError;
+    final base = reset ? '' : state.expression;
+    final anchors = reset ? const <ExactValueAnchor>[] : state.exactAnchors;
     final openCount = _countChar(base, '(');
     final closeCount = _countChar(base, ')');
 
@@ -244,12 +277,12 @@ final class CalculatorController extends Notifier<CalculatorState> {
       final lastChar = base[base.length - 1];
       final canClose = !_binaryOperators.contains(lastChar) && lastChar != '(';
       if (canClose) {
-        _updateExpression('$base)');
+        _updateExpression('$base)', anchors: anchors);
         return;
       }
     }
 
-    _updateExpression('$base(');
+    _updateExpression('$base(', anchors: anchors);
   }
 
   void deleteLast() {
@@ -279,7 +312,7 @@ final class CalculatorController extends Notifier<CalculatorState> {
       next = next.substring(0, next.length - 1);
     }
 
-    _updateExpression(next);
+    _updateExpression(next, anchors: state.exactAnchors);
   }
 
   void clearAll({bool withFeedback = true}) {
@@ -294,6 +327,8 @@ final class CalculatorController extends Notifier<CalculatorState> {
       lastCompletedExpression: '',
       errorType: null,
       justEvaluated: false,
+      lastExactValue: null,
+      exactAnchors: const <ExactValueAnchor>[],
     );
   }
 
@@ -304,14 +339,18 @@ final class CalculatorController extends Notifier<CalculatorState> {
       return;
     }
 
-    final engine = ref.read(mathEngineProvider);
-    final result = engine.evaluate(
+    final result = _evaluateWithAnchors(
       state.expression,
-      angleUnit: state.angleUnit,
+      anchors: state.exactAnchors,
+      autoCloseParentheses: false,
     );
 
     switch (result) {
-      case MathSuccess(:final formatted, :final isLargeMagnitude):
+      case MathSuccess(
+        :final exactValue,
+        :final formatted,
+        :final isLargeMagnitude,
+      ):
         _triggerFeedback(
           CatHapticType.equalsOrClear,
           CatSoundEffect.equalsChime,
@@ -325,6 +364,8 @@ final class CalculatorController extends Notifier<CalculatorState> {
           livePreview: '',
           errorType: null,
           justEvaluated: true,
+          lastExactValue: exactValue,
+          exactAnchors: const <ExactValueAnchor>[],
         );
 
         // Persistencia local asíncrona en historial sin bloquear la UI.
@@ -357,15 +398,41 @@ final class CalculatorController extends Notifier<CalculatorState> {
   void memoryClear() {
     _triggerFeedback(CatHapticType.operatorKey, CatSoundEffect.keyTap);
     _notifyUserInteracted();
-    state = state.copyWith(memoryValue: Decimal.zero);
+    state = state.copyWith(memoryExactValue: Rational.zero);
   }
 
   void memoryRecall() {
     _triggerFeedback(CatHapticType.digit, CatSoundEffect.keyTap);
     _notifyUserInteracted();
-    final formatted = const NumberFormatter().format(state.memoryValue);
-    final base = state.justEvaluated || state.hasError ? '' : state.expression;
-    _updateExpression('$base$formatted');
+    final formatted = ref
+        .read(mathEngineProvider)
+        .formatRational(state.memoryExactValue);
+    final reset = state.justEvaluated || state.hasError;
+    final base = reset ? '' : state.expression;
+    final existingAnchors = reset
+        ? const <ExactValueAnchor>[]
+        : state.exactAnchors;
+
+    final wrapNegative =
+        _isNegativeText(formatted) &&
+        base.isNotEmpty &&
+        _binaryOperators.contains(base[base.length - 1]);
+    final inserted = wrapNegative ? '($formatted)' : formatted;
+    final nextExpression = '$base$inserted';
+    final anchorStart = wrapNegative ? base.length + 1 : base.length;
+    final canAnchor =
+        base.isEmpty || !_isNumericLeftBoundaryChar(base[base.length - 1]);
+    final nextAnchors = <ExactValueAnchor>[
+      ...existingAnchors,
+      if (canAnchor)
+        ExactValueAnchor(
+          start: anchorStart,
+          text: formatted,
+          value: state.memoryExactValue,
+        ),
+    ];
+
+    _updateExpression(nextExpression, anchors: nextAnchors);
   }
 
   void memoryAdd() => _applyMemoryDelta(add: true);
@@ -396,47 +463,63 @@ final class CalculatorController extends Notifier<CalculatorState> {
         : AngleUnit.degrees;
     state = state.copyWith(angleUnit: nextAngle);
     if (state.expression.isNotEmpty && !state.justEvaluated) {
-      _updateExpression(state.expression);
+      _updateExpression(state.expression, anchors: state.exactAnchors);
     }
   }
 
   void reuseResult(String result) {
     _triggerFeedback(CatHapticType.digit, CatSoundEffect.keyTap);
     _notifyUserInteracted();
-    final base = state.justEvaluated || state.hasError ? '' : state.expression;
-    _updateExpression('$base$result');
+    final reset = state.justEvaluated || state.hasError;
+    final base = reset ? '' : state.expression;
+    final anchors = reset ? const <ExactValueAnchor>[] : state.exactAnchors;
+    final wrapNegative =
+        _isNegativeText(result) &&
+        base.isNotEmpty &&
+        _binaryOperators.contains(base[base.length - 1]);
+    final inserted = wrapNegative ? '($result)' : result;
+    _updateExpression('$base$inserted', anchors: anchors);
   }
 
   void reuseExpression(String expression) {
     _triggerFeedback(CatHapticType.digit, CatSoundEffect.keyTap);
     _notifyUserInteracted();
-    _updateExpression(expression);
+    _updateExpression(expression, anchors: const <ExactValueAnchor>[]);
   }
 
   void _applyMemoryDelta({required bool add}) {
     _triggerFeedback(CatHapticType.operatorKey, CatSoundEffect.keyTap);
     _notifyUserInteracted();
 
-    final source = state.expression.isNotEmpty
-        ? state.expression
-        : state.displayResult;
-    final evaluated = ref
-        .read(mathEngineProvider)
-        .evaluate(
-          source,
-          angleUnit: state.angleUnit,
-          autoCloseParentheses: true,
-        );
+    Rational? delta;
+    if (state.justEvaluated && state.lastExactValue != null) {
+      delta = state.lastExactValue;
+    } else {
+      final source = state.expression.isNotEmpty
+          ? state.expression
+          : state.displayResult;
+      final evaluated = _evaluateWithAnchors(
+        source,
+        anchors: state.exactAnchors,
+        autoCloseParentheses: true,
+      );
+      if (evaluated is MathSuccess) {
+        delta = evaluated.exactValue;
+      }
+    }
 
-    if (evaluated is MathSuccess) {
+    if (delta != null) {
       final nextMemory = add
-          ? state.memoryValue + evaluated.value
-          : state.memoryValue - evaluated.value;
-      state = state.copyWith(memoryValue: nextMemory);
+          ? state.memoryExactValue + delta
+          : state.memoryExactValue - delta;
+      state = state.copyWith(memoryExactValue: nextMemory);
     }
   }
 
-  void _updateExpression(String nextExpression) {
+  void _updateExpression(
+    String nextExpression, {
+    required List<ExactValueAnchor> anchors,
+  }) {
     if (nextExpression.isEmpty) {
       state = state.copyWith(
         expression: '',
@@ -445,17 +528,18 @@ final class CalculatorController extends Notifier<CalculatorState> {
         lastCompletedExpression: '',
         errorType: null,
         justEvaluated: false,
+        lastExactValue: null,
+        exactAnchors: const <ExactValueAnchor>[],
       );
       return;
     }
 
-    final previewResult = ref
-        .read(mathEngineProvider)
-        .evaluate(
-          nextExpression,
-          angleUnit: state.angleUnit,
-          autoCloseParentheses: true,
-        );
+    final validAnchors = _pruneAnchors(nextExpression, anchors);
+    final previewResult = _evaluateWithAnchors(
+      nextExpression,
+      anchors: validAnchors,
+      autoCloseParentheses: true,
+    );
 
     final previewText = switch (previewResult) {
       MathSuccess(:final formatted) when formatted != nextExpression =>
@@ -469,7 +553,131 @@ final class CalculatorController extends Notifier<CalculatorState> {
       lastCompletedExpression: '',
       errorType: null,
       justEvaluated: false,
+      lastExactValue: null,
+      exactAnchors: validAnchors,
     );
+  }
+
+  ({String expression, List<ExactValueAnchor> anchors})
+  _prepareBaseForChaining({
+    required bool wrapNegative,
+    bool wrapStandaloneNegative = false,
+  }) {
+    if (state.justEvaluated) {
+      final raw = state.displayResult;
+      final shouldWrap = wrapNegative && _isNegativeText(raw);
+      final wrapped = shouldWrap ? '($raw)' : raw;
+      final exact = state.lastExactValue;
+      final anchors = exact != null
+          ? <ExactValueAnchor>[
+              ExactValueAnchor(
+                start: shouldWrap ? 1 : 0,
+                text: raw,
+                value: exact,
+              ),
+            ]
+          : const <ExactValueAnchor>[];
+      return (expression: wrapped, anchors: anchors);
+    }
+
+    final raw = state.expression;
+    if (wrapStandaloneNegative &&
+        _standaloneNegativeNumberPattern.hasMatch(raw)) {
+      final shiftedAnchors = state.exactAnchors
+          .map((anchor) => anchor.shifted(1))
+          .toList(growable: false);
+      return (expression: '($raw)', anchors: shiftedAnchors);
+    }
+
+    return (expression: raw, anchors: state.exactAnchors);
+  }
+
+  MathResult _evaluateWithAnchors(
+    String expression, {
+    required List<ExactValueAnchor> anchors,
+    required bool autoCloseParentheses,
+  }) {
+    final validAnchors = _pruneAnchors(expression, anchors);
+    if (validAnchors.isEmpty) {
+      return ref
+          .read(mathEngineProvider)
+          .evaluate(
+            expression,
+            angleUnit: state.angleUnit,
+            autoCloseParentheses: autoCloseParentheses,
+          );
+    }
+
+    final sorted = List<ExactValueAnchor>.of(validAnchors)
+      ..sort((a, b) => b.start.compareTo(a.start));
+    var rewritten = expression;
+    final variables = <String, Rational>{};
+    for (var i = 0; i < sorted.length; i++) {
+      final anchor = sorted[i];
+      final varName = _anchorVariableName(i);
+      rewritten = rewritten.replaceRange(anchor.start, anchor.end, varName);
+      variables[varName] = anchor.value;
+    }
+
+    return ref
+        .read(mathEngineProvider)
+        .evaluate(
+          rewritten,
+          angleUnit: state.angleUnit,
+          autoCloseParentheses: autoCloseParentheses,
+          variables: variables,
+        );
+  }
+
+  List<ExactValueAnchor> _pruneAnchors(
+    String expression,
+    List<ExactValueAnchor> anchors,
+  ) {
+    if (anchors.isEmpty) {
+      return const <ExactValueAnchor>[];
+    }
+    final valid = <ExactValueAnchor>[];
+    for (final anchor in anchors) {
+      if (anchor.start < 0 || anchor.end > expression.length) {
+        continue;
+      }
+      if (expression.substring(anchor.start, anchor.end) != anchor.text) {
+        continue;
+      }
+      if (anchor.start > 0 &&
+          _isNumericLeftBoundaryChar(expression[anchor.start - 1])) {
+        continue;
+      }
+      if (anchor.end < expression.length &&
+          _isNumericRightBoundaryChar(expression[anchor.end])) {
+        continue;
+      }
+      valid.add(anchor);
+    }
+    return valid;
+  }
+
+  String _anchorVariableName(int index) {
+    var n = index;
+    final suffix = StringBuffer();
+    do {
+      suffix.writeCharCode(97 + (n % 26));
+      n = (n ~/ 26) - 1;
+    } while (n >= 0);
+    return 'ans$suffix';
+  }
+
+  bool _isNegativeText(String text) =>
+      text.startsWith('-') || text.startsWith('−');
+
+  bool _isNumericLeftBoundaryChar(String char) {
+    final code = char.codeUnitAt(0);
+    return (code >= 48 && code <= 57) || char == '.';
+  }
+
+  bool _isNumericRightBoundaryChar(String char) {
+    final code = char.codeUnitAt(0);
+    return (code >= 48 && code <= 57) || char == '.' || char == 'E';
   }
 
   String _currentNumberToken(String expression) {

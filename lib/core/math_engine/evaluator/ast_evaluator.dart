@@ -32,40 +32,78 @@ final class AstEvaluator {
   static final Rational _negHalf = Rational.fromInt(-1, 2);
   static final Rational _maxMagnitude = Decimal.parse('1e308').toRational();
 
-  Decimal evaluate(AstNode node, {required AngleUnit angleUnit}) {
-    final result = _eval(node, angleUnit: angleUnit);
-    final checked = _checkBounds(result);
-    return _rationalToFinalDecimal(checked);
+  Decimal evaluate(
+    AstNode node, {
+    required AngleUnit angleUnit,
+    Map<String, Rational> variables = const <String, Rational>{},
+  }) {
+    final exact = evaluateRational(
+      node,
+      angleUnit: angleUnit,
+      variables: variables,
+    );
+    return toFinalDecimal(exact);
   }
 
-  Rational _eval(AstNode node, {required AngleUnit angleUnit}) {
+  /// Evalúa el AST devolviendo el [Rational] exacto (acotado dentro de los
+  /// límites del motor) para reutilizarlo en encadenamientos y memoria.
+  Rational evaluateRational(
+    AstNode node, {
+    required AngleUnit angleUnit,
+    Map<String, Rational> variables = const <String, Rational>{},
+  }) {
+    final result = _eval(node, angleUnit: angleUnit, variables: variables);
+    return _checkBounds(result);
+  }
+
+  /// Convierte un [Rational] exacto a su representación [Decimal] final
+  /// (redondeada half-up a la escala de presentación sin ruido residual).
+  Decimal toFinalDecimal(Rational value) => _rationalToFinalDecimal(value);
+
+  Rational _eval(
+    AstNode node, {
+    required AngleUnit angleUnit,
+    required Map<String, Rational> variables,
+  }) {
     return switch (node) {
       NumberNode(:final value) => _checkBounds(value.toRational()),
-      ConstantNode(:final name) => _evalConstant(name),
-      GroupedNode(:final inner) => _eval(inner, angleUnit: angleUnit),
+      ConstantNode(:final name) => _evalConstant(name, variables: variables),
+      GroupedNode(:final inner) => _eval(
+        inner,
+        angleUnit: angleUnit,
+        variables: variables,
+      ),
       UnaryNode(:final operator, :final operand) => _evalUnary(
         operator,
-        _eval(operand, angleUnit: angleUnit),
+        _eval(operand, angleUnit: angleUnit, variables: variables),
       ),
       PostfixNode(:final operator, :final operand) => _evalPostfix(
         operator,
-        _eval(operand, angleUnit: angleUnit),
+        _eval(operand, angleUnit: angleUnit, variables: variables),
       ),
       BinaryNode(:final operator, :final left, :final right) => _evalBinary(
         operator,
         left,
         right,
         angleUnit: angleUnit,
+        variables: variables,
       ),
       FunctionNode(:final name, :final argument) => _evalFunction(
         name,
-        _eval(argument, angleUnit: angleUnit),
+        _eval(argument, angleUnit: angleUnit, variables: variables),
         angleUnit: angleUnit,
       ),
     };
   }
 
-  Rational _evalConstant(String name) {
+  Rational _evalConstant(
+    String name, {
+    required Map<String, Rational> variables,
+  }) {
+    final variable = variables[name];
+    if (variable != null) {
+      return _checkBounds(variable);
+    }
     return switch (name) {
       'pi' => _piRational,
       'e' => _eRational,
@@ -95,8 +133,9 @@ final class AstEvaluator {
     AstNode leftNode,
     AstNode rightNode, {
     required AngleUnit angleUnit,
+    required Map<String, Rational> variables,
   }) {
-    final left = _eval(leftNode, angleUnit: angleUnit);
+    final left = _eval(leftNode, angleUnit: angleUnit, variables: variables);
 
     // Porcentaje relativo moderno: `200 + 10% = 220`, `200 - 15% = 170`.
     // Si el porcentaje va entre paréntesis (`200 + (10%)`), es GroupedNode y se evalúa directo.
@@ -104,7 +143,11 @@ final class AstEvaluator {
             operator == BinaryOperator.subtract) &&
         rightNode is PostfixNode &&
         rightNode.operator == PostfixOperator.percent) {
-      final percentValue = _eval(rightNode.operand, angleUnit: angleUnit);
+      final percentValue = _eval(
+        rightNode.operand,
+        angleUnit: angleUnit,
+        variables: variables,
+      );
       final delta = (left * percentValue) / _hundred;
       final combined = operator == BinaryOperator.add
           ? left + delta
@@ -112,7 +155,7 @@ final class AstEvaluator {
       return _guardAndCheckBounds(combined);
     }
 
-    final right = _eval(rightNode, angleUnit: angleUnit);
+    final right = _eval(rightNode, angleUnit: angleUnit, variables: variables);
 
     return switch (operator) {
       BinaryOperator.add => _guardAndCheckBounds(left + right),
@@ -446,7 +489,46 @@ final class AstEvaluator {
     if (argument == Rational.one) {
       return Rational.one;
     }
-    return _fromDouble(math.sqrt(argument.toDouble()));
+
+    // Caso exacto para cuadrados perfectos (ej. √144, √(9/4), √0.25).
+    final numRoot = _integerSqrt(argument.numerator);
+    final denRoot = _integerSqrt(argument.denominator);
+    if (numRoot * numRoot == argument.numerator &&
+        denRoot * denRoot == argument.denominator) {
+      return Rational(numRoot, denRoot);
+    }
+
+    // Raíz de alta precisión (32 cifras significativas) con BigInt para que
+    // identidades como `√(2)²` o `√(2) =` -> `x² =` resulten en 2 exacto.
+    final approx = argument.toDouble();
+    if (approx <= 0.0 || !approx.isFinite) {
+      return _fromDouble(math.sqrt(approx));
+    }
+    final approxExp = (math.log(approx) / math.ln10).floor();
+    final decimalPlaces = math.max(32, 32 - (approxExp ~/ 2));
+    final scaleFactor = BigInt.from(10).pow(decimalPlaces);
+    final scaledTarget =
+        (argument.numerator * scaleFactor * scaleFactor) ~/
+        argument.denominator;
+    final scaledRoot = _integerSqrt(scaledTarget);
+    return _guardAndCheckBounds(Rational(scaledRoot, scaleFactor));
+  }
+
+  BigInt _integerSqrt(BigInt n) {
+    if (n <= BigInt.zero) {
+      return BigInt.zero;
+    }
+    if (n < BigInt.from(4)) {
+      return BigInt.one;
+    }
+    var x = BigInt.one << ((n.bitLength + 1) >> 1);
+    while (true) {
+      final y = (x + (n ~/ x)) >> 1;
+      if (y >= x) {
+        return x;
+      }
+      x = y;
+    }
   }
 
   Rational _fromDouble(double value) {
@@ -466,7 +548,9 @@ final class AstEvaluator {
       return Rational.zero;
     }
 
-    final precisionText = value.toStringAsPrecision(15);
+    // Conserva la precisión completa del double IEEE-754 (hasta 17 dígitos)
+    // en pasos intermedios; el redondeo a 15 decimales ocurre solo al presentar.
+    final precisionText = value.toString();
     final parsed = Decimal.tryParse(precisionText);
     if (parsed == null) {
       throw const MathEngineException(
@@ -507,12 +591,12 @@ final class AstEvaluator {
     if (value == Rational.zero) {
       return Decimal.zero;
     }
-    if (value.hasFinitePrecision) {
-      return value.toDecimal();
+    if (value.isInteger) {
+      return Decimal.fromBigInt(value.numerator);
     }
 
-    // Para decimales periódicos finales (ej. 1 ÷ 3, 2 ÷ 3 o 1 ÷ 3e15),
-    // calcula escala dinámica si el valor es muy pequeño y redondea half-up.
+    // Redondea half-up a 15 decimales (o escala dinámica si |valor| < 1e-6)
+    // tanto para decimales periódicos como para resultados trascendentes de alta precisión.
     final absDouble = value.abs().toDouble();
     var targetScale = _finalDecimalScale;
     if (absDouble > 0 && absDouble < 1e-6) {

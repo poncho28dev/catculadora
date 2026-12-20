@@ -1,8 +1,31 @@
 import 'package:decimal/decimal.dart';
+import 'package:rational/rational.dart';
 
+import '../../../../core/math_engine/evaluator/ast_evaluator.dart';
 import '../../../../core/math_engine/models/angle_unit.dart';
 import '../../../../core/math_engine/models/math_error.dart';
 import 'calculator_mode.dart';
+
+/// Vincula de forma transparente un fragmento visible en [CalculatorState.expression]
+/// (por ejemplo un resultado encadenado tras `=` o un valor recuperado con `MR`)
+/// con su [Rational] exacto interno para evitar pérdida de precisión al encadenar.
+final class ExactValueAnchor {
+  const ExactValueAnchor({
+    required this.start,
+    required this.text,
+    required this.value,
+  });
+
+  final int start;
+  final String text;
+  final Rational value;
+
+  int get end => start + text.length;
+
+  ExactValueAnchor shifted(int delta) {
+    return ExactValueAnchor(start: start + delta, text: text, value: value);
+  }
+}
 
 /// Estado inmutable de la calculadora (Dart puro, 0 imports de Flutter).
 final class CalculatorState {
@@ -16,8 +39,13 @@ final class CalculatorState {
     this.mode = CalculatorMode.basic,
     this.angleUnit = AngleUnit.degrees,
     this.isInverseMode = false,
+    this.lastExactValue,
+    List<ExactValueAnchor> exactAnchors = const <ExactValueAnchor>[],
+    Rational? memoryExactValue,
     Decimal? memoryValue,
-  }) : memoryValue = memoryValue ?? Decimal.zero;
+  }) : exactAnchors = List<ExactValueAnchor>.unmodifiable(exactAnchors),
+       memoryExactValue =
+           memoryExactValue ?? memoryValue?.toRational() ?? Rational.zero;
 
   final String expression;
   final String livePreview;
@@ -28,9 +56,21 @@ final class CalculatorState {
   final CalculatorMode mode;
   final AngleUnit angleUnit;
   final bool isInverseMode;
-  final Decimal memoryValue;
 
-  bool get hasMemory => memoryValue != Decimal.zero;
+  /// Valor racional exacto del último cálculo confirmado con `=`.
+  final Rational? lastExactValue;
+
+  /// Anclas exactas activas dentro de [expression] para evaluación transparente.
+  final List<ExactValueAnchor> exactAnchors;
+
+  /// Valor racional exacto almacenado en la memoria (`M+` / `M−` / `MR`).
+  final Rational memoryExactValue;
+
+  /// Vista decimal redondeada de la memoria (compatible con formateo y pruebas).
+  Decimal get memoryValue =>
+      const AstEvaluator().toFinalDecimal(memoryExactValue);
+
+  bool get hasMemory => memoryExactValue != Rational.zero;
   bool get hasError => errorType != null;
 
   static const Object _sentinel = Object();
@@ -45,8 +85,13 @@ final class CalculatorState {
     CalculatorMode? mode,
     AngleUnit? angleUnit,
     bool? isInverseMode,
+    Object? lastExactValue = _sentinel,
+    List<ExactValueAnchor>? exactAnchors,
+    Rational? memoryExactValue,
     Decimal? memoryValue,
   }) {
+    final nextMemoryExact =
+        memoryExactValue ?? memoryValue?.toRational() ?? this.memoryExactValue;
     return CalculatorState(
       expression: expression ?? this.expression,
       livePreview: livePreview ?? this.livePreview,
@@ -60,7 +105,11 @@ final class CalculatorState {
       mode: mode ?? this.mode,
       angleUnit: angleUnit ?? this.angleUnit,
       isInverseMode: isInverseMode ?? this.isInverseMode,
-      memoryValue: memoryValue ?? this.memoryValue,
+      lastExactValue: identical(lastExactValue, _sentinel)
+          ? this.lastExactValue
+          : lastExactValue as Rational?,
+      exactAnchors: exactAnchors ?? this.exactAnchors,
+      memoryExactValue: nextMemoryExact,
     );
   }
 }

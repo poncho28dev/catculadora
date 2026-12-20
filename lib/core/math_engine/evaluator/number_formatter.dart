@@ -51,10 +51,26 @@ final class NumberFormatter {
       exponent = dotIndex - firstNonZero - 1;
     }
 
+    var adjustedExponent = exponent;
     const maxSignificant = 10;
-    final significant = digits.length > maxSignificant
-        ? digits.substring(0, maxSignificant)
-        : digits;
+    final String significant;
+    if (digits.length > maxSignificant) {
+      final head = digits.substring(0, maxSignificant);
+      final nextDigit = digits.codeUnitAt(maxSignificant) - 48;
+      if (nextDigit >= 5) {
+        final rounded = (BigInt.parse(head) + BigInt.one).toString();
+        if (rounded.length > maxSignificant) {
+          significant = rounded.substring(0, maxSignificant);
+          adjustedExponent += 1;
+        } else {
+          significant = rounded;
+        }
+      } else {
+        significant = head;
+      }
+    } else {
+      significant = digits;
+    }
 
     final lead = significant[0];
     final fraction = significant.length > 1
@@ -62,7 +78,7 @@ final class NumberFormatter {
         : '';
 
     final sign = isNegative ? '-' : '';
-    return '$sign$lead${fraction}E$exponent';
+    return '$sign$lead${fraction}E$adjustedExponent';
   }
 
   int _firstNonZeroIndex(String text) {

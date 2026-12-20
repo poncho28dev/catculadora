@@ -23,7 +23,10 @@ final class Lexer {
     'sqrt',
   };
 
-  List<Token> tokenize(String input) {
+  List<Token> tokenize(
+    String input, {
+    Set<String> variableNames = const <String>{},
+  }) {
     final tokens = <Token>[];
     var index = 0;
 
@@ -59,7 +62,11 @@ final class Lexer {
       }
 
       if (_isAsciiLetter(char)) {
-        final result = _readIdentifier(input, index);
+        final result = _readIdentifier(
+          input,
+          index,
+          variableNames: variableNames,
+        );
         tokens.add(result.token);
         index = result.nextIndex;
         continue;
@@ -179,7 +186,11 @@ final class Lexer {
     );
   }
 
-  ({Token token, int nextIndex}) _readIdentifier(String input, int start) {
+  ({Token token, int nextIndex}) _readIdentifier(
+    String input,
+    int start, {
+    Set<String> variableNames = const <String>{},
+  }) {
     var index = start;
     while (index < input.length && _isAsciiLetter(input[index])) {
       index++;
@@ -187,6 +198,13 @@ final class Lexer {
 
     final raw = input.substring(start, index);
     final lower = raw.toLowerCase();
+
+    if (variableNames.contains(raw)) {
+      return (
+        token: Token(type: TokenType.constant, lexeme: raw, position: start),
+        nextIndex: index,
+      );
+    }
 
     if (_functions.contains(lower)) {
       return (

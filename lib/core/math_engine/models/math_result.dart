@@ -1,4 +1,5 @@
 import 'package:decimal/decimal.dart';
+import 'package:rational/rational.dart';
 
 import 'math_error.dart';
 
@@ -10,15 +11,18 @@ sealed class MathResult {
   const MathResult();
 }
 
-/// Resultado exitoso con valor decimal exacto y cadena formateada lista para UI.
+/// Resultado exitoso con valor decimal mostrado, valor racional exacto interno
+/// (para operaciones encadenadas sin pérdida de precisión) y cadena formateada.
 final class MathSuccess extends MathResult {
-  const MathSuccess({
+  MathSuccess({
     required this.value,
     required this.formatted,
     required this.isLargeMagnitude,
-  });
+    Rational? exactValue,
+  }) : exactValue = exactValue ?? value.toRational();
 
   final Decimal value;
+  final Rational exactValue;
   final String formatted;
 
   /// Verdadero cuando `|value| >= 1e6` o se muestra en notación científica positiva.
@@ -30,17 +34,19 @@ final class MathSuccess extends MathResult {
     return identical(this, other) ||
         (other is MathSuccess &&
             other.value == value &&
+            other.exactValue == exactValue &&
             other.formatted == formatted &&
             other.isLargeMagnitude == isLargeMagnitude);
   }
 
   @override
-  int get hashCode => Object.hash(value, formatted, isLargeMagnitude);
+  int get hashCode =>
+      Object.hash(value, exactValue, formatted, isLargeMagnitude);
 
   @override
   String toString() =>
-      'MathSuccess(value: $value, formatted: $formatted, '
-      'isLargeMagnitude: $isLargeMagnitude)';
+      'MathSuccess(value: $value, exactValue: $exactValue, '
+      'formatted: $formatted, isLargeMagnitude: $isLargeMagnitude)';
 }
 
 /// Resultado de error controlado con tipo semántico y clave de mensaje.

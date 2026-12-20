@@ -393,5 +393,238 @@ void main() {
         );
       },
     );
+
+    test(
+      'mantiene precisión racional exacta de forma transparente en operaciones encadenadas y memoria',
+      () {
+        final container = createContainer();
+        addTearDown(container.dispose);
+
+        final ctrl = container.read(calculatorControllerProvider.notifier);
+
+        // 1 ÷ 3 = -> × 3 = debe dar exactamente 1 (y vista previa 1).
+        ctrl
+          ..inputDigit('1')
+          ..inputOperator('÷')
+          ..inputDigit('3')
+          ..evaluate();
+        expect(
+          container.read(calculatorControllerProvider).displayResult,
+          '0.333333333333333',
+        );
+        ctrl
+          ..inputOperator('×')
+          ..inputDigit('3');
+        expect(
+          container.read(calculatorControllerProvider).expression,
+          '0.333333333333333×3',
+        );
+        expect(container.read(calculatorControllerProvider).livePreview, '1');
+        ctrl.evaluate();
+        expect(container.read(calculatorControllerProvider).displayResult, '1');
+
+        // 1 ÷ 7 = -> × 7 = debe dar exactamente 1.
+        ctrl
+          ..inputDigit('1')
+          ..inputOperator('÷')
+          ..inputDigit('7')
+          ..evaluate()
+          ..inputOperator('×')
+          ..inputDigit('7')
+          ..evaluate();
+        expect(container.read(calculatorControllerProvider).displayResult, '1');
+
+        // Notación científica grande: (10^12 + 5) = -> − 10^12 = debe dar 5.
+        ctrl
+          ..inputDigit('1')
+          ..inputDigit('0')
+          ..inputOperator('^')
+          ..inputDigit('1')
+          ..inputDigit('2')
+          ..inputOperator('+')
+          ..inputDigit('5')
+          ..evaluate();
+        expect(
+          container.read(calculatorControllerProvider).displayResult,
+          '1E12',
+        );
+        ctrl
+          ..inputOperator('−')
+          ..inputDigit('1')
+          ..inputDigit('0')
+          ..inputOperator('^')
+          ..inputDigit('1')
+          ..inputDigit('2')
+          ..evaluate();
+        expect(container.read(calculatorControllerProvider).displayResult, '5');
+
+        // √(2) = -> x² = debe dar exactamente 2.
+        ctrl
+          ..inputFunction('√')
+          ..inputDigit('2')
+          ..inputParenthesis(')')
+          ..evaluate()
+          ..inputSquare()
+          ..evaluate();
+        expect(container.read(calculatorControllerProvider).displayResult, '2');
+
+        // Memoria exacta: 1 ÷ 3 = -> M+ -> AC -> 3 × MR = -> 1.
+        ctrl
+          ..clearAll()
+          ..inputDigit('1')
+          ..inputOperator('÷')
+          ..inputDigit('3')
+          ..evaluate()
+          ..memoryAdd()
+          ..clearAll()
+          ..inputDigit('3')
+          ..inputOperator('×')
+          ..memoryRecall()
+          ..evaluate();
+        expect(container.read(calculatorControllerProvider).displayResult, '1');
+
+        // Si el usuario borra parte del prefijo anclado, se suelta el ancla y se evalúa literal.
+        ctrl
+          ..clearAll()
+          ..inputDigit('1')
+          ..inputOperator('÷')
+          ..inputDigit('3')
+          ..evaluate()
+          ..inputOperator('×')
+          ..deleteLast() // borra '×' -> queda '0.333333333333333'
+          ..deleteLast() // borra último '3' -> ancla liberada
+          ..inputOperator('×')
+          ..inputDigit('3')
+          ..evaluate();
+        expect(
+          container.read(calculatorControllerProvider).displayResult,
+          '0.99999999999999',
+        );
+      },
+    );
+
+    test(
+      'cuadrado, potencias y factorial de resultados negativos envuelven la base automáticamente',
+      () {
+        final container = createContainer();
+        addTearDown(container.dispose);
+
+        final ctrl = container.read(calculatorControllerProvider.notifier);
+
+        // 3 − 8 = -5 -> x² -> (-5)^2 = 25
+        ctrl
+          ..inputDigit('3')
+          ..inputOperator('−')
+          ..inputDigit('8')
+          ..evaluate();
+        expect(
+          container.read(calculatorControllerProvider).displayResult,
+          '-5',
+        );
+        ctrl.inputSquare();
+        expect(
+          container.read(calculatorControllerProvider).expression,
+          '(-5)^2',
+        );
+        expect(container.read(calculatorControllerProvider).livePreview, '25');
+        ctrl.evaluate();
+        expect(
+          container.read(calculatorControllerProvider).displayResult,
+          '25',
+        );
+
+        // Negativo periódico encadenado: −1 ÷ 3 = -> x² -> × 9 = 1
+        ctrl
+          ..clearAll()
+          ..inputOperator('−')
+          ..inputDigit('1')
+          ..inputOperator('÷')
+          ..inputDigit('3')
+          ..evaluate()
+          ..inputSquare()
+          ..evaluate()
+          ..inputOperator('×')
+          ..inputDigit('9')
+          ..evaluate();
+        expect(container.read(calculatorControllerProvider).displayResult, '1');
+
+        // 3 − 8 = -5 -> x^y 2 = 25 y x^y 0.5 -> domainError
+        ctrl
+          ..inputDigit('3')
+          ..inputOperator('−')
+          ..inputDigit('8')
+          ..evaluate()
+          ..inputOperator('^')
+          ..inputDigit('2')
+          ..evaluate();
+        expect(
+          container.read(calculatorControllerProvider).displayResult,
+          '25',
+        );
+
+        ctrl
+          ..inputDigit('3')
+          ..inputOperator('−')
+          ..inputDigit('8')
+          ..evaluate()
+          ..inputOperator('^')
+          ..inputDigit('0')
+          ..inputDecimal()
+          ..inputDigit('5')
+          ..evaluate();
+        expect(
+          container.read(calculatorControllerProvider).errorType,
+          MathErrorType.domainError,
+        );
+
+        // 3 − 8 = -5 -> ! -> (-5)! -> domainError (no -(5!) = -120)
+        ctrl
+          ..clearAll()
+          ..inputDigit('3')
+          ..inputOperator('−')
+          ..inputDigit('8')
+          ..evaluate()
+          ..inputPostfix('!')
+          ..evaluate();
+        expect(
+          container.read(calculatorControllerProvider).errorType,
+          MathErrorType.domainError,
+        );
+
+        // Literal negativo único escrito a mano: −5 -> x² -> (−5)^2 = 25
+        ctrl
+          ..clearAll()
+          ..inputOperator('−')
+          ..inputDigit('5')
+          ..inputSquare();
+        expect(
+          container.read(calculatorControllerProvider).expression,
+          '(−5)^2',
+        );
+        ctrl.evaluate();
+        expect(
+          container.read(calculatorControllerProvider).displayResult,
+          '25',
+        );
+
+        // Expresión compuesta mantiene precedencia algebraica: 10 − 5 -> x² -> 10−5^2 = -15
+        ctrl
+          ..clearAll()
+          ..inputDigit('1')
+          ..inputDigit('0')
+          ..inputOperator('−')
+          ..inputDigit('5')
+          ..inputSquare();
+        expect(
+          container.read(calculatorControllerProvider).expression,
+          '10−5^2',
+        );
+        ctrl.evaluate();
+        expect(
+          container.read(calculatorControllerProvider).displayResult,
+          '-15',
+        );
+      },
+    );
   });
 }

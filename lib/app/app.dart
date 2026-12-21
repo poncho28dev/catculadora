@@ -9,6 +9,7 @@ import '../core/l10n/l10n.dart';
 import '../core/platform/platform.dart';
 import '../core/theme/theme.dart';
 import '../features/onboarding/onboarding.dart';
+import '../features/pro/presentation/providers/pro_providers.dart';
 import '../features/settings/presentation/providers/settings_providers.dart';
 import 'app_shell.dart';
 
@@ -30,6 +31,14 @@ class _CatculadorAppState extends ConsumerState<CatculadorApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(
+        ref
+            .read(proPurchaseControllerProvider.notifier)
+            .syncOnLifecycle(force: true),
+      );
+    });
   }
 
   @override
@@ -42,6 +51,9 @@ class _CatculadorAppState extends ConsumerState<CatculadorApp>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       unawaited(ref.read(systemDynamicPaletteProvider.notifier).refresh());
+      unawaited(
+        ref.read(proPurchaseControllerProvider.notifier).syncOnLifecycle(),
+      );
     }
   }
 

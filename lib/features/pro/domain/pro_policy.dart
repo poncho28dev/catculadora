@@ -19,6 +19,9 @@ abstract final class ProPolicy {
   /// ID del producto único no consumible en Google Play Console.
   static const String productId = 'catculadora_pro';
 
+  /// Application ID oficial de Android usado para validar recibos locales.
+  static const String androidPackageName = 'com.poncho28dev.catculadora';
+
   /// En la versión gratuita solo está disponible el gato negro; los otros 5
   /// pelajes (Blanco, Naranja, Gris, Siamés y Calicó) se desbloquean en Pro.
   static bool isCatCoatFree(CatAppearance appearance) =>

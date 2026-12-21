@@ -18,6 +18,7 @@ final class ProPurchaseState {
   const ProPurchaseState({
     this.isLoadingProduct = false,
     this.isBusy = false,
+    this.isRestoring = false,
     this.productInfo = const ProProductInfo(
       productId: ProPolicy.productId,
       storeAvailable: false,
@@ -27,12 +28,14 @@ final class ProPurchaseState {
 
   final bool isLoadingProduct;
   final bool isBusy;
+  final bool isRestoring;
   final ProProductInfo productInfo;
   final ProPurchaseEvent? lastEvent;
 
   ProPurchaseState copyWith({
     bool? isLoadingProduct,
     bool? isBusy,
+    bool? isRestoring,
     ProProductInfo? productInfo,
     ProPurchaseEvent? lastEvent,
     bool clearLastEvent = false,
@@ -40,6 +43,7 @@ final class ProPurchaseState {
     return ProPurchaseState(
       isLoadingProduct: isLoadingProduct ?? this.isLoadingProduct,
       isBusy: isBusy ?? this.isBusy,
+      isRestoring: isRestoring ?? this.isRestoring,
       productInfo: productInfo ?? this.productInfo,
       lastEvent: clearLastEvent ? null : (lastEvent ?? this.lastEvent),
     );
@@ -47,7 +51,10 @@ final class ProPurchaseState {
 }
 
 final class ProPurchaseController extends Notifier<ProPurchaseState> {
+  static const Duration _lifecycleSyncCooldown = Duration(seconds: 15);
+
   StreamSubscription<ProPurchaseEvent>? _subscription;
+  DateTime? _lastLifecycleSyncAt;
 
   @override
   ProPurchaseState build() {
@@ -61,27 +68,61 @@ final class ProPurchaseController extends Notifier<ProPurchaseState> {
     return const ProPurchaseState();
   }
 
+  /// Inicializa el listener de Play Billing al arranque y sincroniza compras
+  /// pendientes o reinstaladas de forma silenciosa (100 % segura sin red).
+  Future<void> syncOnLifecycle({bool force = false}) async {
+    final service = ref.read(proBillingServiceProvider);
+    await service.initialize();
+
+    final now = DateTime.now();
+    if (!force &&
+        _lastLifecycleSyncAt != null &&
+        now.difference(_lastLifecycleSyncAt!) < _lifecycleSyncCooldown) {
+      return;
+    }
+    _lastLifecycleSyncAt = now;
+
+    final isPro = ref.read(settingsControllerProvider).isPro;
+    final hasPending = state.lastEvent?.type == ProPurchaseEventType.pending;
+    if (!isPro || hasPending) {
+      await service.restorePurchases(silent: true);
+    }
+  }
+
   Future<void> loadProduct() async {
-    state = state.copyWith(isLoadingProduct: true, clearLastEvent: true);
+    final preservePending =
+        state.lastEvent?.type == ProPurchaseEventType.pending;
+    state = state.copyWith(
+      isLoadingProduct: true,
+      clearLastEvent: !preservePending,
+    );
     final info = await ref.read(proBillingServiceProvider).loadProduct();
     state = state.copyWith(isLoadingProduct: false, productInfo: info);
   }
 
   Future<void> purchasePro() async {
     if (state.isBusy) return;
-    state = state.copyWith(isBusy: true, clearLastEvent: true);
+    state = state.copyWith(
+      isBusy: true,
+      isRestoring: false,
+      clearLastEvent: true,
+    );
     final started = await ref.read(proBillingServiceProvider).buyPro();
-    if (!started) {
-      state = state.copyWith(isBusy: false);
+    if (!started && state.isBusy) {
+      state = state.copyWith(isBusy: false, isRestoring: false);
     }
   }
 
   Future<void> restorePurchases() async {
     if (state.isBusy) return;
-    state = state.copyWith(isBusy: true, clearLastEvent: true);
+    state = state.copyWith(
+      isBusy: true,
+      isRestoring: true,
+      clearLastEvent: true,
+    );
     await ref.read(proBillingServiceProvider).restorePurchases();
-    if (state.isBusy) {
-      state = state.copyWith(isBusy: false);
+    if (state.isBusy || state.isRestoring) {
+      state = state.copyWith(isBusy: false, isRestoring: false);
     }
   }
 
@@ -89,10 +130,9 @@ final class ProPurchaseController extends Notifier<ProPurchaseState> {
     if (event.type == ProPurchaseEventType.unlocked) {
       ref.read(settingsControllerProvider.notifier).setProUnlocked(true);
     }
-    state = state.copyWith(
-      isBusy: event.type == ProPurchaseEventType.pending,
-      lastEvent: event,
-    );
+    // Incluso en estado `pending` liberamos `isBusy` para que el usuario no
+    // quede bloqueado y pueda volver a comprobar/restaurar tras completar el pago.
+    state = state.copyWith(isBusy: false, isRestoring: false, lastEvent: event);
   }
 }
 

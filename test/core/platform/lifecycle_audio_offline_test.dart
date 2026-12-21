@@ -57,6 +57,38 @@ final class _NoopScreenOrientationService implements ScreenOrientationService {
   Future<void> setAllowRotation({required bool allowed}) async {}
 }
 
+final class _RecordingBillingService implements ProBillingService {
+  int initCalls = 0;
+  int silentRestoreCalls = 0;
+
+  @override
+  Stream<ProPurchaseEvent> get events => const Stream<ProPurchaseEvent>.empty();
+
+  @override
+  Future<void> initialize() async {
+    initCalls++;
+  }
+
+  @override
+  Future<ProProductInfo> loadProduct() async => const ProProductInfo(
+    productId: ProPolicy.productId,
+    storeAvailable: false,
+  );
+
+  @override
+  Future<bool> buyPro() async => false;
+
+  @override
+  Future<void> restorePurchases({bool silent = false}) async {
+    if (silent) {
+      silentRestoreCalls++;
+    }
+  }
+
+  @override
+  Future<void> dispose() async {}
+}
+
 void main() {
   group('Ciclo de vida, Audio independiente y Modo sin conexión', () {
     testWidgets(
@@ -64,6 +96,7 @@ void main() {
       (tester) async {
         final fakePaletteService = _FakeSystemPaletteService();
         final soundService = _RecordingSoundService();
+        final billingService = _RecordingBillingService();
 
         await tester.pumpWidget(
           ProviderScope(
@@ -73,6 +106,7 @@ void main() {
               ),
               hapticServiceProvider.overrideWithValue(_NoopHapticService()),
               soundServiceProvider.overrideWithValue(soundService),
+              proBillingServiceProvider.overrideWithValue(billingService),
               screenAwakeServiceProvider.overrideWithValue(
                 _NoopScreenAwakeService(),
               ),
@@ -105,6 +139,8 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(fakePaletteService.loadCalls, greaterThan(callsBefore));
+        expect(billingService.initCalls, greaterThanOrEqualTo(1));
+        expect(billingService.silentRestoreCalls, greaterThanOrEqualTo(1));
         expect(tester.takeException(), isNull);
       },
     );

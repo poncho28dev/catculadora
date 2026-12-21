@@ -261,6 +261,8 @@
   "proPurchaseCancelled": "購入がキャンセルされました。",
   "proPurchaseError": "購入を完了できませんでした。もう一度お試しください。",
   "proPurchaseUnlocked": "完了！Catculadora Pro が解除されました。",
+  "proNothingToRestore": "この Google Play アカウントでは Catculadora Pro の過去の購入が見つかりませんでした。",
+  "proVerificationFailed": "Google Play で購入を確認できませんでした。アカウントを確認してもう一度お試しください。",
   "proFeatureCoatsTitle": "追加の猫カラー5種類",
   "proFeatureCoatsDesc": "黒猫に加えて白・茶トラ・グレー・シャム・三毛を解除できます。",
   "proFeatureMoodsTitle": "猫のリアクション管理",

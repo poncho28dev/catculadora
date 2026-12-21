@@ -261,6 +261,8 @@
   "proPurchaseCancelled": "Compra cancelada.",
   "proPurchaseError": "Não foi possível concluir a compra. Tente novamente.",
   "proPurchaseUnlocked": "Pronto! Catculadora Pro desbloqueado.",
+  "proNothingToRestore": "Nenhuma compra anterior do Catculadora Pro foi encontrada nesta conta do Google Play.",
+  "proVerificationFailed": "Não foi possível verificar sua compra com o Google Play. Verifique sua conta e tente novamente.",
   "proFeatureCoatsTitle": "5 pelagens extras de gato",
   "proFeatureCoatsDesc": "Desbloqueie Branco, Laranja, Cinza, Siamês e Tricolor além do Gato preto.",
   "proFeatureMoodsTitle": "Controle dos estados do gato",

@@ -261,6 +261,8 @@
   "proPurchaseCancelled": "Purchase cancelled.",
   "proPurchaseError": "Could not complete purchase. Please try again.",
   "proPurchaseUnlocked": "Done! Catculadora Pro is unlocked.",
+  "proNothingToRestore": "No previous Catculadora Pro purchases were found for this Google Play account.",
+  "proVerificationFailed": "We couldn't verify your purchase with Google Play. Please check your account and try again.",
   "proFeatureCoatsTitle": "5 extra cat coats",
   "proFeatureCoatsDesc": "Unlock White, Orange, Gray, Siamese, and Calico in addition to the Black cat.",
   "proFeatureMoodsTitle": "Cat mood controls",

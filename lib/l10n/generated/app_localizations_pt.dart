@@ -876,6 +876,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get proPurchaseUnlocked => 'Pronto! Catculadora Pro desbloqueado.';
 
   @override
+  String get proNothingToRestore =>
+      'Nenhuma compra anterior do Catculadora Pro foi encontrada nesta conta do Google Play.';
+
+  @override
+  String get proVerificationFailed =>
+      'Não foi possível verificar sua compra com o Google Play. Verifique sua conta e tente novamente.';
+
+  @override
   String get proFeatureCoatsTitle => '5 pelagens extras de gato';
 
   @override

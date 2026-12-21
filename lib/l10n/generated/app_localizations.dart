@@ -1674,6 +1674,18 @@ abstract class AppLocalizations {
   /// **'¡Listo! Catculadora Pro desbloqueado.'**
   String get proPurchaseUnlocked;
 
+  /// No description provided for @proNothingToRestore.
+  ///
+  /// In es, this message translates to:
+  /// **'No se encontraron compras previas de Catculadora Pro en esta cuenta de Google Play.'**
+  String get proNothingToRestore;
+
+  /// No description provided for @proVerificationFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo verificar tu compra con Google Play. Comprueba tu cuenta e inténtalo de nuevo.'**
+  String get proVerificationFailed;
+
   /// No description provided for @proFeatureCoatsTitle.
   ///
   /// In es, this message translates to:

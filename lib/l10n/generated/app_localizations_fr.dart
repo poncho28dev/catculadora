@@ -884,6 +884,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'C\'est fait ! Catculadora Pro est débloqué.';
 
   @override
+  String get proNothingToRestore =>
+      'Aucun achat précédent de Catculadora Pro n\'a été trouvé pour ce compte Google Play.';
+
+  @override
+  String get proVerificationFailed =>
+      'Impossible de vérifier votre achat auprès de Google Play. Vérifiez votre compte et réessayez.';
+
+  @override
   String get proFeatureCoatsTitle => '5 pelages de chat supplémentaires';
 
   @override

@@ -222,7 +222,7 @@ class _ProUpgradeScreenState extends ConsumerState<ProUpgradeScreen> {
                       onPressed: purchaseState.isBusy
                           ? null
                           : purchaseController.purchasePro,
-                      icon: purchaseState.isBusy
+                      icon: purchaseState.isBusy && !purchaseState.isRestoring
                           ? const SizedBox(
                               width: 18,
                               height: 18,
@@ -240,7 +240,13 @@ class _ProUpgradeScreenState extends ConsumerState<ProUpgradeScreen> {
                       onPressed: purchaseState.isBusy
                           ? null
                           : purchaseController.restorePurchases,
-                      icon: const Icon(Icons.restore_rounded, size: 18),
+                      icon: purchaseState.isRestoring
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.restore_rounded, size: 18),
                       label: Text(l10n.proRestoreButton),
                     ),
                     const SizedBox(height: 10),
@@ -267,6 +273,8 @@ class _ProUpgradeScreenState extends ConsumerState<ProUpgradeScreen> {
       ProPurchaseEventType.unlocked => l10n.proPurchaseUnlocked,
       ProPurchaseEventType.pending => l10n.proPurchasePending,
       ProPurchaseEventType.cancelled => l10n.proPurchaseCancelled,
+      ProPurchaseEventType.nothingToRestore => l10n.proNothingToRestore,
+      ProPurchaseEventType.verificationFailed => l10n.proVerificationFailed,
       ProPurchaseEventType.storeUnavailable => l10n.proStoreUnavailable,
       ProPurchaseEventType.productNotFound => l10n.proProductNotFound,
       ProPurchaseEventType.error => l10n.proPurchaseError,

@@ -840,6 +840,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get proPurchaseUnlocked => '完了！Catculadora Pro が解除されました。';
 
   @override
+  String get proNothingToRestore =>
+      'この Google Play アカウントでは Catculadora Pro の過去の購入が見つかりませんでした。';
+
+  @override
+  String get proVerificationFailed =>
+      'Google Play で購入を確認できませんでした。アカウントを確認してもう一度お試しください。';
+
+  @override
   String get proFeatureCoatsTitle => '追加の猫カラー5種類';
 
   @override

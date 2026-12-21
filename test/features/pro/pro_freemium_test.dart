@@ -49,14 +49,24 @@ final class _NoopScreenOrientationService implements ScreenOrientationService {
 }
 
 final class _FakeProBillingService implements ProBillingService {
+  _FakeProBillingService({this.hasOwnedPurchase = false});
+
   final StreamController<ProPurchaseEvent> _controller =
       StreamController<ProPurchaseEvent>.broadcast();
 
+  bool hasOwnedPurchase;
+  bool initialized = false;
   bool buyCalled = false;
   bool restoreCalled = false;
+  int silentRestoreCalls = 0;
 
   @override
   Stream<ProPurchaseEvent> get events => _controller.stream;
+
+  @override
+  Future<void> initialize() async {
+    initialized = true;
+  }
 
   @override
   Future<ProProductInfo> loadProduct() async {
@@ -70,14 +80,28 @@ final class _FakeProBillingService implements ProBillingService {
   @override
   Future<bool> buyPro() async {
     buyCalled = true;
+    hasOwnedPurchase = true;
     _controller.add(const ProPurchaseEvent(ProPurchaseEventType.unlocked));
     return true;
   }
 
   @override
-  Future<void> restorePurchases() async {
+  Future<void> restorePurchases({bool silent = false}) async {
+    if (silent) {
+      silentRestoreCalls++;
+      if (hasOwnedPurchase) {
+        _controller.add(const ProPurchaseEvent(ProPurchaseEventType.unlocked));
+      }
+      return;
+    }
     restoreCalled = true;
-    _controller.add(const ProPurchaseEvent(ProPurchaseEventType.unlocked));
+    if (hasOwnedPurchase) {
+      _controller.add(const ProPurchaseEvent(ProPurchaseEventType.unlocked));
+    } else {
+      _controller.add(
+        const ProPurchaseEvent(ProPurchaseEventType.nothingToRestore),
+      );
+    }
   }
 
   @override
@@ -374,7 +398,7 @@ void main() {
             featureTourCompleted: true,
           ),
         );
-        final fakeBilling = _FakeProBillingService();
+        final fakeBilling = _FakeProBillingService(hasOwnedPurchase: true);
 
         await tester.pumpWidget(
           ProviderScope(

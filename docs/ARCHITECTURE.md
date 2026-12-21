@@ -50,7 +50,8 @@ catculador/
 │   ├── privacy_policy.html
 │   ├── icon_512x512.png
 │   ├── feature_graphic_1024x500.png
-│   └── capturas/                  # 8 capturas Play Store (01..08)
+│   ├── feature_graphics/          # 5 gráficos de funciones 1024×500 (es, en, pt, fr, ja)
+│   └── capturas/                  # 40 capturas Play Store (8 × 5 idiomas: es, en, pt, fr, ja)
 ├── lib/
 │   ├── main.dart                  # Pre-carga SharedPreferences + SystemDynamicPalette + Edge-to-Edge
 │   ├── app/

@@ -114,8 +114,9 @@ Catculadora stores your history and preferences locally. Delete individual calcu
 ## 4. Activos gráficos incluidos en `store/`
 
 - `store/icon_512x512.png` — Ícono de alta resolución (`512 × 512 px`, PNG 32-bit).
-- `store/feature_graphic_1024x500.png` — Gráfico de funciones actualizado (`1024 × 500 px`, PNG: *Sin anuncios • Cálculo offline*, 6 colores de gato, 5 idiomas, historial ilimitado, temas Claro/Oscuro/Sistema).
-- `store/capturas/` — **8 capturas promocionales de teléfono (`1080 × 1920 px`, 9:16)**:
+- `store/feature_graphic_1024x500.png` — Gráfico de funciones predeterminado en español (`1024 × 500 px`).
+- `store/feature_graphics/` — **5 gráficos de funciones localizados (`1024 × 500 px`)**: `feature_graphic_1024x500_{es,en,pt,fr,ja}.png`.
+- `store/capturas/{es,en,pt,fr,ja}/` — **40 capturas promocionales de teléfono (`1080 × 1920 px`, 9:16; 8 por idioma)** con el gato oficial de la app centrado arriba y pantallas reales traducidas:
   1. `01-clara.png` — Calculadora básica en **Modo Claro** (`0.1 + 0.2 = 0.3` con nota *Cálculo exacto* y botón de nota).
   2. `02-oscura.png` — **Modo Científico** en **Modo Oscuro** (`sin(30) × 80 = 40` con rejilla `3×4` `INV` y botón de nota).
   3. `03-gatos.png` — **Mascota y Color** con los 6 pelajes y el control de los 5 estados emocionales.

@@ -45,7 +45,7 @@
 - **Display Inteligente:**
   - Expresión editable con desplazamiento horizontal fluido y tipografía monoespaciada tabular (`JetBrains Mono`).
   - **Vista previa en vivo:** muestra el resultado parcial exacto en tiempo real mientras la expresión sea evaluable.
-  - **Encadenamiento exacto transparente y seguridad de signos:** al pulsar `=`, el resultado se consolida, se registra en el historial local SQLite conservando su valor `Rational` y su procedencia y permite encadenar la siguiente operación sin pérdida de precisión (`1 ÷ 3 =` → `× 3 = 1`), protege la precisión ante doble `=`, y envuelve automáticamente bases negativas al aplicar `x²`, `x^y` o `!`.
+  - **Encadenamiento exacto transparente y seguridad de signos:** al pulsar `=`, el resultado se consolida, se registra en el historial local SQLite conservando su valor `Rational` y su procedencia (`exact`/`symbolic`/`approximate`) y permite encadenar la siguiente operación sin pérdida de precisión (`1 ÷ 3 =` → `× 3 = 1`, `√(2) =` → `x² = 2`), protege la precisión ante doble `=`, agrupa el último operando en pulsaciones consecutivas de `x²` (incluyendo `sin⁻¹`/`cos⁻¹`/`tan⁻¹`, conservando asociatividad a la derecha en `^` manual) y envuelve automáticamente bases negativas al aplicar `x²`, `x^y` o `!`.
   - **Notas rápidas gratuitas tras `=`:** tras evaluar una operación, aparece un botón discreto en el display para añadir, editar o eliminar una nota breve, que se muestra directamente en el display y se sincroniza con el historial.
   - **Copia rápida:** pulsación prolongada sobre el display para copiar el resultado al portapapeles con confirmación discreta.
 
@@ -65,10 +65,11 @@
 ### 4.3 Historial Persistente Local (`history`)
 
 - Guardado automático en base de datos local SQLite (esquema v5) al evaluar con `=`.
-- Cada entrada almacena: expresión original, resultado formateado, unidad angular (`DEG`/`RAD`), valor `Rational` y su procedencia (`exact_numerator` / `exact_denominator`), **nota opcional gratuita** (`note`) y fecha/hora.
-- **Notas gratuitas bidireccionales:** pueden añadirse, editarse o eliminarse tanto desde el display tras `=` como desde cualquier tarjeta en Historial (`HistoryNoteDialog`), y también son visibles en el panel rápido de historial.
-- **Búsqueda instantánea** por expresión, resultado o nota.
-- **Reutilización directa sin pérdida de precisión:** tocar una entrada inserta su resultado (inyectando el `Rational` exacto si existe) o restaura la expresión en la calculadora.
+- Cada entrada almacena: expresión original (`expression`), resultado formateado (`result`), unidad angular (`angle_unit`: `DEG`/`RAD`), valor `Rational` interno (`exact_numerator` / `exact_denominator`), procedencia matemática (`precision_kind`: `exact`/`symbolic`/`approximate`, más `root_numerator` / `root_denominator` para radicandos simbólicos `±√q`), **nota opcional gratuita** (`note`, hasta 120 grafemas completos con `package:characters`), copia normalizada para búsqueda (`note_search`) y fecha/hora (`created_at`).
+- **Paginación progresiva:** carga en páginas de **50 registros** mediante scroll infinito (sin límite fijo de 500 entradas), con protección contra llamadas concurrentes o lecturas obsoletas.
+- **Notas gratuitas bidireccionales:** pueden añadirse, editarse o eliminarse tanto desde el display tras `=` como desde cualquier tarjeta en Historial (`HistoryNoteDialog`), son visibles en el panel rápido de historial, se desvinculan automáticamente del display al borrar/vaciar el registro y muestran un aviso (`SnackBar`) si falla el guardado.
+- **Búsqueda literal instantánea:** busca en expresión, resultado o nota mediante `instr(...)` (tratando `%` y `_` como caracteres literales) e insensible a mayúsculas/tildes Unicode.
+- **Reutilización directa sin pérdida de precisión:** tocar una entrada inserta su resultado (inyectando el valor `Rational` interno y su procedencia `origin`; las filas migradas previas a v5 se tratan como aproximadas) o restaura la expresión en la calculadora.
 - **Borrado confiable y privado:** eliminar una entrada individual o vaciar todo el historial con confirmación; las lecturas en curso nunca restauran datos ya eliminados.
 
 ### 4.4 Onboarding y Guías Interactivas (`onboarding`)
@@ -91,7 +92,7 @@ Además incluye accesos directos para volver a ver la guía de bienvenida, repet
 
 - **Incluido gratis:** calculadora Básica y Científica completa (`Rational`/`Decimal` + `INV`), paréntesis `( )`, memoria (`MC/MR/M+/M−`), **Gato negro**, temas Claro/Oscuro/Sistema (Material You), 5 idiomas con selector manual, rotación de pantalla, Modo Profesional, sonido clásico de teclas y sonido del gato independientes, **historial local ilimitado con búsqueda y notas gratuitas** y todas las guías interactivas.
 - **Vista previa interactiva antes de comprar:** las 5 funciones Pro pueden probarse en vivo dentro de Ajustes mediante un banner contextual (`ProPreviewBanner`) antes de confirmar la compra.
-- **Desbloqueado para siempre con Catculadora Pro (pago único vitalicio vía Google Play Billing, con validación local offline de recibos, confirmación `BillingResponse.ok`, sincronización al iniciar/reanudar, caché offline local y botón Restaurar compras):**
+- **Desbloqueado para siempre con Catculadora Pro (pago único vitalicio vía Google Play Billing, con validación local offline de recibos, confirmación `BillingResponse.ok`, sincronización al iniciar/reanudar, caché offline local, botón Restaurar compras e insignia `PRO` desbloqueada junto a la marca bicolor `Cat`+`culadora` en cabecera):**
   1. **5 pelajes extra:** `Blanco`, `Naranja`, `Gris`, `Siamés` y `Calicó`.
   2. **Control de estados del gato** (activar/desactivar estados reactivos individualmente o en conjunto).
   3. **Estilos personalizables de sonido de teclas:** `Suave`, `Mecánico` y `Marimba` (además de `Clásico`), 100 % offline.

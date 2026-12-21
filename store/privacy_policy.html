@@ -10,7 +10,9 @@
       --surface: #FFE9CC;
       --text: #2D241E;
       --muted: #6A584C;
-      --accent: #E99B4D;
+      --accent: #8A4B0E;
+      --badge-bg: #E99B4D;
+      --badge-fg: #2D241E;
       --border: #E5C8A6;
     }
     @media (prefers-color-scheme: dark) {
@@ -19,7 +21,9 @@
         --surface: #23212D;
         --text: #F4F0FF;
         --muted: #B9B0CF;
-        --accent: #9674CC;
+        --accent: #C2A8F5;
+        --badge-bg: #C2A8F5;
+        --badge-fg: #16151C;
         --border: #363246;
       }
     }
@@ -58,8 +62,8 @@
     }
     .badge {
       display: inline-block;
-      background: var(--accent);
-      color: #1A1412;
+      background: var(--badge-bg);
+      color: var(--badge-fg);
       font-weight: 700;
       font-size: 0.82rem;
       padding: 4px 12px;
@@ -90,12 +94,14 @@
     No incluye publicidad, rastreadores ni servicios de análisis de uso.</p>
     <ul>
       <li>Para que puedas buscar y reutilizar cálculos, el historial guarda la operación,
-      el resultado (y su valor exacto), las notas opcionales que añadas, la unidad angular
-      y la fecha y hora en una base de datos local.</li>
+      el resultado (junto con los datos de precisión necesarios para reutilizarlo),
+      las notas opcionales que añadas (y una copia normalizada para la búsqueda local),
+      la unidad angular y la fecha y hora en una base de datos local.</li>
       <li>Para recordar tus elecciones, la aplicación conserva tus ajustes de apariencia,
       idioma, mascota y sus estados, modo profesional, formato numérico, unidad angular,
       sonido de teclas, estilo de sonido de teclas, sonido del gato, vibración, pantalla
-      encendida, rotación, estado de la bienvenida y el estado local de Catculadora Pro.</li>
+      encendida, rotación, estado de la bienvenida y del recorrido de funciones, y el
+      estado local de Catculadora Pro.</li>
     </ul>
     <p>Estos datos se guardan en el espacio privado que Android asigna a la aplicación.
     No hay un plazo de borrado automático. El historial permanece hasta que lo elimines
@@ -103,9 +109,11 @@
 
     <h2>Cómo borrar tus datos</h2>
     <p>En <strong>Historial</strong> puedes eliminar una operación o seleccionar
-    <strong>Vaciar historial</strong> y confirmar. El borrado incluye las operaciones
-    que no coinciden con la búsqueda. Para limpiar el cálculo que sigue en pantalla,
-    pulsa <strong>AC</strong>.</p>
+    <strong>Vaciar historial</strong> y confirmar. También puedes editar o quitar una
+    nota en cualquier momento desde la pantalla principal tras pulsar <strong>=</strong>
+    o desde su tarjeta en Historial; al borrar una operación se elimina también su nota
+    y su copia de búsqueda. El borrado incluye las operaciones que no coinciden con la
+    búsqueda. Para limpiar el cálculo que sigue en pantalla, pulsa <strong>AC</strong>.</p>
     <p>Para quitar el historial y las preferencias, abre <strong>Ajustes de Android →
     Aplicaciones → Catculadora → Almacenamiento → Borrar datos</strong> o desinstala
     la aplicación. Los nombres de los menús pueden variar según el dispositivo.</p>
@@ -137,6 +145,11 @@
     <p>Para comprobar y gestionar la compra, Catculadora consulta Google Play y procesa
     en tu dispositivo el identificador del producto, el token de compra y el estado
     de la transacción. La aplicación no envía estos datos a servidores del desarrollador.</p>
+    <p>Al iniciar Catculadora o volver a utilizarla después de haber estado en segundo
+    plano, la aplicación puede consultar automáticamente Google Play para comprobar
+    compras existentes, recuperar compras pendientes o restaurar funciones Pro. Estas
+    comprobaciones no incluyen tus operaciones, resultados, notas, historial ni
+    preferencias. Las funciones de cálculo pueden utilizarse sin conexión.</p>
     <p>Una vez confirmada la compra, Catculadora guarda en tu dispositivo un indicador
     de que Pro está activo. Así puedes usar las funciones Pro sin conexión.</p>
     <p>Si desinstalas la aplicación, borras sus datos o cambias de dispositivo, puedes

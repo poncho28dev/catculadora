@@ -3,8 +3,13 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_android/billing_client_wrappers.dart';
+import 'package:in_app_purchase_android/in_app_purchase_android.dart';
+import 'package:in_app_purchase_platform_interface/in_app_purchase_platform_interface.dart'
+    show InAppPurchasePlatform;
 
 import '../domain/pro_policy.dart';
+import 'play_entitlement.dart';
 
 /// Metadatos del producto único **Catculadora Pro** consultados en Google Play.
 final class ProProductInfo {
@@ -23,6 +28,7 @@ final class ProProductInfo {
 
 enum ProPurchaseEventType {
   unlocked,
+  revoked,
   pending,
   cancelled,
   nothingToRestore,
@@ -75,11 +81,33 @@ abstract interface class ProBillingService {
 final class PlayBillingProService implements ProBillingService {
   PlayBillingProService({
     InAppPurchase? iap,
+    this.confirmPurchase,
+    PlayEntitlement? verifier,
     Duration restoreSettleDuration = const Duration(milliseconds: 1500),
     Duration acknowledgeRetryDelay = const Duration(milliseconds: 300),
-  }) : _iap = iap,
+  }) : _verifier =
+           verifier ??
+           (PlayEntitlement.endpoint.isEmpty ? null : PlayEntitlement()),
+       _iap = iap,
        _restoreSettleDuration = restoreSettleDuration,
        _acknowledgeRetryDelay = acknowledgeRetryDelay;
+
+  final Future<BillingResponse> Function(PurchaseDetails)? confirmPurchase;
+  final PlayEntitlement? _verifier;
+  int _generation = 0;
+  Future<void> _refreshAccess() async {
+    final verifier = _verifier;
+    if (verifier == null) return;
+    final generation = _generation;
+    final token = await verifier.current();
+    if (token == null) return;
+    if (await verifier.check(token) == PlayDecision.revoked &&
+        generation == _generation &&
+        await verifier.current() == token &&
+        generation == _generation) {
+      _emit(const ProPurchaseEvent(ProPurchaseEventType.revoked));
+    }
+  }
 
   final InAppPurchase? _iap;
   final Duration _restoreSettleDuration;
@@ -114,62 +142,46 @@ final class PlayBillingProService implements ProBillingService {
 
     final source = purchase.verificationData.source.trim().toLowerCase();
     final localData = purchase.verificationData.localVerificationData.trim();
-    final expectsJsonReceipt =
-        source == 'google_play' || localData.startsWith('{');
-
-    if (expectsJsonReceipt) {
-      if (localData.isEmpty) {
-        return const ProPurchaseVerification.invalid('missing_local_receipt');
-      }
-
-      final Object? decoded;
-      try {
-        decoded = jsonDecode(localData);
-      } on FormatException {
-        return const ProPurchaseVerification.invalid('malformed_receipt_json');
-      }
-
-      if (decoded is! Map<String, dynamic>) {
-        return const ProPurchaseVerification.invalid('malformed_receipt_json');
-      }
-
-      final packageName = decoded['packageName'];
-      if (packageName is String &&
-          packageName.trim() != ProPolicy.androidPackageName) {
-        return const ProPurchaseVerification.invalid('package_name_mismatch');
-      }
-
-      final singleProductId = decoded['productId'];
-      if (singleProductId is String &&
-          singleProductId.trim() != ProPolicy.productId) {
-        return const ProPurchaseVerification.invalid(
-          'receipt_product_mismatch',
-        );
-      }
-
-      final productIds = decoded['productIds'];
-      if (productIds is List<Object?> &&
-          !productIds.contains(ProPolicy.productId)) {
-        return const ProPurchaseVerification.invalid(
-          'receipt_product_mismatch',
-        );
-      }
-
-      final receiptToken = decoded['purchaseToken'];
-      if (receiptToken is String &&
-          (receiptToken.trim().isEmpty || receiptToken.trim() != serverToken)) {
-        return const ProPurchaseVerification.invalid('purchase_token_mismatch');
-      }
-
-      // En Google Play Billing JSON: 0 = PURCHASED, 1 = CANCELED, 2 = PENDING.
-      final purchaseState = decoded['purchaseState'];
-      if (purchaseState is int && purchaseState != 0) {
-        return const ProPurchaseVerification.invalid(
-          'purchase_not_completed_state',
-        );
-      }
+    if (source != 'google_play' || localData.isEmpty) {
+      return const ProPurchaseVerification.invalid('missing_local_receipt');
     }
-
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(localData);
+    } on FormatException {
+      return const ProPurchaseVerification.invalid('malformed_receipt_json');
+    }
+    if (decoded is! Map<String, dynamic>) {
+      return const ProPurchaseVerification.invalid('malformed_receipt_json');
+    }
+    if (decoded['packageName'] != ProPolicy.androidPackageName) {
+      return const ProPurchaseVerification.invalid('package_name_mismatch');
+    }
+    final ids = decoded['productIds'];
+    if ((!decoded.containsKey('productId') &&
+            !decoded.containsKey('productIds')) ||
+        (decoded.containsKey('productId') &&
+            decoded['productId'] != ProPolicy.productId) ||
+        (decoded.containsKey('productIds') &&
+            (ids is! List ||
+                ids.length != 1 ||
+                ids.single != ProPolicy.productId))) {
+      return const ProPurchaseVerification.invalid('receipt_product_mismatch');
+    }
+    if (decoded['purchaseToken'] != serverToken) {
+      return const ProPurchaseVerification.invalid('purchase_token_mismatch');
+    }
+    if (decoded['purchaseState'] is! int ||
+        decoded['purchaseState'] != 0 ||
+        (purchase.status != PurchaseStatus.purchased &&
+            purchase.status != PurchaseStatus.restored) ||
+        (purchase is GooglePlayPurchaseDetails &&
+            purchase.billingClientPurchase.purchaseState !=
+                PurchaseStateWrapper.purchased)) {
+      return const ProPurchaseVerification.invalid(
+        'purchase_not_completed_state',
+      );
+    }
     return const ProPurchaseVerification.valid();
   }
 
@@ -184,7 +196,12 @@ final class PlayBillingProService implements ProBillingService {
     try {
       _purchaseSubscription = _client.purchaseStream.listen(
         (purchases) {
-          unawaited(_onPurchaseUpdates(purchases));
+          unawaited(
+            _onPurchaseUpdates(purchases).catchError((Object error) {
+              _completeManualRestore(matched: true);
+              _emit(const ProPurchaseEvent(ProPurchaseEventType.error));
+            }),
+          );
         },
         onError: (Object error) {
           _completeManualRestore(matched: true);
@@ -304,6 +321,7 @@ final class PlayBillingProService implements ProBillingService {
   Future<void> restorePurchases({bool silent = false}) async {
     _ensurePurchaseStreamListening();
     try {
+      if (silent) await _refreshAccess();
       final available = await _client.isAvailable();
       if (!available) {
         if (!silent) {
@@ -379,6 +397,24 @@ final class PlayBillingProService implements ProBillingService {
             continue;
           }
 
+          final verifier = _verifier;
+          final token = purchase.verificationData.serverVerificationData;
+          if (verifier != null) {
+            final decision = await verifier.check(token);
+            if (decision != PlayDecision.active) {
+              if (decision == PlayDecision.revoked &&
+                  await verifier.current() == token) {
+                _emit(const ProPurchaseEvent(ProPurchaseEventType.revoked));
+              } else {
+                _emit(
+                  const ProPurchaseEvent(
+                    ProPurchaseEventType.verificationFailed,
+                  ),
+                );
+              }
+              continue;
+            }
+          }
           if (purchase.pendingCompletePurchase) {
             final acknowledged = await _acknowledgeWithRetry(purchase);
             if (!acknowledged) {
@@ -392,14 +428,14 @@ final class PlayBillingProService implements ProBillingService {
             }
           }
 
+          _generation++;
+          await verifier?.remember(token);
           _emit(const ProPurchaseEvent(ProPurchaseEventType.unlocked));
 
         case PurchaseStatus.canceled:
-          await _finishNonGrantedPurchase(purchase);
           _emit(const ProPurchaseEvent(ProPurchaseEventType.cancelled));
 
         case PurchaseStatus.error:
-          await _finishNonGrantedPurchase(purchase);
           if (_isItemAlreadyOwnedError(purchase.error) &&
               !_autoRestoringFromAlreadyOwned) {
             _autoRestoringFromAlreadyOwned = true;
@@ -423,26 +459,28 @@ final class PlayBillingProService implements ProBillingService {
   Future<bool> _acknowledgeWithRetry(PurchaseDetails purchase) async {
     for (var attempt = 0; attempt < 2; attempt++) {
       try {
-        await _client.completePurchase(purchase);
-        return true;
-      } catch (_) {
-        if (attempt == 0 && !_disposed) {
-          await Future<void>.delayed(_acknowledgeRetryDelay);
+        final confirm = confirmPurchase;
+        if (confirm != null) {
+          if (await confirm(purchase) == BillingResponse.ok) return true;
+        } else if (purchase is GooglePlayPurchaseDetails) {
+          final platform = InAppPurchasePlatform.instance;
+          if (platform is! InAppPurchaseAndroidPlatform) return false;
+          final result = await platform.completePurchase(purchase);
+          if (result.responseCode == BillingResponse.ok) return true;
+        } else if (_iap != null) {
+          await _client.completePurchase(purchase);
+          return true;
+        } else {
+          return false;
         }
+      } catch (_) {
+        // También reintentamos errores de transporte.
+      }
+      if (attempt == 0 && !_disposed) {
+        await Future<void>.delayed(_acknowledgeRetryDelay);
       }
     }
     return false;
-  }
-
-  Future<void> _finishNonGrantedPurchase(PurchaseDetails purchase) async {
-    if (!purchase.pendingCompletePurchase) {
-      return;
-    }
-    try {
-      await _client.completePurchase(purchase);
-    } catch (_) {
-      // Cierre seguro para transacciones canceladas o con error.
-    }
   }
 
   bool _isItemAlreadyOwnedError(IAPError? error) {

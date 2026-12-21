@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:catculador/features/pro/data/play_entitlement.dart';
 import 'package:catculador/features/pro/pro.dart';
 import 'package:catculador/features/settings/data/settings_repository_impl.dart';
 import 'package:catculador/features/settings/domain/entities/app_settings.dart';
@@ -8,6 +9,8 @@ import 'package:catculador/features/settings/presentation/providers/settings_pro
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_android/billing_client_wrappers.dart'
+    show BillingResponse;
 
 final class _FakeInAppPurchase implements InAppPurchase {
   final StreamController<List<PurchaseDetails>> purchaseController =
@@ -120,7 +123,105 @@ PurchaseDetails _buildGooglePlayPurchase({
   return details;
 }
 
+class _Verifier implements PlayEntitlement {
+  String? token;
+  PlayDecision answer = PlayDecision.active;
+  @override
+  Future<void> remember(String value) async {
+    token = value;
+  }
+
+  @override
+  Future<String?> current() async => token;
+  @override
+  Future<PlayDecision> check(String value) async => answer;
+}
+
 void main() {
+  test('rechaza campos ausentes y tipos incorrectos', () {
+    final valid =
+        jsonDecode(
+              _buildGooglePlayPurchase().verificationData.localVerificationData,
+            )
+            as Map<String, dynamic>;
+    for (final key in valid.keys) {
+      for (final data in [
+        Map.of(valid)..remove(key),
+        {...valid, key: false},
+      ]) {
+        expect(
+          PlayBillingProService.validatePurchase(
+            _buildGooglePlayPurchase(rawLocalDataOverride: jsonEncode(data)),
+          ).isValid,
+          isFalse,
+        );
+      }
+    }
+  });
+  test('respuesta de error sin excepción y reintento tras reiniciar', () async {
+    final iap = _FakeInAppPurchase()
+      ..onRestore = () => [_buildGooglePlayPurchase()];
+    addTearDown(iap.dispose);
+    for (final code in [BillingResponse.error, BillingResponse.ok]) {
+      var attempts = 0;
+      final service = PlayBillingProService(
+        iap: iap,
+        acknowledgeRetryDelay: Duration.zero,
+        confirmPurchase: (p) async {
+          attempts++;
+          return code;
+        },
+      );
+      final event = service.events.first;
+      await service.restorePurchases(silent: true);
+      expect(
+        (await event).type,
+        code == BillingResponse.ok
+            ? ProPurchaseEventType.unlocked
+            : ProPurchaseEventType.error,
+      );
+      expect(attempts, code == BillingResponse.ok ? 1 : 2);
+      await service.dispose();
+    }
+  });
+  test(
+    'conserva Pro offline y retira solo una revocación verificada',
+    () async {
+      final iap = _FakeInAppPurchase()
+        ..onRestore = () => [_buildGooglePlayPurchase()];
+      final verifier = _Verifier();
+      final service = PlayBillingProService(iap: iap, verifier: verifier);
+      final container = ProviderContainer(
+        overrides: [
+          proBillingServiceProvider.overrideWithValue(service),
+          settingsRepositoryProvider.overrideWithValue(
+            InMemorySettingsRepository(initial: const AppSettings()),
+          ),
+        ],
+      );
+      addTearDown(() async {
+        container.dispose();
+        await service.dispose();
+        await iap.dispose();
+      });
+      final ctrl = container.read(proPurchaseControllerProvider.notifier);
+      final granted = service.events.first;
+      await ctrl.syncOnLifecycle(force: true);
+      await granted;
+      expect(container.read(settingsControllerProvider).isPro, isTrue);
+      iap
+        ..available = false
+        ..onRestore = null;
+      verifier.answer = PlayDecision.unknown;
+      await ctrl.syncOnLifecycle(force: true);
+      expect(container.read(settingsControllerProvider).isPro, isTrue);
+      verifier.answer = PlayDecision.revoked;
+      final revoked = service.events.first;
+      await ctrl.syncOnLifecycle(force: true);
+      expect((await revoked).type, ProPurchaseEventType.revoked);
+      expect(container.read(settingsControllerProvider).isPro, isFalse);
+    },
+  );
   group('PlayBillingProService: validación offline, acknowledge y restauración', () {
     test(
       'valida recibo de Google Play, confirma completePurchase antes de desbloquear y reintenta fallos transitorios',

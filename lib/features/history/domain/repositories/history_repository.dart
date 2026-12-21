@@ -1,3 +1,4 @@
+import 'package:rational/rational.dart';
 import '../entities/history_entry.dart';
 
 /// Contrato de persistencia local para el historial con búsqueda y reutilización.
@@ -7,6 +8,7 @@ abstract interface class HistoryRepository {
     required String expression,
     required String result,
     required String angleUnitCode,
+    Rational? exactValue,
   });
   Future<void> deleteEntry(int id);
   Future<void> clearAll();

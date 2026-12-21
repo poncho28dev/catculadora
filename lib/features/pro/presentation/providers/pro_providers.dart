@@ -82,11 +82,8 @@ final class ProPurchaseController extends Notifier<ProPurchaseState> {
     }
     _lastLifecycleSyncAt = now;
 
-    final isPro = ref.read(settingsControllerProvider).isPro;
-    final hasPending = state.lastEvent?.type == ProPurchaseEventType.pending;
-    if (!isPro || hasPending) {
-      await service.restorePurchases(silent: true);
-    }
+    // Play vuelve a entregar compras sin confirmar tras reiniciar.
+    await service.restorePurchases(silent: true);
   }
 
   Future<void> loadProduct() async {
@@ -127,7 +124,9 @@ final class ProPurchaseController extends Notifier<ProPurchaseState> {
   }
 
   void _handleEvent(ProPurchaseEvent event) {
-    if (event.type == ProPurchaseEventType.unlocked) {
+    if (event.type == ProPurchaseEventType.revoked) {
+      ref.read(settingsControllerProvider.notifier).setProUnlocked(false);
+    } else if (event.type == ProPurchaseEventType.unlocked) {
       ref.read(settingsControllerProvider.notifier).setProUnlocked(true);
     }
     // Incluso en estado `pending` liberamos `isBusy` para que el usuario no

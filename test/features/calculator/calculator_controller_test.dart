@@ -395,6 +395,42 @@ void main() {
     );
 
     test(
+      'doble igual e historial conservan fracciones y notación científica',
+      () async {
+        final container = createContainer();
+        addTearDown(container.dispose);
+        final ctrl = container.read(calculatorControllerProvider.notifier);
+        for (final pair in [
+          ('1÷3', '×3', '1'),
+          ('1000000000005', '−1000000000000', '5'),
+        ]) {
+          ctrl
+            ..reuseExpression(pair.$1)
+            ..evaluate()
+            ..evaluate();
+          final entry =
+              (await container.read(historyRepositoryProvider).getEntries())
+                  .first;
+          expect(entry.exactValue, isNotNull);
+          expect(
+            container.read(calculatorControllerProvider).lastExactValue,
+            entry.exactValue,
+          );
+          ctrl
+            ..reuseResult(entry.result, exactValue: entry.exactValue)
+            ..inputOperator(pair.$2[0]);
+          for (final digit in pair.$2.substring(1).split('')) {
+            ctrl.inputDigit(digit);
+          }
+          ctrl.evaluate();
+          expect(
+            container.read(calculatorControllerProvider).displayResult,
+            pair.$3,
+          );
+        }
+      },
+    );
+    test(
       'mantiene precisión racional exacta de forma transparente en operaciones encadenadas y memoria',
       () {
         final container = createContainer();

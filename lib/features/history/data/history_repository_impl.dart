@@ -1,3 +1,4 @@
+import 'package:rational/rational.dart';
 import '../../../core/math_engine/models/angle_unit.dart';
 import '../domain/entities/history_entry.dart';
 import '../domain/repositories/history_repository.dart';
@@ -26,11 +27,13 @@ final class InMemoryHistoryRepository implements HistoryRepository {
     required String expression,
     required String result,
     required String angleUnitCode,
+    Rational? exactValue,
   }) async {
     final entry = HistoryEntry(
       id: _nextId++,
       expression: expression,
       result: result,
+      exactValue: exactValue,
       angleUnit: _parseAngleUnit(angleUnitCode),
       createdAt: DateTime.now(),
     );
@@ -82,6 +85,7 @@ final class SqliteHistoryRepository implements HistoryRepository {
     required String expression,
     required String result,
     required String angleUnitCode,
+    Rational? exactValue,
   }) async {
     final db = await _database.database;
     final now = DateTime.now();
@@ -89,6 +93,8 @@ final class SqliteHistoryRepository implements HistoryRepository {
     final id = await db.insert(HistoryDatabase.tableName, <String, Object?>{
       'expression': expression,
       'result': result,
+      'exact_numerator': exactValue?.numerator.toString(),
+      'exact_denominator': exactValue?.denominator.toString(),
       'angle_unit': angleUnitCode,
       'created_at': now.millisecondsSinceEpoch,
     });
@@ -97,6 +103,7 @@ final class SqliteHistoryRepository implements HistoryRepository {
       id: id,
       expression: expression,
       result: result,
+      exactValue: exactValue,
       angleUnit: _parseAngleUnit(angleUnitCode),
       createdAt: now,
     );
@@ -119,7 +126,12 @@ final class SqliteHistoryRepository implements HistoryRepository {
   }
 
   HistoryEntry _fromMap(Map<String, Object?> map) {
+    final n = BigInt.tryParse(map['exact_numerator'] as String? ?? '');
+    final d = BigInt.tryParse(map['exact_denominator'] as String? ?? '');
     return HistoryEntry(
+      exactValue: n != null && d != null && d > BigInt.zero
+          ? Rational(n, d)
+          : null,
       id: map['id']! as int,
       expression: map['expression']! as String,
       result: map['result']! as String,

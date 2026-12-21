@@ -89,7 +89,10 @@ class QuickHistoryPanel extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(12),
                       onTap: () => ref
                           .read(calculatorControllerProvider.notifier)
-                          .reuseResult(item.result),
+                          .reuseResult(
+                            item.result,
+                            exactValue: item.exactValue,
+                          ),
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(minHeight: 48),
                         child: Padding(

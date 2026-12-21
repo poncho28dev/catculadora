@@ -9,6 +9,7 @@ import 'package:catculador/features/history/presentation/providers/history_provi
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rational/rational.dart';
 
 class _DelayedRepository extends Fake implements HistoryRepository {
   final data = InMemoryHistoryRepository();
@@ -23,9 +24,11 @@ class _DelayedRepository extends Fake implements HistoryRepository {
     required String expression,
     required String result,
     required String angleUnitCode,
+    Rational? exactValue,
   }) => data.saveEntry(
     expression: expression,
     result: result,
+    exactValue: exactValue,
     angleUnitCode: angleUnitCode,
   );
 

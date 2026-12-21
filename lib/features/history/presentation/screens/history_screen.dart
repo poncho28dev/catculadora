@@ -206,7 +206,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   }
 
   void _reuseResult(HistoryEntry entry) {
-    ref.read(calculatorControllerProvider.notifier).reuseResult(entry.result);
+    ref
+        .read(calculatorControllerProvider.notifier)
+        .reuseResult(entry.result, exactValue: entry.exactValue);
     if (widget.onEntryReused != null) {
       widget.onEntryReused!();
     } else if (Navigator.of(context).canPop()) {

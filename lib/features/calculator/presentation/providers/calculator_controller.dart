@@ -333,6 +333,13 @@ final class CalculatorController extends Notifier<CalculatorState> {
   }
 
   void evaluate() {
+    if (state.justEvaluated &&
+        state.lastExactValue != null &&
+        !state.hasError) {
+      _triggerFeedback(CatHapticType.equalsOrClear, CatSoundEffect.keyTap);
+      _notifyUserInteracted();
+      return;
+    }
     if (state.expression.trim().isEmpty) {
       _triggerFeedback(CatHapticType.equalsOrClear, CatSoundEffect.keyTap);
       _notifyUserInteracted();
@@ -375,6 +382,7 @@ final class CalculatorController extends Notifier<CalculatorState> {
               .addEntry(
                 expression: evaluatedExpression,
                 result: formatted,
+                exactValue: exactValue,
                 angleUnit: evaluatedAngle,
               ),
         );
@@ -467,7 +475,7 @@ final class CalculatorController extends Notifier<CalculatorState> {
     }
   }
 
-  void reuseResult(String result) {
+  void reuseResult(String result, {Rational? exactValue}) {
     _triggerFeedback(CatHapticType.digit, CatSoundEffect.keyTap);
     _notifyUserInteracted();
     final reset = state.justEvaluated || state.hasError;
@@ -478,7 +486,18 @@ final class CalculatorController extends Notifier<CalculatorState> {
         base.isNotEmpty &&
         _binaryOperators.contains(base[base.length - 1]);
     final inserted = wrapNegative ? '($result)' : result;
-    _updateExpression('$base$inserted', anchors: anchors);
+    _updateExpression(
+      '$base$inserted',
+      anchors: [
+        ...anchors,
+        if (exactValue != null)
+          ExactValueAnchor(
+            start: base.length + (wrapNegative ? 1 : 0),
+            text: result,
+            value: exactValue,
+          ),
+      ],
+    );
   }
 
   void reuseExpression(String expression) {

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rational/rational.dart';
 
 import '../../../../core/math_engine/models/angle_unit.dart';
 import '../../data/history_repository_impl.dart';
@@ -40,11 +41,13 @@ final class HistoryController extends AsyncNotifier<List<HistoryEntry>> {
     required String expression,
     required String result,
     required AngleUnit angleUnit,
+    Rational? exactValue,
   }) async {
     final repository = ref.read(historyRepositoryProvider);
     await repository.saveEntry(
       expression: expression,
       result: result,
+      exactValue: exactValue,
       angleUnitCode: angleUnit.name,
     );
     await _reload();

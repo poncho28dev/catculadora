@@ -273,6 +273,7 @@ class _ProUpgradeScreenState extends ConsumerState<ProUpgradeScreen> {
       ProPurchaseEventType.unlocked => l10n.proPurchaseUnlocked,
       ProPurchaseEventType.pending => l10n.proPurchasePending,
       ProPurchaseEventType.cancelled => l10n.proPurchaseCancelled,
+      ProPurchaseEventType.revoked ||
       ProPurchaseEventType.nothingToRestore => l10n.proNothingToRestore,
       ProPurchaseEventType.verificationFailed => l10n.proVerificationFailed,
       ProPurchaseEventType.storeUnavailable => l10n.proStoreUnavailable,

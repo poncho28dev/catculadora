@@ -61,7 +61,7 @@ catculador/
 │   │   ├── math_engine/           # 100 % Dart puro (0 imports de Flutter)
 │   │   │   ├── math_engine.dart
 │   │   │   ├── math_engine_service.dart
-│   │   │   ├── models/            # angle_unit, math_error, math_result, token
+│   │   │   ├── models/            # angle_unit, math_error, math_precision, math_result, token
 │   │   │   ├── parser/            # input_normalizer, lexer, implicit_multiplication_pass, ast_node, recursive_descent_parser
 │   │   │   └── evaluator/         # ast_evaluator (Rational + Decimal), number_formatter
 │   │   ├── platform/
@@ -114,10 +114,10 @@ catculador/
 │       ├── history/
 │       │   ├── history.dart
 │       │   ├── domain/
-│       │   │   ├── entities/      # history_entry (expresión, resultado, Rational exacto, nota)
+│       │   │   ├── entities/      # history_entry (expresión, resultado, Rational, procedencia, nota)
 │       │   │   └── repositories/  # history_repository
 │       │   ├── data/
-│       │   │   ├── history_database.dart # SQLite local v4 (sqflite: exact_numerator/denominator, note)
+│       │   │   ├── history_database.dart # SQLite local v5 (exact_*, precision_kind, root_*, note, note_search)
 │       │   │   └── history_repository_impl.dart
 │       │   └── presentation/
 │       │       ├── providers/     # history_providers (protección anti-lecturas obsoletas)
@@ -152,12 +152,12 @@ catculador/
 │               └── screens/       # settings_screen + 4 subpantallas dedicadas
 │                                  # (cat_companion, appearance, audio_haptics, calculation)
 │   ├── l10n/                      # Archivos ARB (es, en, pt, fr, ja) y clases generadas
-└── test/                          # 23 archivos de pruebas (143 tests totales)
+└── test/                          # 25 archivos de pruebas (152 tests totales)
     ├── widget_test.dart
     ├── core/
     │   ├── a11y/                  # a11y_guidelines_test (meetsGuideline WCAG + TextScaler 2.0x)
     │   ├── l10n/                  # localization_test
-    │   ├── math_engine/           # math_engine_service_test
+    │   ├── math_engine/           # math_engine_service_test, precision_test, numerical_limits_test
     │   ├── platform/              # lifecycle_audio_offline_test, offline_audio_assets_test, sound_service_test
     │   ├── responsive/            # window_metrics_test
     │   └── theme/                 # offline_font_assets_test, theme_inverse_contrast_test
@@ -216,7 +216,7 @@ sequenceDiagram
 | Dato | Tecnología | Motivo |
 | :--- | :--- | :--- |
 | Preferencias (`tema`, `idioma`, `pelaje del gato`, `estados desactivados`, `modo profesional`, `rotación`, `pantalla encendida`, `sonido teclas`, `estilo teclas`, `sonido gato`, `háptica`, `DEG/RAD`, `formato numérico`, `onboarding`, `tour`, `estado local Pro`) | `shared_preferences` | Lectura instantánea en el arranque sin parpadeo visual y acceso offline al estado de Catculadora Pro. |
-| Historial de cálculos v4 (expresión, resultado, `DEG/RAD`, `exact_numerator`/`exact_denominator`, `note`, `note_search`, fecha) con paginación y búsqueda literal | `sqflite` + `path` | Paginación de 50 registros, búsqueda literal con `instr(...)` (incluyendo `%`, `_` y tildes Unicode), reutilización con `Rational` exacto y borrado individual/total confiable. |
+| Historial de cálculos v5 (expresión, resultado, `DEG/RAD`, `exact_*`, `precision_kind`, `root_*`, `note`, `note_search`, fecha) con paginación y búsqueda literal | `sqflite` + `path` | Paginación de 50 registros, búsqueda literal con `instr(...)` (incluyendo `%`, `_` y tildes Unicode), reutilización con `Rational` y procedencia (`exact`/`symbolic`/`approximate`) y borrado individual/total confiable. |
 | Privacidad de almacenamiento en Android | `allowBackup="false"`, `backup_rules.xml`, `data_extraction_rules.xml` | Impide que el historial o las preferencias salgan del dispositivo por respaldo en la nube o transferencia. |
 
 ---

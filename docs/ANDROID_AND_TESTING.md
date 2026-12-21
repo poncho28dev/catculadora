@@ -51,7 +51,7 @@ Catculadora integra tres canales nativos livianos sin dependencias externas:
 
 ## 2. Estrategia y Cobertura de Pruebas
 
-La suite actual cuenta con **143 pruebas repartidas en 23 archivos** bajo `test/`:
+La suite actual cuenta con **152 pruebas repartidas en 25 archivos** bajo `test/`:
 
 ```mermaid
 flowchart BT
@@ -62,11 +62,9 @@ flowchart BT
 ```
 
 ### 2.1 Cobertura por Módulo
-1. **Motor matemático (`test/core/math_engine/math_engine_service_test.dart`):**
-   - Aritmética decimal y racional exacta (`0.1 + 0.2 == 0.3`, `(1 ÷ 3) × 3 == 1`, raíz cuadrada `BigInt` de 32 dígitos, redondeo *half-away-from-zero* y *half-up* en notación científica).
-   - Precedencia PEMDAS, multiplicación implícita, variables `Rational`, porcentajes directos y relativos (`200 + 10% == 220`).
-   - Trigonométricas e inversas (`sin`/`cos`/`tan`/`asin`/`acos`/`atan`) en `DEG`/`RAD` incluyendo ángulos diminutos sin redondeo prematuro (`sin(0.00000000001°) × 10¹³`).
-   - Errores controlados (`divisionByZero`, `domainError`, `syntaxError`, `unbalancedParentheses`, `overflow`) e `isLargeMagnitude`.
+1. **Motor matemático (`test/core/math_engine/`):**
+   - `math_engine_service_test.dart`: aritmética decimal y racional exacta (`0.1 + 0.2 == 0.3`, `(1 ÷ 3) × 3 == 1`), PEMDAS, multiplicación implícita, porcentajes relativos (`200 + 10% == 220`), trigonométricas e inversas en `DEG`/`RAD`, errores controlados e `isLargeMagnitude`.
+   - `precision_test.dart` y `numerical_limits_test.dart`: procedencia `MathPrecision` (`exact`/`symbolic`/`approximate`), identidades `√(q)² == q` y `log(10^n) == n`, paridad entera >53 bits, subnormales hasta `1E-1000`, `tan` junto a asíntotas y `ln`/`log` cerca de `1`.
 2. **Accesibilidad e Internacionalización (`test/core/a11y/`, `test/core/l10n/`):**
    - `a11y_guidelines_test.dart`: valida contraste WCAG AA (`textContrastGuideline`), tamaño mínimo táctil (`androidTapTargetGuideline`), etiquetas semánticas (`labeledTapTargetGuideline`) y ausencia de desbordamientos hasta `TextScaler.linear(2.0)`.
    - `localization_test.dart`: resolución automática y manual de los 5 idiomas (`es`, `en`, `pt`, `fr`, `ja`) y traducción de entidades de dominio.
@@ -89,7 +87,7 @@ flowchart BT
 6. **Historial, Notas, SQLite y Privacidad (`test/features/history/`):**
    - Persistencia SQLite v5 (valor `Rational` y su procedencia, notas con grafemas completos y `note_search`), creación/edición/borrado de notas, búsqueda literal y reutilización exacta (`history_feature_test.dart`).
    - Integridad tras borrado/vaciado frente a lecturas retrasadas o fallidas, paginación >500 entradas y grafemas Unicode (`history_privacy_test.dart`).
-   - Migraciones reales SQLite FFI `v0`/`v1`/`v2`/`v3` → `v4`, búsqueda literal (`%`, `_`, tildes, emojis) y paginación (`history_sqlite_test.dart`).
+   - Migraciones reales SQLite FFI `v0`/`v1`/`v2`/`v3`/`v4` → `v5`, procedencia simbólica/exacta, búsqueda literal (`%`, `_`, tildes, emojis) y paginación (`history_sqlite_test.dart`).
 7. **Onboarding, Tour y Guía de Memoria (`test/features/onboarding/`):**
    - Flujo inicial de 3 pasos (personalización 100 % gratuita sin pelajes Pro, ejemplo de nota en paso 2), omitir y replay desde Ajustes.
    - Recorrido guiado *spotlight* de **4 pasos** sobre la calculadora (incluyendo notas y copia rápida).
@@ -107,5 +105,5 @@ flowchart BT
 Antes de cada commit o compilación de lanzamiento (`.aab` / `.apk`):
 1. `dart format --output=none --set-exit-if-changed lib test` → **0 archivos fuera de formato**.
 2. `flutter analyze --no-pub --no-fatal-infos` → **0 errores y 0 advertencias** *(en Flutter 3.50.3 existen avisos informativos `deprecated_member_use` propios de la transición de `material.dart`)*.
-3. `flutter test --no-pub` → **100 % de pruebas en verde (143/143)**.
+3. `flutter test --no-pub` → **100 % de pruebas en verde (152/152)**.
 4. Compilación de verificación release: `flutter build appbundle --release`.

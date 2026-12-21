@@ -65,7 +65,7 @@ Una `ThemeExtension<CatThemeExtension>` adjunta al `ThemeData` expone los tokens
 
 ## 4. Mascota Interactiva: 6 Pelajes y Renderizado Vectorial SVG
 
-La mascota se elige **libremente** desde **Ajustes → Mascota y Color** (o durante el Onboarding) de forma independiente al tema visual activo.
+La mascota se elige **libremente** desde **Ajustes → Mascota y Color** de forma independiente al tema visual activo (con `Negro` gratis y vista previa interactiva en vivo para los 5 pelajes Pro).
 
 ### 4.1 Catálogo de Pelajes (`CatAppearance` en `CatAssetRegistry`)
 
@@ -126,9 +126,9 @@ Además se evalúa `isShortHeight = constraints.maxHeight < 480` para activar el
 
 ### Distribución por Contexto
 1. **Vertical (`Compact` y `!isShortHeight`):**
-   - Cabecera limpia con marca **Catculadora** a la izquierda y botones de navegación (**Historial**, **Ajustes**) separados a la derecha; fila de mascota interactiva (ocultable en Modo Profesional) + selector `Básica / Cient.`.
-   - Display expansible (`Flexible`) con escalado fluido y copia rápida por pulsación prolongada.
-   - Barra de memoria destacada (`MC`, `MR`, `M+`, `M−`) + panel científico colapsable animado (`AnimatedSize`) cuando está en modo científico.
+   - Cabecera limpia con la **mascota interactiva** (ocultable en Modo Profesional) y la marca **Catculadora** a la izquierda, y los botones de navegación (**Historial**, **Ajustes**) a la derecha.
+   - Display expansible (`CalculatorDisplayPanel`) cuya fila superior integra el selector `Básica / Científica`, el indicador de memoria `M`, `DEG/RAD`, la expresión completada y el botón contextual de **nota gratuita** tras `=`, además de la línea de nota, escalado fluido y copia rápida por pulsación prolongada.
+   - Barra de memoria destacada (`MC`, `MR`, `M+`, `M−`) y, al activar el modo científico, panel científico condicional (`Expanded(flex: 24)`) en cuadrícula `3×4` con tecla **`INV`** (`sin⁻¹`, `cos⁻¹`, `tan⁻¹`, `x²`, `eˣ`, `10ˣ`) y etiquetas con superíndices renderizadas con `_SuperscriptKeyLabel` para compatibilidad con `Nunito`.
    - Teclado básico 5×4 proporcional (`AC ( ) % ÷` … `. 0 ⌫ =`) con áreas táctiles cómodas.
 2. **Horizontal / Plegables / Tablets (`Medium`, `Expanded` o `isShortHeight`):**
    - **Dos Paneles (`Row`):** izquierda con mascota + display + pestaña contextual (**Científica** / **Historial rápido**); derecha con barra de memoria + teclado numérico principal acotado proporcionalmente.

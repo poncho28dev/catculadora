@@ -14,13 +14,13 @@ El módulo `lib/core/math_engine/` es un paquete **Dart puro** (cero imports de 
 
 ```mermaid
 flowchart LR
-    Input["String expresión + AngleUnit"] --> Normalizer["InputNormalizer (símbolos Unicode -> internos)"]
+    Input["String expresión + AngleUnit + variables (Rational)"] --> Normalizer["InputNormalizer (símbolos Unicode e inversas -> internos)"]
     Normalizer --> Lexer["Lexer / Tokenizer"]
     Lexer --> ImplicitMul["ImplicitMultiplicationPass (2π -> 2*π)"]
     ImplicitMul --> Parser["RecursiveDescentParser (PEMDAS -> AST)"]
     Parser --> Evaluator["AstEvaluator (Rational exacto + Trascendentes -> Decimal)"]
-    Evaluator --> Formatter["NumberFormatter (limpieza ceros, notación científica)"]
-    Formatter --> Output["MathResult (MathSuccess | MathError)"]
+    Evaluator --> Formatter["NumberFormatter (limpieza ceros, notación científica half-up)"]
+    Formatter --> Output["MathResult (MathSuccess con exactValue | MathError)"]
 ```
 
 ---
@@ -37,17 +37,19 @@ unary          := ('+' | '-') unary | power ;
 power          := postfix ( '^' unary )? ;            (* Asociativa a la derecha: 2^3^2 = 2^(3^2) = 512 *)
 postfix        := primary ( '!' | '%' )* ;
 primary        := NUMBER
+                | VARIABLE                            (* anclas racionales exactas inyectadas vía variables *)
                 | CONSTANT                            (* π, e *)
-                | FUNCTION '(' expression ')'         (* sin, cos, tan, ln, log, √ *)
+                | FUNCTION '(' expression ')'         (* sin, cos, tan, asin, acos, atan, ln, log, √ *)
                 | '√' unary                           (* permite √9 además de √(9) *)
                 | '(' expression ')' ;
 ```
 
 ### Reglas Especiales de Sintaxis
 1. **Normalización de símbolos de entrada (`InputNormalizer`):**
-   - `×`, `·` → `*`
+   - `sin⁻¹` → `asin`, `cos⁻¹` → `acos`, `tan⁻¹` → `atan`
+   - `×`, `·`, `✕` → `*`
    - `÷` → `/`
-   - `−` (minus sign U+2212) → `-`
+   - `−`, `–`, `—` → `-`
    - `pi`, `PI`, `π` → constante `π`
    - Separador decimal canónico del motor: `.` (el formato regional con comas/espacios se aplica únicamente en la capa de presentación mediante `FormatDisplayNumberUseCase`).
 2. **Multiplicación implícita (`ImplicitMultiplicationPass`):**
@@ -80,7 +82,7 @@ primary        := NUMBER
   - Límite superior: `n <= 170` (`171!` retorna `MathErrorType.overflow`).
   - Calculado con `BigInt` exacto → `Rational(acc)` (`20! = 2432902008176640000`, `170! ≈ 7.257415615E306`).
 
-### 4.2 Funciones Trascendentes y Raíces (`sin`, `cos`, `tan`, `ln`, `log`, `√`, `x^y` fraccionario)
+### 4.2 Funciones Trascendentes, Inversas y Raíces (`sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `ln`, `log`, `√`, `x^y` fraccionario)
 - **Ángulos en `DEG`:**
   - El ángulo se normaliza exactamente módulo `360°` en `Rational`.
   - **Valores exactos simbólicos en ángulos notables:**
@@ -88,6 +90,12 @@ primary        := NUMBER
     - `cos(90°)`, `cos(270°)` → `0`; `cos(0°)` → `1`; `cos(180°)` → `-1`; `cos(60°)`, `cos(300°)` → `0.5`; `cos(120°)`, `cos(240°)` → `-0.5`.
     - `tan(0°)`, `tan(180°)` → `0`; `tan(45°)`, `tan(225°)` → `1`; `tan(135°)`, `tan(315°)` → `-1`; `tan(90°)`, `tan(270°)` → `MathErrorType.domainError` (asíntota).
   - **Sin aplastamiento prematuro a cero:** dado que todos los ceros exactos en grados se resuelven simbólicamente, ángulos diminutos (ej. `sin(0.00000000001°)`) nunca se redondean a `0`.
+- **Trigonométricas inversas (`asin`, `acos`, `atan`):**
+  - `asin(x)` y `acos(x)` validan `|x| <= 1` (fuera de rango devuelven `MathErrorType.domainError`) y resuelven simbólicamente valores notables en `DEG` (`0`, `±0.5`, `±1`); `atan(x)` devuelve valores exactos en `0` y `±1` (`0°`, `±45°`). En `RAD` devuelven radianes.
+- **Raíz cuadrada (`√`) de alta precisión:**
+  - Para `x >= 0`, se calcula mediante raíz entera `BigInt` escalada a **32 dígitos decimales** de precisión antes de convertir a `Rational`, evitando errores de `double` en cuadrados perfectos o expresiones encadenadas (`√(2)² == 2`).
+- **Variables racionales y encadenamiento exacto transparente:**
+  - `MathEngineService.evaluate(...)` acepta `Map<String, Rational> variables`, utilizado por `CalculatorController` para sustituir de forma transparente resultados previos tras `=`, valores recuperados de `MR` y entradas reutilizadas del historial SQLite (con `exact_numerator` / `exact_denominator`), manteniendo precisión exacta (`1 ÷ 3 =` → `× 3 = 1`) y protegiendo la precisión ante doble `=`. Además, el controlador envuelve automáticamente bases negativas al pulsar `x²`, `x^y` o `!`.
 - **Ángulos en `RAD`:**
   - `sin(0) = 0`, `cos(0) = 1`, `tan(0) = 0` exactos.
   - La limpieza de residuo flotante (`_radianRootEpsilon = 1e-14`) se aplica en `sin`/`tan` únicamente cuando `|rad| >= 1.0` (para limpiar múltiplos de `π` como `sin(π) ≈ 0` sin destruir ángulos diminutos cercanos a `0`). En `cos`, limpia residuos `< 1e-14` y en `tan` lanza `domainError` si `|cos(rad)| < 1e-14`.
@@ -107,13 +115,15 @@ sealed class MathResult {
 }
 
 final class MathSuccess extends MathResult {
-  const MathSuccess({
+  MathSuccess({
     required this.value,
     required this.formatted,
     required this.isLargeMagnitude,
-  });
+    Rational? exactValue,
+  }) : exactValue = exactValue ?? value.toRational();
 
   final Decimal value;
+  final Rational exactValue;
   final String formatted;
   final bool isLargeMagnitude; // true si |value| >= 1,000,000 -> gato sorprendido
 }
@@ -144,6 +154,7 @@ enum MathErrorType {
 - `x / 0` y `0 ^ (-n)` → `MathErrorType.divisionByZero`.
 - `0 ^ 0` → `1` (convención estándar validada con pruebas).
 - `√(x)` con `x < 0` → `MathErrorType.domainError`.
+- `asin(x)` o `acos(x)` con `|x| > 1` → `MathErrorType.domainError`.
 - `ln(x)` o `log(x)` con `x <= 0` → `MathErrorType.domainError`.
 - `(-2) ^ 0.5` → `MathErrorType.domainError`.
 - `(-3)!` o `2.5!` → `MathErrorType.domainError`.
@@ -156,5 +167,5 @@ enum MathErrorType {
 - Elimina ceros decimales a la derecha (`3.500` → `3.5`, `4.0` → `4`).
 - Evita `-0` (`Decimal.zero` siempre se formatea como `0`).
 - **Notación estándar** para `1e-6 <= |value| < 1e12` (el agrupamiento de miles y el separador decimal preferido se aplican en UI vía `FormatDisplayNumberUseCase` sin alterar el valor crudo reutilizable).
-- **Notación científica limpia** (`1.23456789E15`, `2.5E-8`, hasta `10` cifras significativas con `E` mayúscula para no colisionar con la constante `e`) cuando `|value| >= 1e12` o `0 < |value| < 1e-6`.
+- **Notación científica limpia** (`1.23456789E15`, `2.5E-8`, hasta `10` cifras significativas con redondeo *half-up* y `E` mayúscula para no colisionar con la constante `e`) cuando `|value| >= 1e12` o `0 < |value| < 1e-6`.
 - Bandera `isLargeMagnitude`: `true` cuando `|value| >= 1,000,000`, disparando `CatMood.surprised`.

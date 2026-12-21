@@ -21,7 +21,7 @@
 
 ## 3. Público Objetivo y Casos de Uso
 
-- **Estudiantes (secundaria, universidad):** Cálculos científicos (`sin`, `cos`, `tan`, `ln`, `log`, `√`, `x^y`, `!`, `DEG`/`RAD`), paréntesis en teclado básico y científico, e historial local para revisar operaciones.
+- **Estudiantes (secundaria, universidad):** Cálculos científicos (`sin`, `cos`, `tan`, inversas `INV` `sin⁻¹`/`cos⁻¹`/`tan⁻¹`, `ln`, `log`, `eˣ`, `10ˣ`, `√`, `x²`, `x^y`, `!`, `DEG`/`RAD`), paréntesis inteligentes en teclado básico, e historial local con notas gratuitas para etiquetar y revisar operaciones.
 - **Uso diario personal:** Finanzas domésticas, porcentajes relativos inteligentes (`200 + 10% = 220`), funciones de memoria (`MC`, `MR`, `M+`, `M−`) con guía interactiva integrada.
 - **Usuarios que valoran la estética y ergonomía:** Tema claro pastel cálido, tema oscuro/AMOLED, paleta dinámica del sistema (Material You), pantalla encendida opcional, respuesta háptica sutil y sonidos offline.
 
@@ -31,23 +31,22 @@
 
 ### 4.1 Calculadora Básica y Científica (`calculator`)
 
-- **Alternancia fluida Básico ↔ Científico:** Botón dedicado en cabecera (`Básica` / `Cient.`) o panel contextual lateral en pantallas anchas/horizontales.
+- **Alternancia fluida Básico ↔ Científico:** Botón dedicado en la cabecera del display (`Básica` / `Científica`) o panel contextual lateral en pantallas anchas/horizontales.
 - **Teclado Básico (5×4 proporcional):**
   - Fila 1: `AC` (limpiar todo), `( )` (paréntesis inteligente que abre o cierra según el contexto), `%` (porcentaje), `÷`.
   - Fila 2: `7`, `8`, `9`, `×`.
   - Fila 3: `4`, `5`, `6`, `−`.
   - Fila 4: `1`, `2`, `3`, `+`.
   - Fila 5: `.` (separador decimal), `0`, `⌫` (ícono de borrar último token/carácter; pulsación prolongada limpia todo), `=`.
-  - **Barra de memoria visible:** `MC` (limpiar memoria), `MR` (recuperar), `M+` (sumar), `M−` (restar), con indicador visual destacado cuando la memoria almacena un valor distinto de `0`.
-- **Teclado Científico:**
-  - Trigonométricas: `sin`, `cos`, `tan` con selector explícito **`DEG` / `RAD`**.
-  - Logarítmicas y raíces: `ln`, `log` (base 10), `√`.
-  - Potencia y factorial: `x^y` (`^`), `!`.
-  - Constantes y agrupación: `π`, `e`, `(`, `)`.
+  - **Barra de memoria visible:** `MC` (limpiar memoria), `MR` (recuperar conservando el valor `Rational` exacto), `M+` (sumar), `M−` (restar), con indicador visual destacado cuando la memoria almacena un valor distinto de `0`.
+- **Teclado Científico (cuadrícula `3×4` con tecla `INV`, sin duplicar paréntesis):**
+  - Modo normal: `sin`, `cos`, `tan`, `√`, `ln`, `log` (base 10), `x^y` (`^`), `!`, `π`, `e`, selector explícito **`DEG` / `RAD`** y tecla **`INV`**.
+  - Modo inverso (`INV` activo): `sin⁻¹`, `cos⁻¹`, `tan⁻¹`, `x²`, `eˣ`, `10ˣ` (conservando `x^y`, `!`, `π`, `e`, `DEG`/`RAD` e `INV`).
 - **Display Inteligente:**
   - Expresión editable con desplazamiento horizontal fluido y tipografía monoespaciada tabular (`JetBrains Mono`).
   - **Vista previa en vivo:** muestra el resultado parcial exacto en tiempo real mientras la expresión sea evaluable.
-  - Al pulsar `=`, el resultado se consolida, se registra en el historial local SQLite y permite encadenar la siguiente operación.
+  - **Encadenamiento exacto transparente y seguridad de signos:** al pulsar `=`, el resultado se consolida, se registra en el historial local SQLite conservando su valor `Rational` exacto y permite encadenar la siguiente operación sin pérdida de precisión (`1 ÷ 3 =` → `× 3 = 1`), protege la precisión ante doble `=`, y envuelve automáticamente bases negativas al aplicar `x²`, `x^y` o `!`.
+  - **Notas rápidas gratuitas tras `=`:** tras evaluar una operación, aparece un botón discreto en el display para añadir, editar o eliminar una nota breve, que se muestra directamente en el display y se sincroniza con el historial.
   - **Copia rápida:** pulsación prolongada sobre el display para copiar el resultado al portapapeles con confirmación discreta.
 
 ### 4.2 Mascota Interactiva Desacoplada (`cat_companion`)
@@ -65,16 +64,17 @@
 
 ### 4.3 Historial Persistente Local (`history`)
 
-- Guardado automático en base de datos local SQLite al evaluar con `=`.
-- Cada entrada almacena: expresión original, resultado formateado, unidad angular (`DEG`/`RAD`) y fecha/hora.
-- **Búsqueda instantánea** por expresión o resultado.
-- **Reutilización directa:** tocar una entrada inserta su resultado o restaura la expresión en la calculadora.
+- Guardado automático en base de datos local SQLite (esquema v3) al evaluar con `=`.
+- Cada entrada almacena: expresión original, resultado formateado, unidad angular (`DEG`/`RAD`), valor `Rational` exacto (`exact_numerator` / `exact_denominator`), **nota opcional gratuita** (`note`) y fecha/hora.
+- **Notas gratuitas bidireccionales:** pueden añadirse, editarse o eliminarse tanto desde el display tras `=` como desde cualquier tarjeta en Historial (`HistoryNoteDialog`), y también son visibles en el panel rápido de historial.
+- **Búsqueda instantánea** por expresión, resultado o nota.
+- **Reutilización directa sin pérdida de precisión:** tocar una entrada inserta su resultado (inyectando el `Rational` exacto si existe) o restaura la expresión en la calculadora.
 - **Borrado confiable y privado:** eliminar una entrada individual o vaciar todo el historial con confirmación; las lecturas en curso nunca restauran datos ya eliminados.
 
 ### 4.4 Onboarding y Guías Interactivas (`onboarding`)
 
-- **Guía de bienvenida inicial (3 pasos):** se muestra en el primer arranque; permite acariciar al gato, conocer las funciones clave y personalizar tema/pelaje en vivo (puede omitirse y repetirse desde Ajustes).
-- **Recorrido de funciones (*Spotlight Tour*):** en la primera entrada a la calculadora resalta los 5 elementos clave (gato interactivo, alternancia Básico/Científico, display con copia rápida, barra de memoria, e Historial/Ajustes). Repetible desde Ajustes.
+- **Guía de bienvenida inicial (3 pasos):** se muestra en el primer arranque; permite acariciar al gato (paso 1), conocer las funciones clave con un ejemplo visual de operación con nota (paso 2) y personalizar opciones 100 % gratuitas en vivo —Tema, sonido de teclas, sonido del gato con prueba en vivo y Modo Profesional— sin opciones bloqueadas (paso 3). Puede omitirse y repetirse desde Ajustes.
+- **Recorrido de funciones (*Spotlight Tour*):** en la primera entrada a la calculadora resalta los **4 elementos clave** (mascota interactiva, alternancia Básica/Científica, display con resultado en vivo, copia y notas, y barra de memoria). Repetible desde Ajustes.
 - **Guía interactiva de memoria (`MC`, `MR`, `M+`, `M−`):** simulador práctico accesible desde Ajustes con 5 pasos guiados sobre un escenario cotidiano de gastos + modo de práctica libre.
 
 ### 4.5 Configuración (`settings`)
@@ -82,15 +82,16 @@
 Organizada en un menú principal limpio con **4 subpantallas dedicadas** (todas con soporte de *Predictive Back*):
 1. **Mascota y Color:** selección de los 6 pelajes de gato, guía visual con imagen y descripción breve de los 5 estados emocionales (con interruptores para desactivar los estados reactivos individualmente o en conjunto), y conmutador de **Modo Profesional**.
 2. **Apariencia y Pantalla:** selector de tema (`Sistema` con paleta dinámica Material You en Android 12+, `Claro` crema cálido, `Oscuro` AMOLED lavanda), **selector manual de idioma** (`Sistema`, `Español`, `English`, `Português`, `Français`, `日本語`), **Mantener pantalla encendida** y **Permitir girar la pantalla** (rotación libre o fijar en vertical).
-3. **Sonido y Vibración:** activar/desactivar vibración háptica y efectos de sonido 100 % offline.
+3. **Sonido y Vibración:** activar/desactivar vibración háptica, **interruptores separados para sonido de teclas y sonido del gato** y selector de 4 estilos de sonido de teclas 100 % offline (`Clásico`, `Suave`, `Mecánico`, `Marimba`).
 4. **Cálculo y Formato:** unidad angular por defecto (`DEG`/`RAD`) y 5 estilos configurables de separador de miles y decimal (`1,234.56`, `1.234,56`, `1 234.56`, `1 234,56`, `1234.56`).
 
 Además incluye accesos directos para volver a ver la guía de bienvenida, repetir el recorrido de funciones, abrir la guía interactiva de memoria y consultar la **Política de privacidad** en el navegador externo (`https://poncho28dev.github.io/catculadora/`).
 
 ### 4.6 Modelo Freemium de Pago Único (**Catculadora Pro** — `catculadora_pro`)
 
-- **Incluido gratis:** calculadora Básica y Científica completa (`Rational`/`Decimal`), paréntesis `( )`, memoria (`MC/MR/M+/M−`), **Gato negro**, temas Claro/Oscuro/Sistema (Material You), 5 idiomas con selector manual, rotación de pantalla, Modo Profesional, sonido clásico de teclas, **historial local ilimitado con búsqueda** y todas las guías interactivas.
-- **Desbloqueado para siempre con Catculadora Pro (pago único vitalicio vía Google Play Billing, con caché offline local y botón Restaurar compras):**
+- **Incluido gratis:** calculadora Básica y Científica completa (`Rational`/`Decimal` + `INV`), paréntesis `( )`, memoria (`MC/MR/M+/M−`), **Gato negro**, temas Claro/Oscuro/Sistema (Material You), 5 idiomas con selector manual, rotación de pantalla, Modo Profesional, sonido clásico de teclas y sonido del gato independientes, **historial local ilimitado con búsqueda y notas gratuitas** y todas las guías interactivas.
+- **Vista previa interactiva antes de comprar:** las 5 funciones Pro pueden probarse en vivo dentro de Ajustes mediante un banner contextual (`ProPreviewBanner`) antes de confirmar la compra.
+- **Desbloqueado para siempre con Catculadora Pro (pago único vitalicio vía Google Play Billing, con validación local offline de recibos, confirmación `BillingResponse.ok`, sincronización al iniciar/reanudar, caché offline local y botón Restaurar compras):**
   1. **5 pelajes extra:** `Blanco`, `Naranja`, `Gris`, `Siamés` y `Calicó`.
   2. **Control de estados del gato** (activar/desactivar estados reactivos individualmente o en conjunto).
   3. **Estilos personalizables de sonido de teclas:** `Suave`, `Mecánico` y `Marimba` (además de `Clásico`), 100 % offline.
@@ -103,7 +104,7 @@ Además incluye accesos directos para volver a ver la guía de bienvenida, repet
 
 - **Rendimiento:** Arranque frío rápido; latencia por evaluación matemática `< 1 ms` típica (`< 16 ms` garantizado); 60/120 fps estables en transiciones.
 - **Offline Estricto y Privacidad Local:** Funcionalidad 100 % idéntica en Modo Avión; cero permiso `INTERNET` en producción; `android:allowBackup="false"` con reglas explícitas que excluyen copias en la nube y transferencias de dispositivo.
-- **Accesibilidad:** Soporte de TalkBack (`Semantics`), escalado de fuente del sistema (probado hasta `1.5x` en `360×640`) sin desbordamientos y contraste WCAG AA.
+- **Accesibilidad:** Soporte de TalkBack (`Semantics`), escalado de fuente del sistema (probado hasta `2.0x` con verificaciones `meetsGuideline` de contraste WCAG AA y áreas táctiles) sin desbordamientos.
 - **Android Moderno:** Soporte nativo para `Edge-to-Edge`, *Predictive Back Gesture* (Android 14+), Material You (Android 12+), Splash Screen nativo coherente con el ícono, rotación libre y modo multi-ventana/plegable.
 
 ---

@@ -33,11 +33,12 @@ catculador/
 │           └── res/
 │               ├── drawable/splash_icon.xml
 │               ├── values-v31/ & values-night-v31/ # Splash Screen nativo Android 12+
-│               └── xml/           # backup_rules.xml y data_extraction_rules.xml
+│               └── xml/           # backup_rules.xml, data_extraction_rules.xml y locales_config.xml
 ├── assets/
 │   ├── google_fonts/              # Nunito (400-800) y JetBrains Mono (500-700) offline
 │   ├── svg/                       # cat_black_layered.svg y cat_white_layered.svg (referencia)
-│   └── audio/                     # key_tap.wav, equals_chime.wav, cat_purr.wav, error_soft.wav
+│   └── audio/                     # 7 WAV offline: key_tap (+ soft, mechanical, marimba),
+│                                  # equals_chime, cat_purr y error_soft
 ├── docs/
 │   ├── PRD.md
 │   ├── ARCHITECTURE.md
@@ -48,7 +49,8 @@ catculador/
 │   ├── PLAY_STORE_LISTING.md
 │   ├── privacy_policy.html
 │   ├── icon_512x512.png
-│   └── feature_graphic_1024x500.png
+│   ├── feature_graphic_1024x500.png
+│   └── capturas/                  # 8 capturas Play Store (01..08) + catculadora.zip
 ├── lib/
 │   ├── main.dart                  # Pre-carga SharedPreferences + SystemDynamicPalette + Edge-to-Edge
 │   ├── app/
@@ -112,17 +114,18 @@ catculador/
 │       ├── history/
 │       │   ├── history.dart
 │       │   ├── domain/
-│       │   │   ├── entities/      # history_entry
+│       │   │   ├── entities/      # history_entry (expresión, resultado, Rational exacto, nota)
 │       │   │   └── repositories/  # history_repository
 │       │   ├── data/
-│       │   │   ├── history_database.dart # SQLite local (sqflite)
+│       │   │   ├── history_database.dart # SQLite local v3 (sqflite: exact_numerator/denominator, note)
 │       │   │   └── history_repository_impl.dart
 │       │   └── presentation/
 │       │       ├── providers/     # history_providers (protección anti-lecturas obsoletas)
-│       │       └── screens/       # history_screen
+│       │       ├── screens/       # history_screen
+│       │       └── widgets/       # history_note_dialog (crear/editar/borrar notas gratuitas)
 │       ├── onboarding/
 │       │   ├── onboarding.dart
-│       │   ├── domain/entities/   # onboarding_step, feature_tour_step, memory_guide_step
+│       │   ├── domain/entities/   # onboarding_step, feature_tour_step (4 pasos), memory_guide_step
 │       │   └── presentation/
 │       │       ├── screens/       # onboarding_screen, memory_guide_screen
 │       │       └── widgets/       # onboarding_welcome_hero, onboarding_features_preview,
@@ -132,11 +135,11 @@ catculador/
 │       ├── pro/
 │       │   ├── pro.dart
 │       │   ├── domain/            # pro_policy (reglas puras Freemium / Catculadora Pro)
-│       │   ├── data/              # pro_billing_service (Google Play Billing)
+│       │   ├── data/              # pro_billing_service (Google Play Billing + validación local offline)
 │       │   └── presentation/
 │       │       ├── providers/     # pro_providers (ProPurchaseController)
 │       │       ├── screens/       # pro_upgrade_screen
-│       │       └── widgets/       # pro_badge
+│       │       └── widgets/       # pro_badge, pro_preview_banner (vista previa interactiva)
 │       └── settings/
 │           ├── settings.dart
 │           ├── domain/
@@ -149,13 +152,13 @@ catculador/
 │               └── screens/       # settings_screen + 4 subpantallas dedicadas
 │                                  # (cat_companion, appearance, audio_haptics, calculation)
 │   ├── l10n/                      # Archivos ARB (es, en, pt, fr, ja) y clases generadas
-└── test/                          # 20 archivos de pruebas (114 tests totales)
+└── test/                          # 22 archivos de pruebas (132 tests totales)
     ├── widget_test.dart
     ├── core/
     │   ├── a11y/                  # a11y_guidelines_test (meetsGuideline WCAG + TextScaler 2.0x)
     │   ├── l10n/                  # localization_test
     │   ├── math_engine/           # math_engine_service_test
-    │   ├── platform/              # offline_audio_assets_test, sound_service_test
+    │   ├── platform/              # lifecycle_audio_offline_test, offline_audio_assets_test, sound_service_test
     │   ├── responsive/            # window_metrics_test
     │   └── theme/                 # offline_font_assets_test, theme_inverse_contrast_test
     └── features/
@@ -163,7 +166,7 @@ catculador/
         ├── cat_companion/         # cat_companion_test, cat_layered_svg_assets_test
         ├── history/               # history_feature_test, history_privacy_test
         ├── onboarding/            # onboarding_screen_test, feature_tour_test, memory_guide_test
-        ├── pro/                   # pro_freemium_test
+        ├── pro/                   # pro_freemium_test, pro_billing_validation_test
         └── settings/              # settings_screen_test
 ```
 
@@ -178,12 +181,12 @@ sequenceDiagram
     participant User
     participant CalcCtrl as CalculatorController
     participant Engine as MathEngine (Pure Dart)
-    participant Bus as CatEventBus (Broadcast Stream)
+    participant Bus as CatReactionBus (Broadcast Stream)
     participant CatCtrl as CatCompanionController
     participant View as CatAvatarWidget (RepaintBoundary)
 
     User->>CalcCtrl: Pulsa "="
-    CalcCtrl->>Engine: evaluate(expr, angleUnit)
+    CalcCtrl->>Engine: evaluate(expr, angleUnit, variables)
     Engine-->>CalcCtrl: MathSuccess / MathError (< 1 ms)
     CalcCtrl->>CalcCtrl: Actualiza estado del display inmediatamente
     CalcCtrl-->>Bus: emit(CalculationSucceeded / CalculationFailed) [fire-and-forget]
@@ -192,7 +195,7 @@ sequenceDiagram
 ```
 
 ### Garantías del Flujo
-1. `CalculatorController` no importa widgets vectoriales ni animaciones. Solo emite un `CatReactionEvent` ligero sobre un bus reactivo (`StreamController.broadcast` encapsulado en `catEventBusProvider`).
+1. `CalculatorController` no importa widgets vectoriales ni animaciones. Solo emite un `CatReactionEvent` ligero sobre un bus reactivo (`StreamController.broadcast` encapsulado en `catReactionBusProvider`).
 2. Si el **Modo Profesional** está activo, `CatCompanionController` suspende los temporizadores de inactividad y la UI no monta `CatAvatarWidget` (cero consumo de CPU/GPU).
 3. El display y el teclado escuchan `calculatorControllerProvider` con selectores granulares; los cambios de humor de la mascota jamás disparan rebuilds del teclado ni del display.
 
@@ -201,7 +204,7 @@ sequenceDiagram
 ## 4. Gestión de Estado, Precarga e Inyección de Dependencias
 
 - **Precarga síncrona antes de `runApp` (`lib/main.dart`):** se inicializan `SharedPreferences` y `PlatformSystemPaletteService().loadPalette()` antes de montar `CatculadorApp`, inyectándolos mediante `ProviderScope.overrides` para eliminar cualquier parpadeo de tema o paleta dinámica en el arranque.
-- **Actualización de paleta del sistema en ciclo de vida (`lib/app/app.dart`):** `CatculadorApp` implementa `WidgetsBindingObserver` y refresca `systemDynamicPaletteProvider` en `AppLifecycleState.resumed`, reflejando cambios de fondo de pantalla en Android 12+ al volver a la app.
+- **Ciclo de vida en `lib/app/app.dart`:** `CatculadorApp` implementa `WidgetsBindingObserver`; al arrancar inicializa `proPurchaseControllerProvider`, y en `AppLifecycleState.resumed` refresca `systemDynamicPaletteProvider` (reflejando cambios de fondo de pantalla Material You en Android 12+) y re-sincroniza silenciosamente las compras Pro pendientes con Google Play.
 - **Estado síncrono de alta frecuencia (Calculadora, Mascota, Ajustes):** `NotifierProvider` de Riverpod con clases de estado inmutables.
 - **Estado persistente asíncrono (Historial):** `AsyncNotifierProvider` con protección de versión/generación en `HistoryController` para garantizar que lecturas SQLite retrasadas o fallidas nunca sobrescriban un borrado individual ni un vaciado completo.
 - **Servicios de plataforma (`HapticService`, `SoundService`, `ScreenAwakeService`, `ExternalLinkService`, `SystemPaletteService`):** declarados tras interfaces abstractas inyectadas por Riverpod, lo que facilita *fakes/mocks* limpios en pruebas.
@@ -212,8 +215,8 @@ sequenceDiagram
 
 | Dato | Tecnología | Motivo |
 | :--- | :--- | :--- |
-| Preferencias (`tema`, `pelaje del gato`, `modo profesional`, `pantalla encendida`, `sonido`, `háptica`, `DEG/RAD`, `formato numérico`, `onboarding`, `tour`) | `shared_preferences` | Lectura instantánea en el arranque sin parpadeo visual. |
-| Historial de cálculos con búsqueda | `sqflite` + `path` | Consultas indexadas (`LIKE`), orden cronológico estable y borrado individual/total confiable. |
+| Preferencias (`tema`, `idioma`, `pelaje del gato`, `estados desactivados`, `modo profesional`, `rotación`, `pantalla encendida`, `sonido teclas`, `estilo teclas`, `sonido gato`, `háptica`, `DEG/RAD`, `formato numérico`, `onboarding`, `tour`, `estado local Pro`) | `shared_preferences` | Lectura instantánea en el arranque sin parpadeo visual y acceso offline al estado de Catculadora Pro. |
+| Historial de cálculos v3 (expresión, resultado, `DEG/RAD`, `exact_numerator`/`exact_denominator`, `note`, fecha) con búsqueda | `sqflite` + `path` | Consultas indexadas (`LIKE` en expresión, resultado y nota), reutilización con `Rational` exacto y borrado individual/total confiable. |
 | Privacidad de almacenamiento en Android | `allowBackup="false"`, `backup_rules.xml`, `data_extraction_rules.xml` | Impide que el historial o las preferencias salgan del dispositivo por respaldo en la nube o transferencia. |
 
 ---

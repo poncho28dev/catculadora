@@ -10,9 +10,31 @@ plugins {
 
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
-val hasReleaseKeystore = keystorePropertiesFile.exists()
+val hasReleaseKeystore = keystorePropertiesFile.isFile
 if (hasReleaseKeystore) {
     FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
+}
+
+val uploadStore = keystoreProperties.getProperty("storeFile")?.takeIf { it.isNotBlank() }?.let { file(it) }
+val verifyReleaseSigning = tasks.register("verifyReleaseSigning") {
+    val complete = listOf("keyAlias", "keyPassword", "storePassword").all {
+        !keystoreProperties.getProperty(it).isNullOrBlank()
+    }
+    val alias = keystoreProperties.getProperty("keyAlias")
+    val store = uploadStore
+    doLast {
+        if (!complete || store?.isFile != true) {
+            throw GradleException("Configura android/key.properties y un almacén de claves válido para release.")
+        }
+        if (alias.equals("androiddebugkey", ignoreCase = true) ||
+            store.name.equals("debug.keystore", ignoreCase = true)) {
+            throw GradleException("La firma de depuración no está permitida en release.")
+        }
+    }
+}
+
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    dependsOn(verifyReleaseSigning)
 }
 
 android {
@@ -38,7 +60,7 @@ android {
             create("release") {
                 keyAlias = keystoreProperties.getProperty("keyAlias")
                 keyPassword = keystoreProperties.getProperty("keyPassword")
-                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storeFile = uploadStore
                 storePassword = keystoreProperties.getProperty("storePassword")
             }
         }
@@ -49,7 +71,7 @@ android {
             signingConfig = if (hasReleaseKeystore) {
                 signingConfigs.getByName("release")
             } else {
-                signingConfigs.getByName("debug")
+                null
             }
             isMinifyEnabled = true
             isShrinkResources = true

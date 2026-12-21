@@ -1,3 +1,4 @@
+import 'package:characters/characters.dart';
 import 'package:rational/rational.dart';
 import '../../../core/math_engine/models/angle_unit.dart';
 import '../domain/entities/history_entry.dart';
@@ -14,7 +15,7 @@ String? normalizeHistoryNote(String? raw) {
     return null;
   }
   if (trimmed.length > kMaxHistoryNoteLength) {
-    return trimmed.substring(0, kMaxHistoryNoteLength);
+    return trimmed.characters.take(kMaxHistoryNoteLength).toString();
   }
   return trimmed;
 }
@@ -25,7 +26,11 @@ final class InMemoryHistoryRepository implements HistoryRepository {
   var _nextId = 1;
 
   @override
-  Future<List<HistoryEntry>> getEntries({String query = ''}) async {
+  Future<List<HistoryEntry>> getEntries({
+    String query = '',
+    int offset = 0,
+    int? limit,
+  }) async {
     final normalized = query.trim().toLowerCase();
     final filtered = normalized.isEmpty
         ? _entries
@@ -35,7 +40,8 @@ final class InMemoryHistoryRepository implements HistoryRepository {
                 entry.result.toLowerCase().contains(normalized) ||
                 (entry.note?.toLowerCase().contains(normalized) ?? false),
           );
-    return filtered.toList(growable: false);
+    final page = filtered.skip(offset);
+    return (limit == null ? page : page.take(limit)).toList(growable: false);
   }
 
   @override
@@ -62,7 +68,7 @@ final class InMemoryHistoryRepository implements HistoryRepository {
   @override
   Future<void> updateEntryNote(int id, String? note) async {
     final index = _entries.indexWhere((entry) => entry.id == id);
-    if (index == -1) return;
+    if (index == -1) throw StateError('History entry deleted');
     _entries[index] = _entries[index].copyWith(
       note: normalizeHistoryNote(note),
     );
@@ -86,24 +92,24 @@ final class SqliteHistoryRepository implements HistoryRepository {
   final HistoryDatabase _database;
 
   @override
-  Future<List<HistoryEntry>> getEntries({String query = ''}) async {
+  Future<List<HistoryEntry>> getEntries({
+    String query = '',
+    int offset = 0,
+    int? limit,
+  }) async {
     final db = await _database.database;
-    final trimmed = query.trim();
-
-    final rows = trimmed.isEmpty
-        ? await db.query(
-            HistoryDatabase.tableName,
-            orderBy: 'created_at DESC, id DESC',
-            limit: 500,
-          )
-        : await db.query(
-            HistoryDatabase.tableName,
-            where: 'expression LIKE ? OR result LIKE ? OR note LIKE ?',
-            whereArgs: <Object>['%$trimmed%', '%$trimmed%', '%$trimmed%'],
-            orderBy: 'created_at DESC, id DESC',
-            limit: 500,
-          );
-
+    // instr trata los símbolos % y _ como caracteres literales.
+    final needle = query.trim().toLowerCase();
+    final rows = await db.query(
+      HistoryDatabase.tableName,
+      where: needle.isEmpty
+          ? null
+          : 'instr(lower(expression), ?) OR instr(lower(result), ?) OR instr(note_search, ?)',
+      whereArgs: needle.isEmpty ? null : [needle, needle, needle],
+      orderBy: 'created_at DESC, id DESC',
+      limit: limit,
+      offset: offset == 0 ? null : offset,
+    );
     return rows.map(_fromMap).toList(growable: false);
   }
 
@@ -125,6 +131,7 @@ final class SqliteHistoryRepository implements HistoryRepository {
       'exact_numerator': exactValue?.numerator.toString(),
       'exact_denominator': exactValue?.denominator.toString(),
       'note': normalizedNote,
+      'note_search': normalizedNote?.toLowerCase(),
       'angle_unit': angleUnitCode,
       'created_at': now.millisecondsSinceEpoch,
     });
@@ -143,12 +150,17 @@ final class SqliteHistoryRepository implements HistoryRepository {
   @override
   Future<void> updateEntryNote(int id, String? note) async {
     final db = await _database.database;
-    await db.update(
+    final normalized = normalizeHistoryNote(note);
+    final updated = await db.update(
       HistoryDatabase.tableName,
-      <String, Object?>{'note': normalizeHistoryNote(note)},
+      <String, Object?>{
+        'note': normalized,
+        'note_search': normalized?.toLowerCase(),
+      },
       where: 'id = ?',
       whereArgs: <Object>[id],
     );
+    if (updated != 1) throw StateError('History entry deleted');
   }
 
   @override

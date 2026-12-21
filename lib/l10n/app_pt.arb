@@ -292,6 +292,7 @@
   "noteDialogAddTitle": "Adicionar nota",
   "noteDialogEditTitle": "Editar nota",
   "noteFieldHint": "Ex. Aluguel, mercado, desconto...",
+  "noteSaveError": "Não foi possível salvar a nota.",
   "noteSaveButton": "Salvar",
   "noteRemoveButton": "Remover"
 }

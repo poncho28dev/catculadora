@@ -992,6 +992,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noteFieldHint => 'Ex. Loyer, courses, remise...';
 
   @override
+  String get noteSaveError => 'Impossible d’enregistrer la note.';
+
+  @override
   String get noteSaveButton => 'Enregistrer';
 
   @override

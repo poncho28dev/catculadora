@@ -385,6 +385,7 @@
   "noteDialogAddTitle": "Añadir nota",
   "noteDialogEditTitle": "Editar nota",
   "noteFieldHint": "Ej. Renta, súper, descuento...",
+  "noteSaveError": "No se pudo guardar la nota.",
   "noteSaveButton": "Guardar",
   "noteRemoveButton": "Quitar"
 }

@@ -64,7 +64,7 @@
 
 ### 4.3 Historial Persistente Local (`history`)
 
-- Guardado automático en base de datos local SQLite (esquema v3) al evaluar con `=`.
+- Guardado automático en base de datos local SQLite (esquema v4) al evaluar con `=`.
 - Cada entrada almacena: expresión original, resultado formateado, unidad angular (`DEG`/`RAD`), valor `Rational` exacto (`exact_numerator` / `exact_denominator`), **nota opcional gratuita** (`note`) y fecha/hora.
 - **Notas gratuitas bidireccionales:** pueden añadirse, editarse o eliminarse tanto desde el display tras `=` como desde cualquier tarjeta en Historial (`HistoryNoteDialog`), y también son visibles en el panel rápido de historial.
 - **Búsqueda instantánea** por expresión, resultado o nota.

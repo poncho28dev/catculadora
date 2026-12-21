@@ -57,7 +57,10 @@ class CalculatorDisplayPanel extends ConsumerWidget {
     final errorMessage = calcState.errorType != null
         ? l10n.mathErrorMessage(calcState.errorType!)
         : '';
-    final canEditNote = calcState.justEvaluated && !calcState.hasError;
+    final canEditNote =
+        calcState.justEvaluated &&
+        !calcState.hasError &&
+        calcState.lastHistoryEntryId != null;
     final activeNote = canEditNote ? calcState.lastResultNote : null;
     final hasActiveNote = activeNote != null && activeNote.isNotEmpty;
 
@@ -71,9 +74,14 @@ class CalculatorDisplayPanel extends ConsumerWidget {
       if (dialogResult == null || !context.mounted) {
         return;
       }
-      await ref
+      final saved = await ref
           .read(calculatorControllerProvider.notifier)
           .setLastResultNote(dialogResult.note);
+      if (!saved && context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.noteSaveError)));
+      }
     }
 
     Future<void> copyDisplayValue() async {

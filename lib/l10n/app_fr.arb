@@ -292,6 +292,7 @@
   "noteDialogAddTitle": "Ajouter une note",
   "noteDialogEditTitle": "Modifier la note",
   "noteFieldHint": "Ex. Loyer, courses, remise...",
+  "noteSaveError": "Impossible d’enregistrer la note.",
   "noteSaveButton": "Enregistrer",
   "noteRemoveButton": "Supprimer"
 }

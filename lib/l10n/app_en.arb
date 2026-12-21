@@ -292,6 +292,7 @@
   "noteDialogAddTitle": "Add note",
   "noteDialogEditTitle": "Edit note",
   "noteFieldHint": "e.g. Rent, groceries, discount...",
+  "noteSaveError": "Could not save the note.",
   "noteSaveButton": "Save",
   "noteRemoveButton": "Remove"
 }

@@ -9,7 +9,7 @@ final class HistoryDatabase {
 
   static const String tableName = 'history_entries';
   static const String _dbFileName = 'catculador_history.db';
-  static const int _dbVersion = 3;
+  static const int _dbVersion = 4;
 
   Database? _database;
 
@@ -37,6 +37,35 @@ final class HistoryDatabase {
         if (oldVersion < 3) {
           await db.execute('ALTER TABLE $tableName ADD COLUMN note TEXT');
         }
+        if (oldVersion < 4) {
+          await db.execute(
+            'ALTER TABLE $tableName ADD COLUMN note_search TEXT',
+          );
+          // SQLite lower() solo transforma ASCII. Normalizar también notas existentes.
+          var lastId = 0;
+          while (true) {
+            final rows = await db.query(
+              tableName,
+              columns: ['id', 'note'],
+              where: 'id > ? AND note IS NOT NULL',
+              whereArgs: [lastId],
+              orderBy: 'id',
+              limit: 200,
+            );
+            if (rows.isEmpty) break;
+            final batch = db.batch();
+            for (final row in rows) {
+              lastId = row['id']! as int;
+              batch.update(
+                tableName,
+                {'note_search': (row['note']! as String).toLowerCase()},
+                where: 'id = ?',
+                whereArgs: [lastId],
+              );
+            }
+            await batch.commit(noResult: true);
+          }
+        }
       },
       onCreate: (db, version) async {
         await db.execute('''
@@ -46,6 +75,7 @@ final class HistoryDatabase {
             result TEXT NOT NULL,
             exact_numerator TEXT, exact_denominator TEXT,
             note TEXT,
+            note_search TEXT,
             angle_unit TEXT NOT NULL,
             created_at INTEGER NOT NULL
           )

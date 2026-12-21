@@ -942,6 +942,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get noteFieldHint => '例：家賃、買い物、割引...';
 
   @override
+  String get noteSaveError => 'メモを保存できませんでした。';
+
+  @override
   String get noteSaveButton => '保存';
 
   @override

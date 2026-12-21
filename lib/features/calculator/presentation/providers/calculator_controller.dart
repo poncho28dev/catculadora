@@ -53,6 +53,14 @@ final class CalculatorController extends Notifier<CalculatorState> {
 
   @override
   CalculatorState build() {
+    ref.listen(historyDeletionProvider, (_, event) {
+      if (event == null || !state.justEvaluated) return;
+      if (event.id == null || event.id == state.lastHistoryEntryId) {
+        _evaluationGeneration++;
+        _pendingHistorySave = null;
+        state = state.copyWith(lastHistoryEntryId: null, lastResultNote: null);
+      }
+    });
     final defaultAngle = ref.read(settingsControllerProvider).defaultAngleUnit;
     return CalculatorState(angleUnit: defaultAngle);
   }
@@ -227,7 +235,44 @@ final class CalculatorController extends Notifier<CalculatorState> {
       return;
     }
 
-    _updateExpression('$expr^2', anchors: anchors);
+    // Agrupar únicamente el operando elevado por la pulsación anterior.
+    // El operador manual ^ conserva su asociatividad a la derecha.
+    if (_squareGeneration == _evaluationGeneration && expr.endsWith('^2')) {
+      final start = _squareBaseStart(expr.substring(0, expr.length - 2));
+      final grouped = '${expr.substring(0, start)}(${expr.substring(start)})^2';
+      _updateExpression(
+        grouped,
+        anchors: [for (final a in anchors) a.start >= start ? a.shifted(1) : a],
+      );
+    } else {
+      _updateExpression('$expr^2', anchors: anchors);
+    }
+    _squareGeneration = _evaluationGeneration;
+  }
+
+  int? _squareGeneration;
+
+  int _squareBaseStart(String input) {
+    var end = input.length;
+    while (end > 0 && '%!'.contains(input[end - 1])) {
+      end--;
+    }
+    if (end > 0 && input[end - 1] == ')') {
+      var depth = 0;
+      for (var i = end - 1; i >= 0; i--) {
+        if (input[i] == ')') depth++;
+        if (input[i] == '(' && --depth == 0) {
+          final fn = RegExp(
+            r'(?:a?sin|a?cos|a?tan|log|ln|√)$',
+          ).firstMatch(input.substring(0, i));
+          return fn?.start ?? i;
+        }
+      }
+    }
+    return RegExp(
+          r'(?:[0-9.]+(?:E[+-]?[0-9]+)?|π|pi|e)$',
+        ).firstMatch(input.substring(0, end))?.start ??
+        0;
   }
 
   /// Inserta una potencia exponencial con base conocida (`e^(` o `10^(`).
@@ -443,21 +488,24 @@ final class CalculatorController extends Notifier<CalculatorState> {
 
   /// Guarda o actualiza la nota del último resultado recién evaluado tanto en
   /// la pantalla actual como en su registro persistente del historial.
-  Future<void> setLastResultNote(String? rawNote) async {
-    if (!state.justEvaluated || state.hasError) {
-      return;
-    }
-    final normalized = normalizeHistoryNote(rawNote);
+  Future<bool> setLastResultNote(String? rawNote) async {
+    if (!state.justEvaluated || state.hasError) return false;
     final generation = _evaluationGeneration;
-    state = state.copyWith(lastResultNote: normalized);
-
-    final entryId = state.lastHistoryEntryId ?? (await _pendingHistorySave)?.id;
-    if (entryId == null || _evaluationGeneration != generation) {
-      return;
+    final id = state.lastHistoryEntryId ?? (await _pendingHistorySave)?.id;
+    if (id == null || generation != _evaluationGeneration) return false;
+    final normalized = normalizeHistoryNote(rawNote);
+    try {
+      await ref
+          .read(historyControllerProvider.notifier)
+          .updateEntryNote(id, normalized);
+    } catch (_) {
+      return false;
     }
-    await ref
-        .read(historyControllerProvider.notifier)
-        .updateEntryNote(entryId, normalized);
+    if (generation != _evaluationGeneration || state.lastHistoryEntryId != id) {
+      return false;
+    }
+    state = state.copyWith(lastResultNote: normalized);
+    return true;
   }
 
   /// Mantiene sincronizada la nota mostrada en el display si se edita desde

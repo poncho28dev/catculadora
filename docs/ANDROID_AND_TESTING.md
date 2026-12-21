@@ -8,7 +8,7 @@
   - **Flutter 3.50.3** (`Dart 3.14.3`), **Gradle 9.5.0**, **Android Gradle Plugin (AGP) 9.3.1** y **Kotlin 2.4.20** (`kotlin { compilerOptions { jvmTarget = JvmTarget.JVM_17 } }`).
   - `compileSdk`, `minSdk`, `targetSdk`, `versionCode` y `versionName` sincronizados con el SDK de Flutter y `pubspec.yaml` (`1.0.0+1`).
   - **Optimización Release (R8):** `isMinifyEnabled = true`, `isShrinkResources = true` y `proguard-rules.pro`.
-  - **Firma Release:** lee `android/key.properties` (ignorado en Git; plantilla sin secretos en `android/key.properties.example`) junto con el keystore local (`*.jks`, ignorado en Git). Si no existe `key.properties`, compila automáticamente con firma de depuración para desarrollo local.
+  - **Firma Release:** lee `android/key.properties` (ignorado en Git; plantilla sin secretos en `android/key.properties.example`) junto con el keystore local (`*.jks`, ignorado en Git). La compilación release requiere credenciales completas y un almacén de firma propio. Para desarrollo local usa debug.
   - **Idiomas por app (Android 13+):** `android:localeConfig="@xml/locales_config"` declarado en `AndroidManifest.xml` para los 5 idiomas soportados (`es`, `en`, `pt`, `fr`, `ja`).
 - **Orientación y Ventanas:** sin bloqueo de orientación por defecto (`android:resizeableActivity="true"`), soportando rotación libre, pantalla dividida y plegables, con opción en Ajustes para fijar orientación vertical vía `ScreenOrientationService`.
 
@@ -87,7 +87,7 @@ flowchart BT
    - Transiciones de `CatMoodPolicy`, desactivación individual/conjunta de estados, renderizado de los 6 pelajes en SVG, caricias y ocultamiento en Modo Profesional.
    - Integridad de las capas vectoriales en `assets/svg/cat_black_layered.svg` y `cat_white_layered.svg`.
 6. **Historial, Notas y Privacidad (`test/features/history/`):**
-   - Persistencia SQLite v3 (valor `Rational` exacto y notas gratuitas), creación/edición/borrado de notas, búsqueda por expresión/resultado/nota y reutilización exacta (`history_feature_test.dart`).
+   - Persistencia SQLite v4 (valor `Rational` exacto y notas gratuitas), creación/edición/borrado de notas, búsqueda por expresión/resultado/nota y reutilización exacta (`history_feature_test.dart`).
    - Integridad tras borrado/vaciado frente a lecturas retrasadas o fallidas (`history_privacy_test.dart`).
 7. **Onboarding, Tour y Guía de Memoria (`test/features/onboarding/`):**
    - Flujo inicial de 3 pasos (personalización 100 % gratuita sin pelajes Pro, ejemplo de nota en paso 2), omitir y replay desde Ajustes.

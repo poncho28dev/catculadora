@@ -983,6 +983,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get noteFieldHint => 'Ex. Aluguel, mercado, desconto...';
 
   @override
+  String get noteSaveError => 'Não foi possível salvar a nota.';
+
+  @override
   String get noteSaveButton => 'Salvar';
 
   @override

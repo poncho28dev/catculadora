@@ -16,8 +16,13 @@ class _DelayedRepository extends Fake implements HistoryRepository {
   Completer<List<HistoryEntry>>? pending;
 
   @override
-  Future<List<HistoryEntry>> getEntries({String query = ''}) =>
-      pending?.future ?? data.getEntries(query: query);
+  Future<List<HistoryEntry>> getEntries({
+    String query = '',
+    int offset = 0,
+    int? limit,
+  }) =>
+      pending?.future ??
+      data.getEntries(query: query, offset: offset, limit: limit);
 
   @override
   Future<HistoryEntry> saveEntry({
@@ -46,6 +51,40 @@ class _DelayedRepository extends Fake implements HistoryRepository {
 }
 
 void main() {
+  test('las notas cuentan grafemas completos', () {
+    for (final emoji in ['🐱', '👩‍👦', '🇪🇸', 'e\u0301']) {
+      final value = 'a' * 119 + emoji;
+      expect(normalizeHistoryNote('${value}z'), value);
+    }
+  });
+  test('pagina más de 500 entradas y reinicia la búsqueda literal', () async {
+    final c = ProviderContainer();
+    addTearDown(c.dispose);
+    final repo = c.read(historyRepositoryProvider);
+    for (var i = 0; i < 503; i++) {
+      await repo.saveEntry(
+        expression: '$i',
+        result: '$i',
+        angleUnitCode: 'degrees',
+        note: i == 0 ? 'Árbol_10%' : 'otro',
+      );
+    }
+    final ctrl = c.read(historyControllerProvider.notifier);
+    expect(await c.read(historyControllerProvider.future), hasLength(50));
+    for (var i = 0; i < 10; i++) {
+      await Future.wait([ctrl.loadMore(), ctrl.loadMore()]);
+    }
+    final entries = c.read(historyControllerProvider).requireValue;
+    expect(entries.map((e) => e.id).toSet(), hasLength(503));
+    expect(entries.last.id, 1);
+    expect(ctrl.hasMore, isFalse);
+    for (final q in ['%', '_', 'árbol']) {
+      c.read(historySearchQueryProvider.notifier).setQuery(q);
+      expect((await c.read(historyControllerProvider.future)).single.id, 1);
+    }
+    await expectLater(repo.updateEntryNote(504, 'x'), throwsStateError);
+  });
+
   for (final all in [false, true]) {
     testWidgets(
       'El panel no recupera datos tras ${all ? "vaciar" : "borrar una entrada"} aunque la lectura se retrase o falle',

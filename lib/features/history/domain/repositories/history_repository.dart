@@ -3,7 +3,11 @@ import '../entities/history_entry.dart';
 
 /// Contrato de persistencia local para el historial con búsqueda y reutilización.
 abstract interface class HistoryRepository {
-  Future<List<HistoryEntry>> getEntries({String query = ''});
+  Future<List<HistoryEntry>> getEntries({
+    String query = '',
+    int offset = 0,
+    int? limit,
+  });
   Future<HistoryEntry> saveEntry({
     required String expression,
     required String result,

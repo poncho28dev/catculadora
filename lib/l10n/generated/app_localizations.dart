@@ -1857,6 +1857,12 @@ abstract class AppLocalizations {
   /// **'Ej. Renta, súper, descuento...'**
   String get noteFieldHint;
 
+  /// No description provided for @noteSaveError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar la nota.'**
+  String get noteSaveError;
+
   /// No description provided for @noteSaveButton.
   ///
   /// In es, this message translates to:

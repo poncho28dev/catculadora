@@ -43,6 +43,63 @@ void main() {
     );
   }
 
+  test('x² agrupa el último operando y conserva las potencias manuales', () {
+    final c = createContainer();
+    addTearDown(c.dispose);
+    final ctrl = c.read(calculatorControllerProvider.notifier);
+    for (final pair in [
+      ('3', '6561'),
+      ('2+3', '6563'),
+      ('2×(1+2)', '13122'),
+      ('−3', '6561'),
+    ]) {
+      ctrl
+        ..reuseExpression(pair.$1)
+        ..inputSquare()
+        ..inputSquare()
+        ..inputSquare()
+        ..evaluate();
+      expect(c.read(calculatorControllerProvider).displayResult, pair.$2);
+    }
+    ctrl
+      ..reuseExpression('2^3^2')
+      ..evaluate();
+    expect(c.read(calculatorControllerProvider).displayResult, '512');
+    ctrl
+      ..reuseExpression('1÷3')
+      ..evaluate()
+      ..inputSquare()
+      ..inputSquare()
+      ..inputOperator('×')
+      ..inputDigit('8')
+      ..inputDigit('1')
+      ..evaluate();
+    expect(c.read(calculatorControllerProvider).displayResult, '1');
+  });
+  for (final all in [false, true]) {
+    test('borrar el registro desvincula la nota (vaciar: $all)', () async {
+      final c = createContainer();
+      addTearDown(c.dispose);
+      final ctrl = c.read(calculatorControllerProvider.notifier);
+      final history = c.read(historyControllerProvider.notifier);
+      ctrl
+        ..inputDigit('3')
+        ..evaluate();
+      expect(await ctrl.setLastResultNote('viaje'), isTrue);
+      final id = c.read(calculatorControllerProvider).lastHistoryEntryId!;
+      if (all) {
+        await history.clearAll();
+      } else {
+        await history.deleteEntry(id);
+      }
+      expect(await ctrl.setLastResultNote('sin registro'), isFalse);
+      final state = c.read(calculatorControllerProvider);
+      expect(state.lastResultNote, isNull);
+      expect(state.lastHistoryEntryId, isNull);
+      expect(state.displayResult, '3');
+      expect(await c.read(historyControllerProvider.future), isEmpty);
+    });
+  }
   group('FormatDisplayNumberUseCase (5 estilos configurables)', () {
     const formatter = FormatDisplayNumberUseCase();
 

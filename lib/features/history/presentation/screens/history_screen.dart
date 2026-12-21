@@ -173,10 +173,32 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                           }
 
                           return ListView.separated(
-                            itemCount: entries.length,
+                            key: ValueKey(query),
+                            itemCount:
+                                entries.length +
+                                (ref
+                                        .read(
+                                          historyControllerProvider.notifier,
+                                        )
+                                        .hasMore
+                                    ? 1
+                                    : 0),
                             separatorBuilder: (_, _) =>
                                 const SizedBox(height: 10),
                             itemBuilder: (context, index) {
+                              if (index == entries.length) {
+                                final controller = ref.read(
+                                  historyControllerProvider.notifier,
+                                );
+                                WidgetsBinding.instance.addPostFrameCallback((
+                                  _,
+                                ) {
+                                  if (context.mounted) controller.loadMore();
+                                });
+                                return const Center(
+                                  child: CircularProgressIndicator(),
+                                );
+                              }
                               final entry = entries[index];
                               final formattedResult = formatter(
                                 entry.result,
@@ -245,9 +267,19 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     if (result == null || !mounted) {
       return;
     }
-    await ref
-        .read(historyControllerProvider.notifier)
-        .updateEntryNote(entry.id, result.note);
+    try {
+      await ref
+          .read(historyControllerProvider.notifier)
+          .updateEntryNote(entry.id, result.note);
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.noteSaveError)));
+      }
+      return;
+    }
+    if (!mounted) return;
     ref
         .read(calculatorControllerProvider.notifier)
         .syncEntryNote(entry.id, result.note);

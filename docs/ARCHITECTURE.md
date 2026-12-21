@@ -117,7 +117,7 @@ catculador/
 │       │   │   ├── entities/      # history_entry (expresión, resultado, Rational exacto, nota)
 │       │   │   └── repositories/  # history_repository
 │       │   ├── data/
-│       │   │   ├── history_database.dart # SQLite local v3 (sqflite: exact_numerator/denominator, note)
+│       │   │   ├── history_database.dart # SQLite local v4 (sqflite: exact_numerator/denominator, note)
 │       │   │   └── history_repository_impl.dart
 │       │   └── presentation/
 │       │       ├── providers/     # history_providers (protección anti-lecturas obsoletas)

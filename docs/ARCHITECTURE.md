@@ -50,7 +50,7 @@ catculador/
 │   ├── privacy_policy.html
 │   ├── icon_512x512.png
 │   ├── feature_graphic_1024x500.png
-│   └── capturas/                  # 8 capturas Play Store (01..08) + catculadora.zip
+│   └── capturas/                  # 8 capturas Play Store (01..08)
 ├── lib/
 │   ├── main.dart                  # Pre-carga SharedPreferences + SystemDynamicPalette + Edge-to-Edge
 │   ├── app/

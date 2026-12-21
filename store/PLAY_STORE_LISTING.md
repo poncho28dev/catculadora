@@ -115,7 +115,7 @@ Catculadora stores your history and preferences locally. Delete individual calcu
 
 - `store/icon_512x512.png` — Ícono de alta resolución (`512 × 512 px`, PNG 32-bit).
 - `store/feature_graphic_1024x500.png` — Gráfico de funciones actualizado (`1024 × 500 px`, PNG: *Sin anuncios • Cálculo offline*, 6 colores de gato, 5 idiomas, historial ilimitado, temas Claro/Oscuro/Sistema).
-- `store/capturas/` — **8 capturas promocionales de teléfono (`1080 × 1920 px`, 9:16)** + paquete listo `store/capturas/catculadora.zip`:
+- `store/capturas/` — **8 capturas promocionales de teléfono (`1080 × 1920 px`, 9:16)**:
   1. `01-clara.png` — Calculadora básica en **Modo Claro** (`0.1 + 0.2 = 0.3` con nota *Cálculo exacto* y botón de nota).
   2. `02-oscura.png` — **Modo Científico** en **Modo Oscuro** (`sin(30) × 80 = 40` con rejilla `3×4` `INV` y botón de nota).
   3. `03-gatos.png` — **Mascota y Color** con los 6 pelajes y el control de los 5 estados emocionales.

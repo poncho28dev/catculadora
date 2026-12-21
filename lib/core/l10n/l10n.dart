@@ -119,7 +119,6 @@ extension AppLocalizationsDomain on AppLocalizations {
     FeatureTourTarget.modeToggle => tourModeTitle,
     FeatureTourTarget.displayPanel => tourDisplayTitle,
     FeatureTourTarget.memoryBar => tourMemoryTitle,
-    FeatureTourTarget.headerActions => tourActionsTitle,
   };
 
   String tourTargetDescription(FeatureTourTarget target) => switch (target) {
@@ -127,7 +126,6 @@ extension AppLocalizationsDomain on AppLocalizations {
     FeatureTourTarget.modeToggle => tourModeDesc,
     FeatureTourTarget.displayPanel => tourDisplayDesc,
     FeatureTourTarget.memoryBar => tourMemoryDesc,
-    FeatureTourTarget.headerActions => tourActionsDesc,
   };
 
   String memoryActionShortTitle(MemoryKeyAction action) => switch (action) {

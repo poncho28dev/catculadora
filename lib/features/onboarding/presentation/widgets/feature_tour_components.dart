@@ -28,7 +28,6 @@ class TourTooltipCard extends StatelessWidget {
     FeatureTourTarget.modeToggle => Icons.functions_rounded,
     FeatureTourTarget.displayPanel => Icons.calculate_rounded,
     FeatureTourTarget.memoryBar => Icons.memory_rounded,
-    FeatureTourTarget.headerActions => Icons.tune_rounded,
   };
 
   @override

@@ -25,7 +25,7 @@ final class _NoopSoundService implements SoundService {
 void main() {
   group('CalculatorFeatureTourOverlay (recorrido guiado de funciones)', () {
     testWidgets(
-      'muestra los 5 pasos principales la primera vez, permite retroceder y persiste al terminar',
+      'muestra los 4 pasos principales la primera vez (sin Ajustes), permite retroceder y persiste al terminar',
       (tester) async {
         addTearDown(tester.view.reset);
         tester.view.devicePixelRatio = 1.0;
@@ -52,7 +52,7 @@ void main() {
 
         expect(find.byType(CalculatorFeatureTourOverlay), findsOneWidget);
         expect(find.text('Tu gato interactivo'), findsOneWidget);
-        expect(find.text('Guía rápida • 1 de 5'), findsOneWidget);
+        expect(find.text('Guía rápida • 1 de 4'), findsOneWidget);
 
         // Paso 2: Modo Básico y Científico
         await tester.tap(find.byKey(const ValueKey('tour_next_button')));
@@ -73,15 +73,11 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Resultado en vivo y copia rápida'), findsOneWidget);
 
-        // Paso 4: Barra de memoria
+        // Paso 4 (último): Barra de memoria (ya no incluye el paso de Ajustes)
         await tester.tap(find.byKey(const ValueKey('tour_next_button')));
         await tester.pumpAndSettle();
         expect(find.text('Barra de memoria'), findsOneWidget);
-
-        // Paso 5: Historial y Ajustes
-        await tester.tap(find.byKey(const ValueKey('tour_next_button')));
-        await tester.pumpAndSettle();
-        expect(find.text('Historial y Ajustes'), findsOneWidget);
+        expect(find.text('Historial y Ajustes'), findsNothing);
         expect(find.text('¡Entendido!'), findsOneWidget);
 
         // Completar recorrido
@@ -166,7 +162,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Guía rápida • 1 de 4'), findsOneWidget);
+      expect(find.text('Guía rápida • 1 de 3'), findsOneWidget);
       expect(find.text('Modo Básico y Científico'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -271,7 +267,7 @@ void main() {
         expect(find.byType(CalculatorFeatureTourOverlay), findsOneWidget);
         expect(tester.takeException(), isNull);
 
-        for (var step = 0; step < 5; step++) {
+        for (var step = 0; step < 4; step++) {
           final nextFinder = find.byKey(const ValueKey('tour_next_button'));
           if (nextFinder.evaluate().isEmpty) {
             break;

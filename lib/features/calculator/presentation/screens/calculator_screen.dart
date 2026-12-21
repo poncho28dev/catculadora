@@ -41,7 +41,6 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
   final GlobalKey _modeTourKey = GlobalKey();
   final GlobalKey _displayTourKey = GlobalKey();
   final GlobalKey _memoryTourKey = GlobalKey();
-  final GlobalKey _actionsTourKey = GlobalKey();
 
   @override
   Widget build(BuildContext context) {
@@ -86,7 +85,6 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
                     FeatureTourTarget.modeToggle: _modeTourKey,
                     FeatureTourTarget.displayPanel: _displayTourKey,
                     FeatureTourTarget.memoryBar: _memoryTourKey,
-                    FeatureTourTarget.headerActions: _actionsTourKey,
                   },
                   onCompleted: () => ref
                       .read(settingsControllerProvider.notifier)
@@ -117,7 +115,6 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
             flex: professionalMode ? 8 : (isScientific ? 10 : 14),
             child: CalculatorHeader(
               catAnchorKey: _catTourKey,
-              actionsAnchorKey: _actionsTourKey,
               onOpenHistory: widget.showTopNavigation
                   ? widget.onOpenHistory
                   : null,
@@ -179,7 +176,6 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
                     flex: metrics.isShortHeight ? 21 : 16,
                     child: CalculatorHeader(
                       catAnchorKey: _catTourKey,
-                      actionsAnchorKey: _actionsTourKey,
                       onOpenHistory: widget.showTopNavigation
                           ? widget.onOpenHistory
                           : null,

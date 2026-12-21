@@ -17,7 +17,6 @@ class CalculatorHeader extends ConsumerWidget {
     this.onOpenHistory,
     this.onOpenSettings,
     this.catAnchorKey,
-    this.actionsAnchorKey,
     super.key,
   });
 
@@ -25,7 +24,6 @@ class CalculatorHeader extends ConsumerWidget {
   final VoidCallback? onOpenHistory;
   final VoidCallback? onOpenSettings;
   final GlobalKey? catAnchorKey;
-  final GlobalKey? actionsAnchorKey;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -95,7 +93,6 @@ class CalculatorHeader extends ConsumerWidget {
               ),
             if (onOpenHistory != null || onOpenSettings != null)
               Row(
-                key: actionsAnchorKey,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (onOpenHistory != null)

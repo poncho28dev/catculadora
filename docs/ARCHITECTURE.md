@@ -152,7 +152,7 @@ catculador/
 │               └── screens/       # settings_screen + 4 subpantallas dedicadas
 │                                  # (cat_companion, appearance, audio_haptics, calculation)
 │   ├── l10n/                      # Archivos ARB (es, en, pt, fr, ja) y clases generadas
-└── test/                          # 22 archivos de pruebas (132 tests totales)
+└── test/                          # 23 archivos de pruebas (143 tests totales)
     ├── widget_test.dart
     ├── core/
     │   ├── a11y/                  # a11y_guidelines_test (meetsGuideline WCAG + TextScaler 2.0x)
@@ -164,7 +164,7 @@ catculador/
     └── features/
         ├── calculator/            # calculator_controller_test, calculator_screen_responsive_test
         ├── cat_companion/         # cat_companion_test, cat_layered_svg_assets_test
-        ├── history/               # history_feature_test, history_privacy_test
+        ├── history/               # history_feature_test, history_privacy_test, history_sqlite_test
         ├── onboarding/            # onboarding_screen_test, feature_tour_test, memory_guide_test
         ├── pro/                   # pro_freemium_test, pro_billing_validation_test
         └── settings/              # settings_screen_test
@@ -216,7 +216,7 @@ sequenceDiagram
 | Dato | Tecnología | Motivo |
 | :--- | :--- | :--- |
 | Preferencias (`tema`, `idioma`, `pelaje del gato`, `estados desactivados`, `modo profesional`, `rotación`, `pantalla encendida`, `sonido teclas`, `estilo teclas`, `sonido gato`, `háptica`, `DEG/RAD`, `formato numérico`, `onboarding`, `tour`, `estado local Pro`) | `shared_preferences` | Lectura instantánea en el arranque sin parpadeo visual y acceso offline al estado de Catculadora Pro. |
-| Historial de cálculos v3 (expresión, resultado, `DEG/RAD`, `exact_numerator`/`exact_denominator`, `note`, fecha) con búsqueda | `sqflite` + `path` | Consultas indexadas (`LIKE` en expresión, resultado y nota), reutilización con `Rational` exacto y borrado individual/total confiable. |
+| Historial de cálculos v4 (expresión, resultado, `DEG/RAD`, `exact_numerator`/`exact_denominator`, `note`, `note_search`, fecha) con paginación y búsqueda literal | `sqflite` + `path` | Paginación de 50 registros, búsqueda literal con `instr(...)` (incluyendo `%`, `_` y tildes Unicode), reutilización con `Rational` exacto y borrado individual/total confiable. |
 | Privacidad de almacenamiento en Android | `allowBackup="false"`, `backup_rules.xml`, `data_extraction_rules.xml` | Impide que el historial o las preferencias salgan del dispositivo por respaldo en la nube o transferencia. |
 
 ---

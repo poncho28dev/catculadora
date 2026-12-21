@@ -263,7 +263,7 @@ final class CalculatorController extends Notifier<CalculatorState> {
         if (input[i] == ')') depth++;
         if (input[i] == '(' && --depth == 0) {
           final fn = RegExp(
-            r'(?:a?sin|a?cos|a?tan|log|ln|√)$',
+            r'(?:(?:sin|cos|tan)⁻¹|a?sin|a?cos|a?tan|log|ln|√)$',
           ).firstMatch(input.substring(0, i));
           return fn?.start ?? i;
         }

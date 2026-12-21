@@ -62,6 +62,12 @@ void main() {
       expect(c.read(calculatorControllerProvider).displayResult, pair.$2);
     }
     ctrl
+      ..reuseExpression('2+sin⁻¹(0.5)')
+      ..inputSquare()
+      ..inputSquare()
+      ..evaluate();
+    expect(c.read(calculatorControllerProvider).displayResult, '810002');
+    ctrl
       ..reuseExpression('2^3^2')
       ..evaluate();
     expect(c.read(calculatorControllerProvider).displayResult, '512');

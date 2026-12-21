@@ -51,7 +51,7 @@ Catculadora integra tres canales nativos livianos sin dependencias externas:
 
 ## 2. Estrategia y Cobertura de Pruebas
 
-La suite actual cuenta con **132 pruebas repartidas en 22 archivos** bajo `test/`:
+La suite actual cuenta con **143 pruebas repartidas en 23 archivos** bajo `test/`:
 
 ```mermaid
 flowchart BT
@@ -86,9 +86,10 @@ flowchart BT
 5. **Mascota (`test/features/cat_companion/`):**
    - Transiciones de `CatMoodPolicy`, desactivación individual/conjunta de estados, renderizado de los 6 pelajes en SVG, caricias y ocultamiento en Modo Profesional.
    - Integridad de las capas vectoriales en `assets/svg/cat_black_layered.svg` y `cat_white_layered.svg`.
-6. **Historial, Notas y Privacidad (`test/features/history/`):**
-   - Persistencia SQLite v4 (valor `Rational` exacto y notas gratuitas), creación/edición/borrado de notas, búsqueda por expresión/resultado/nota y reutilización exacta (`history_feature_test.dart`).
-   - Integridad tras borrado/vaciado frente a lecturas retrasadas o fallidas (`history_privacy_test.dart`).
+6. **Historial, Notas, SQLite y Privacidad (`test/features/history/`):**
+   - Persistencia SQLite v4 (valor `Rational` exacto, notas con grafemas completos y `note_search`), creación/edición/borrado de notas, búsqueda literal y reutilización exacta (`history_feature_test.dart`).
+   - Integridad tras borrado/vaciado frente a lecturas retrasadas o fallidas, paginación >500 entradas y grafemas Unicode (`history_privacy_test.dart`).
+   - Migraciones reales SQLite FFI `v0`/`v1`/`v2`/`v3` → `v4`, búsqueda literal (`%`, `_`, tildes, emojis) y paginación (`history_sqlite_test.dart`).
 7. **Onboarding, Tour y Guía de Memoria (`test/features/onboarding/`):**
    - Flujo inicial de 3 pasos (personalización 100 % gratuita sin pelajes Pro, ejemplo de nota en paso 2), omitir y replay desde Ajustes.
    - Recorrido guiado *spotlight* de **4 pasos** sobre la calculadora (incluyendo notas y copia rápida).
@@ -106,5 +107,5 @@ flowchart BT
 Antes de cada commit o compilación de lanzamiento (`.aab` / `.apk`):
 1. `dart format --output=none --set-exit-if-changed lib test` → **0 archivos fuera de formato**.
 2. `flutter analyze --no-pub --no-fatal-infos` → **0 errores y 0 advertencias** *(en Flutter 3.50.3 existen avisos informativos `deprecated_member_use` propios de la transición de `material.dart`)*.
-3. `flutter test --no-pub` → **100 % de pruebas en verde (132/132)**.
+3. `flutter test --no-pub` → **100 % de pruebas en verde (143/143)**.
 4. Compilación de verificación release: `flutter build appbundle --release`.

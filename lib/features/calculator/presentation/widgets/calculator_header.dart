@@ -66,7 +66,8 @@ class CalculatorHeader extends ConsumerWidget {
               ),
             if (!professionalMode) const SizedBox(width: 8),
             if (showBrandTitle)
-              Flexible(
+              Expanded(
+                flex: trailingAction != null ? 3 : 1,
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
@@ -77,14 +78,21 @@ class CalculatorHeader extends ConsumerWidget {
                     isPro: isPro,
                   ),
                 ),
-              ),
-            // Separación clara entre el nombre de la app y los botones superiores
-            const Spacer(),
-            const SizedBox(width: 8),
+              )
+            else if (trailingAction == null)
+              const Spacer(),
+            if (showBrandTitle) const SizedBox(width: 6),
             // Bloque derecho: Acciones e íconos superiores
             if (trailingAction != null)
-              Flexible(
-                child: FittedBox(fit: BoxFit.scaleDown, child: trailingAction!),
+              Expanded(
+                flex: showBrandTitle ? 2 : 1,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: trailingAction!,
+                  ),
+                ),
               ),
             if (onOpenHistory != null || onOpenSettings != null)
               Row(
@@ -134,8 +142,11 @@ class _BrandTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final titleStyle = theme.textTheme.titleLarge?.copyWith(
+    final titleStyle = theme.textTheme.headlineMedium?.copyWith(
+      fontSize: 26,
       fontWeight: FontWeight.w800,
+      letterSpacing: -0.3,
+      height: 1.1,
     );
     final useTwoTone = accentPrefix && title.startsWith('Cat');
 
@@ -169,14 +180,14 @@ class _BrandTitle extends StatelessWidget {
                 ),
         ),
         if (isPro) ...[
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
           Semantics(
             container: true,
             label: proLabel,
             excludeSemantics: true,
             child: Container(
               key: const ValueKey('header_pro_badge'),
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
               decoration: BoxDecoration(
                 color: colorScheme.primary,
                 borderRadius: BorderRadius.circular(999),
@@ -185,12 +196,12 @@ class _BrandTitle extends StatelessWidget {
                 proLabel,
                 maxLines: 1,
                 softWrap: false,
-                style: theme.textTheme.labelSmall?.copyWith(
+                style: theme.textTheme.labelMedium?.copyWith(
                   color: colorScheme.onPrimary,
                   fontWeight: FontWeight.w800,
-                  fontSize: 10,
-                  letterSpacing: 0.6,
-                  height: 1.2,
+                  fontSize: 13,
+                  letterSpacing: 0.8,
+                  height: 1.15,
                 ),
               ),
             ),

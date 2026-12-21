@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/math_engine/models/angle_unit.dart';
@@ -5,6 +6,7 @@ import '../../../core/platform/key_sound_style.dart';
 import '../../../core/theme/app_theme_preference.dart';
 import '../../../core/theme/cat_appearance.dart';
 import '../../cat_companion/domain/entities/cat_mood.dart';
+import '../../pro/domain/pro_policy.dart';
 import '../domain/entities/app_language_preference.dart';
 import '../domain/entities/app_settings.dart';
 import '../domain/entities/number_grouping_style.dart';
@@ -39,7 +41,10 @@ final class InMemorySettingsRepository implements SettingsRepository {
 
 /// Persistencia 100 % offline de [AppSettings] sobre [SharedPreferences].
 final class SharedPreferencesSettingsRepository implements SettingsRepository {
-  const SharedPreferencesSettingsRepository(this._prefs);
+  const SharedPreferencesSettingsRepository(
+    this._prefs, {
+    this.debugForcePro = false,
+  });
 
   static const String _kTheme = 'settings.theme_preference';
   static const String _kLanguage = 'settings.language_preference';
@@ -62,6 +67,13 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
       'settings.thousands_separator';
 
   final SharedPreferences _prefs;
+
+  /// Solo activo en compilaciones `debug` (`kDebugMode`) mediante
+  /// `--dart-define=DEBUG_PRO=true`. Nunca persiste `_kIsProUnlocked` ni puede
+  /// activarse en builds `--release` o `--profile`.
+  final bool debugForcePro;
+
+  bool get _isDebugProActive => kDebugMode && debugForcePro;
 
   @override
   AppSettings load() {
@@ -93,6 +105,16 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
       ),
     );
 
+    final isPro =
+        _isDebugProActive || (_prefs.getBool(_kIsProUnlocked) ?? false);
+    final savedCat = CatAppearance.values.firstWhere(
+      (value) => value.name == catName,
+      orElse: () => CatAppearance.blackCat,
+    );
+    final effectiveCat = isPro || ProPolicy.isCatCoatFree(savedCat)
+        ? savedCat
+        : CatAppearance.blackCat;
+
     return AppSettings(
       themePreference: AppThemePreference.values.firstWhere(
         (value) => value.name == themeName,
@@ -102,12 +124,9 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
         (value) => value.name == languageName,
         orElse: () => AppLanguagePreference.system,
       ),
-      catAppearance: CatAppearance.values.firstWhere(
-        (value) => value.name == catName,
-        orElse: () => CatAppearance.blackCat,
-      ),
+      catAppearance: effectiveCat,
       disabledCatMoods: disabledMoods,
-      isPro: _prefs.getBool(_kIsProUnlocked) ?? false,
+      isPro: isPro,
       keySoundStyle: KeySoundStyle.values.firstWhere(
         (value) => value.name == keySoundName,
         orElse: () => KeySoundStyle.classic,
@@ -143,7 +162,7 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
             .map((mood) => mood.name)
             .toList(growable: false),
       ),
-      _prefs.setBool(_kIsProUnlocked, settings.isPro),
+      if (!_isDebugProActive) _prefs.setBool(_kIsProUnlocked, settings.isPro),
       _prefs.setString(_kKeySoundStyle, settings.keySoundStyle.name),
       _prefs.setBool(_kProfessionalMode, settings.professionalMode),
       _prefs.setBool(_kKeepScreenOn, settings.keepScreenOn),

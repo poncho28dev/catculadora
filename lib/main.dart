@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,6 +11,8 @@ import 'features/history/data/history_repository_impl.dart';
 import 'features/history/presentation/providers/history_providers.dart';
 import 'features/settings/data/settings_repository_impl.dart';
 import 'features/settings/presentation/providers/settings_providers.dart';
+
+const bool _debugProOverride = bool.fromEnvironment('DEBUG_PRO');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,7 +34,10 @@ Future<void> main() async {
       overrides: [
         initialSystemPaletteProvider.overrideWithValue(systemPalette),
         settingsRepositoryProvider.overrideWithValue(
-          SharedPreferencesSettingsRepository(prefs),
+          SharedPreferencesSettingsRepository(
+            prefs,
+            debugForcePro: kDebugMode && _debugProOverride,
+          ),
         ),
         historyRepositoryProvider.overrideWithValue(
           SqliteHistoryRepository(HistoryDatabase.instance),

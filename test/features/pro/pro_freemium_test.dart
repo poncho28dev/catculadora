@@ -14,6 +14,7 @@ import 'package:catculador/features/settings/presentation/providers/settings_pro
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 final class _NoopHapticService implements HapticService {
   @override
@@ -442,6 +443,31 @@ void main() {
         expect(fakeBilling.restoreCalled, isTrue);
         expect(settingsRepo.load().isPro, isTrue);
         expect(tester.takeException(), isNull);
+      },
+    );
+
+    test(
+      'debugForcePro habilita Pro en debug sin contaminar SharedPreferences',
+      () async {
+        SharedPreferences.setMockInitialValues(<String, Object>{});
+        final prefs = await SharedPreferences.getInstance();
+
+        final debugRepo = SharedPreferencesSettingsRepository(
+          prefs,
+          debugForcePro: true,
+        );
+        final loadedPro = debugRepo.load();
+        expect(loadedPro.isPro, isTrue);
+
+        // Guardar cambios mientras DEBUG_PRO está activo no debe fijar isPro en disco.
+        await debugRepo.save(
+          loadedPro.copyWith(catAppearance: CatAppearance.orangeCat),
+        );
+
+        final normalRepo = SharedPreferencesSettingsRepository(prefs);
+        final loadedNormal = normalRepo.load();
+        expect(loadedNormal.isPro, isFalse);
+        expect(loadedNormal.catAppearance, CatAppearance.blackCat);
       },
     );
   });

@@ -14,11 +14,11 @@ enum OnboardingStep {
 
   String get subtitle => switch (this) {
     OnboardingStep.welcome =>
-      'Tu calculadora exacta, 100 % gratuita y sin conexión, acompañada por un gato interactivo que reacciona a tus resultados.',
+      'Tu calculadora exacta, sin anuncios y de cálculo 100 % offline, acompañada por un gato interactivo que reacciona a tus resultados.',
     OnboardingStep.features =>
       'Alterna entre modo Básico y Científico, usa teclas de memoria y recupera tus operaciones en el historial local.',
     OnboardingStep.personalize =>
-      'Elige el color de tu gato y tu tema favorito. Podrás cambiar esto o activar el Modo Profesional cuando quieras en Ajustes.',
+      'Ajusta tu tema favorito, los sonidos o el Modo Profesional. Todo está incluido y podrás cambiarlo cuando quieras en Ajustes.',
   };
 
   bool get isFirst => index == 0;

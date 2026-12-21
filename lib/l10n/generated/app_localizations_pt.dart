@@ -583,7 +583,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get onboardingStepPersonalizeSubtitle =>
-      'Escolha a cor do seu gato e seu tema favorito. Você pode mudar isso ou ativar o Modo Profissional quando quiser nos Ajustes.';
+      'Ajuste seu tema favorito, os sons ou o Modo Profissional. Tudo está incluído e pode ser alterado nos Ajustes.';
 
   @override
   String get onboardingPetHint => 'Toque no gato para cumprimentar';
@@ -596,6 +596,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get onboardingPreviewModes => 'Básica • Científica';
+
+  @override
+  String get onboardingPreviewNoteSample => 'Exemplo exato';
 
   @override
   String get onboardingCapScientificTitle => 'Modo Científico';

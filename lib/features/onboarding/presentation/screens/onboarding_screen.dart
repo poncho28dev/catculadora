@@ -262,7 +262,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 }
 
-class _OnboardingSlide extends StatelessWidget {
+class _OnboardingSlide extends ConsumerWidget {
   const _OnboardingSlide({
     required this.step,
     required this.useTwoColumns,
@@ -274,11 +274,14 @@ class _OnboardingSlide extends StatelessWidget {
   final bool compact;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final catTheme = context.catTheme;
     final l10n = context.l10n;
+    final professionalMode = ref.watch(
+      settingsControllerProvider.select((s) => s.professionalMode),
+    );
 
     if (useTwoColumns) {
       return SingleChildScrollView(
@@ -307,9 +310,17 @@ class _OnboardingSlide extends StatelessWidget {
                         width: 2,
                       ),
                     ),
-                    child: const Padding(
-                      padding: EdgeInsets.all(16),
-                      child: CatAvatarWidget(),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: professionalMode
+                          ? ExcludeSemantics(
+                              child: Icon(
+                                Icons.calculate_rounded,
+                                size: compact ? 54 : 72,
+                                color: colorScheme.primary,
+                              ),
+                            )
+                          : const CatAvatarWidget(),
                     ),
                   ),
                 },
@@ -322,11 +333,14 @@ class _OnboardingSlide extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    l10n.onboardingStepTitle(step),
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      fontSize: compact ? 21 : 26,
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      l10n.onboardingStepTitle(step),
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        fontSize: compact ? 21 : 26,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -377,6 +391,49 @@ class _OnboardingSlide extends StatelessWidget {
       );
     }
 
+    final headerBlock = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.onboardingStepTitle(step),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+              fontSize: compact ? 22 : 26,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Text(
+            l10n.onboardingStepSubtitle(step),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+              fontSize: compact ? 14 : 15.5,
+            ),
+          ),
+        ),
+      ],
+    );
+
+    final visualBlock = switch (step) {
+      OnboardingStep.welcome => OnboardingWelcomeHero(
+        compact: compact,
+        showBadges: true,
+      ),
+      OnboardingStep.features => OnboardingFeaturesPreview(compact: compact),
+      OnboardingStep.personalize => OnboardingPersonalizePanel(
+        showCatPreview: true,
+        compact: compact,
+      ),
+    };
+
+    final titleOnTop = step == OnboardingStep.personalize;
+
     return LayoutBuilder(
       builder: (context, slideConstraints) {
         return SingleChildScrollView(
@@ -390,42 +447,17 @@ class _OnboardingSlide extends StatelessWidget {
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                switch (step) {
-                  OnboardingStep.welcome => OnboardingWelcomeHero(
-                    compact: compact,
-                    showBadges: true,
-                  ),
-                  OnboardingStep.features => OnboardingFeaturesPreview(
-                    compact: compact,
-                  ),
-                  OnboardingStep.personalize => OnboardingPersonalizePanel(
-                    showCatPreview: true,
-                    compact: compact,
-                  ),
-                },
-                SizedBox(height: compact ? 16 : 24),
-                Text(
-                  l10n.onboardingStepTitle(step),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    fontSize: compact ? 22 : 26,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 420),
-                  child: Text(
-                    l10n.onboardingStepSubtitle(step),
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                      fontSize: compact ? 14 : 15.5,
-                    ),
-                  ),
-                ),
-              ],
+              children: titleOnTop
+                  ? [
+                      headerBlock,
+                      SizedBox(height: compact ? 12 : 18),
+                      visualBlock,
+                    ]
+                  : [
+                      visualBlock,
+                      SizedBox(height: compact ? 16 : 24),
+                      headerBlock,
+                    ],
             ),
           ),
         );

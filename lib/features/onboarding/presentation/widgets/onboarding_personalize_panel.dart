@@ -1,16 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/platform/platform.dart';
 import '../../../../core/theme/theme.dart';
-import '../../../cat_companion/data/cat_asset_registry.dart';
 import '../../../cat_companion/presentation/widgets/cat_avatar_widget.dart';
-import '../../../pro/pro.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
 
-/// Panel interactivo del Paso 3 que permite elegir en vivo el color de gato,
-/// el tema visual y los sonidos de teclas antes de entrar a la calculadora.
+/// Panel interactivo del Paso 3 con opciones 100 % gratuitas que el usuario
+/// puede ajustar en vivo sin ningún bloqueo Pro: tema visual, sonido de
+/// teclas, sonido del gato y Modo Profesional.
 class OnboardingPersonalizePanel extends ConsumerWidget {
   const OnboardingPersonalizePanel({
     required this.showCatPreview,
@@ -26,6 +27,7 @@ class OnboardingPersonalizePanel extends ConsumerWidget {
     final settings = ref.watch(settingsControllerProvider);
     final controller = ref.read(settingsControllerProvider.notifier);
     final haptics = ref.read(hapticServiceProvider);
+    final sound = ref.read(soundServiceProvider);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final catTheme = context.catTheme;
@@ -46,79 +48,16 @@ class OnboardingPersonalizePanel extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (showCatPreview) ...[
+              if (showCatPreview && !settings.professionalMode) ...[
                 Center(
                   child: SizedBox(
-                    width: compact ? 76 : 92,
-                    height: compact ? 76 : 92,
+                    width: compact ? 68 : 84,
+                    height: compact ? 68 : 84,
                     child: const CatAvatarWidget(),
                   ),
                 ),
                 SizedBox(height: compact ? 8 : 10),
               ],
-              Text(
-                l10n.onboardingChooseCat,
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: colorScheme.onSurface,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: CatAppearance.values
-                    .map((coat) {
-                      final palette = CatAssetRegistry.paletteFor(coat);
-                      final isSelected = settings.catAppearance == coat;
-                      final isLocked =
-                          !settings.isPro && !ProPolicy.isCatCoatFree(coat);
-                      return ChoiceChip(
-                        key: ValueKey('onboarding_cat_${coat.name}'),
-                        selected: isSelected,
-                        avatar: Container(
-                          width: 14,
-                          height: 14,
-                          decoration: BoxDecoration(
-                            color: palette.swatchColor,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: colorScheme.outline),
-                          ),
-                        ),
-                        label: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(l10n.catCoatShort(coat)),
-                            if (isLocked) ...[
-                              const SizedBox(width: 4),
-                              Icon(
-                                Icons.lock_outline_rounded,
-                                size: 12,
-                                color: colorScheme.primary,
-                                semanticLabel: l10n.semanticsProLocked,
-                              ),
-                            ],
-                          ],
-                        ),
-                        onSelected: (_) {
-                          haptics.trigger(
-                            CatHapticType.digit,
-                            enabled: settings.hapticsEnabled,
-                          );
-                          if (isLocked) {
-                            openProUpgradeScreen(
-                              context,
-                              highlightedFeature: ProFeature.extraCatCoats,
-                            );
-                            return;
-                          }
-                          controller.setCatAppearance(coat);
-                        },
-                      );
-                    })
-                    .toList(growable: false),
-              ),
-              SizedBox(height: compact ? 10 : 14),
               Text(
                 l10n.appearanceThemeTitle,
                 style: theme.textTheme.labelLarge?.copyWith(
@@ -190,6 +129,71 @@ class OnboardingPersonalizePanel extends ConsumerWidget {
                     enabled: settings.hapticsEnabled,
                   );
                   controller.setSoundEnabled(value);
+                  if (value) {
+                    unawaited(
+                      sound.play(
+                        CatSoundEffect.forKeyStyle(
+                          settings.effectiveKeySoundStyle,
+                        ),
+                        enabled: true,
+                      ),
+                    );
+                  }
+                },
+              ),
+              const Divider(height: 1),
+              SwitchListTile(
+                key: const ValueKey('onboarding_cat_sound_switch'),
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                title: Text(
+                  l10n.audioCatSoundTitle,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  l10n.audioCatSoundSubtitle,
+                  style: theme.textTheme.bodyMedium?.copyWith(fontSize: 12),
+                ),
+                value: settings.catSoundEnabled,
+                onChanged: (value) {
+                  haptics.trigger(
+                    CatHapticType.digit,
+                    enabled: settings.hapticsEnabled,
+                  );
+                  controller.setCatSoundEnabled(value);
+                  if (value) {
+                    unawaited(
+                      sound.play(CatSoundEffect.catPurr, enabled: true),
+                    );
+                  }
+                },
+              ),
+              const Divider(height: 1),
+              SwitchListTile(
+                key: const ValueKey('onboarding_professional_mode_switch'),
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                title: Text(
+                  l10n.catSettingsProModeTitle,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  l10n.catSettingsProModeSubtitle,
+                  style: theme.textTheme.bodyMedium?.copyWith(fontSize: 12),
+                ),
+                value: settings.professionalMode,
+                onChanged: (value) {
+                  haptics.trigger(
+                    CatHapticType.digit,
+                    enabled: settings.hapticsEnabled,
+                  );
+                  controller.setProfessionalMode(value);
                 },
               ),
             ],

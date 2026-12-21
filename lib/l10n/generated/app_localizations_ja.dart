@@ -563,7 +563,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get onboardingStepPersonalizeSubtitle =>
-      '猫の毛色とテーマを選びましょう。プロモードへの切替も設定からいつでも可能です。';
+      'テーマ・サウンド・プロモードを自由に設定できます。すべて無料で利用でき、設定からいつでも変更できます。';
 
   @override
   String get onboardingPetHint => '猫をタップしてあいさつ';
@@ -576,6 +576,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get onboardingPreviewModes => '基本 • 関数';
+
+  @override
+  String get onboardingPreviewNoteSample => '正確な計算例';
 
   @override
   String get onboardingCapScientificTitle => '関数モード';

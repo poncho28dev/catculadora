@@ -1172,7 +1172,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingStepPersonalizeSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Elige el color de tu gato y tu tema favorito. Podrás cambiar esto o activar el Modo Profesional cuando quieras en Ajustes.'**
+  /// **'Ajusta tu tema favorito, los sonidos o el Modo Profesional. Todo está incluido y podrás cambiarlo cuando quieras en Ajustes.'**
   String get onboardingStepPersonalizeSubtitle;
 
   /// No description provided for @onboardingPetHint.
@@ -1198,6 +1198,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Básica • Científica'**
   String get onboardingPreviewModes;
+
+  /// No description provided for @onboardingPreviewNoteSample.
+  ///
+  /// In es, this message translates to:
+  /// **'Ejemplo exacto'**
+  String get onboardingPreviewNoteSample;
 
   /// No description provided for @onboardingCapScientificTitle.
   ///

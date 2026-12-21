@@ -82,12 +82,15 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Hazla tuya'), findsOneWidget);
 
-        // Personalizar color de gato (Negro, incluido gratis), tema (Oscuro) y sonidos
-        await tester.tap(find.byKey(const ValueKey('onboarding_cat_blackCat')));
-        await tester.pumpAndSettle();
+        // Personalizar opciones 100 % gratuitas (sin candados Pro): tema, sonido de teclas y gato
+        expect(find.byIcon(Icons.lock_outline_rounded), findsNothing);
         await tester.tap(find.text('Oscuro'));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('onboarding_sound_switch')));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const ValueKey('onboarding_cat_sound_switch')),
+        );
         await tester.pumpAndSettle();
 
         // Finalizar onboarding
@@ -101,9 +104,9 @@ void main() {
 
         final saved = repo.load();
         expect(saved.onboardingCompleted, isTrue);
-        expect(saved.catAppearance, CatAppearance.blackCat);
         expect(saved.themePreference, AppThemePreference.dark);
         expect(saved.soundEnabled, isTrue);
+        expect(saved.catSoundEnabled, isTrue);
         expect(tester.takeException(), isNull);
       },
     );

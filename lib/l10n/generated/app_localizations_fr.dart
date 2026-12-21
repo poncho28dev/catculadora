@@ -587,7 +587,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingStepPersonalizeSubtitle =>
-      'Choisissez la couleur de votre chat et votre thème favori. Modifiable à tout moment dans les Paramètres.';
+      'Réglez votre thème favori, les sons ou le Mode Professionnel. Tout est inclus et modifiable dans les Paramètres.';
 
   @override
   String get onboardingPetHint => 'Touchez le chat pour lui dire bonjour';
@@ -600,6 +600,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingPreviewModes => 'Basique • Scientifique';
+
+  @override
+  String get onboardingPreviewNoteSample => 'Exemple exact';
 
   @override
   String get onboardingCapScientificTitle => 'Mode Scientifique';

@@ -584,7 +584,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingStepPersonalizeSubtitle =>
-      'Pick your cat\'s coat and favorite theme. You can change this or enable Professional Mode anytime in Settings.';
+      'Pick your favorite theme, sounds, or Professional Mode. Everything here is included and adjustable anytime in Settings.';
 
   @override
   String get onboardingPetHint => 'Tap the cat to say hi';
@@ -597,6 +597,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingPreviewModes => 'Basic • Scientific';
+
+  @override
+  String get onboardingPreviewNoteSample => 'Exact sample';
 
   @override
   String get onboardingCapScientificTitle => 'Scientific Mode';

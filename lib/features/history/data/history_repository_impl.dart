@@ -1,3 +1,4 @@
+import 'package:catculador/core/math_engine/models/math_precision.dart';
 import 'package:characters/characters.dart';
 import 'package:rational/rational.dart';
 import '../../../core/math_engine/models/angle_unit.dart';
@@ -50,6 +51,7 @@ final class InMemoryHistoryRepository implements HistoryRepository {
     required String result,
     required String angleUnitCode,
     Rational? exactValue,
+    ValueOrigin origin = exactOrigin,
     String? note,
   }) async {
     final entry = HistoryEntry(
@@ -57,6 +59,7 @@ final class InMemoryHistoryRepository implements HistoryRepository {
       expression: expression,
       result: result,
       exactValue: exactValue,
+      origin: origin,
       note: normalizeHistoryNote(note),
       angleUnit: _parseAngleUnit(angleUnitCode),
       createdAt: DateTime.now(),
@@ -119,6 +122,7 @@ final class SqliteHistoryRepository implements HistoryRepository {
     required String result,
     required String angleUnitCode,
     Rational? exactValue,
+    ValueOrigin origin = exactOrigin,
     String? note,
   }) async {
     final db = await _database.database;
@@ -129,6 +133,9 @@ final class SqliteHistoryRepository implements HistoryRepository {
       'expression': expression,
       'result': result,
       'exact_numerator': exactValue?.numerator.toString(),
+      'precision_kind': origin.precision.name,
+      'root_numerator': origin.radicand?.numerator.toString(),
+      'root_denominator': origin.radicand?.denominator.toString(),
       'exact_denominator': exactValue?.denominator.toString(),
       'note': normalizedNote,
       'note_search': normalizedNote?.toLowerCase(),
@@ -141,6 +148,7 @@ final class SqliteHistoryRepository implements HistoryRepository {
       expression: expression,
       result: result,
       exactValue: exactValue,
+      origin: origin,
       note: normalizedNote,
       angleUnit: _parseAngleUnit(angleUnitCode),
       createdAt: now,
@@ -179,10 +187,25 @@ final class SqliteHistoryRepository implements HistoryRepository {
     await db.delete(HistoryDatabase.tableName);
   }
 
+  // Las filas previas a v5 no distinguen las aproximaciones científicas.
+  ValueOrigin _readOrigin(Map<String, Object?> map) {
+    final kind = map['precision_kind'];
+    if (kind == MathPrecision.exact.name) return exactOrigin;
+    if (kind == MathPrecision.symbolic.name) {
+      final n = BigInt.tryParse(map['root_numerator'] as String? ?? '');
+      final d = BigInt.tryParse(map['root_denominator'] as String? ?? '');
+      if (n != null && n > BigInt.zero && d != null && d > BigInt.zero) {
+        return (precision: MathPrecision.symbolic, radicand: Rational(n, d));
+      }
+    }
+    return approximateOrigin;
+  }
+
   HistoryEntry _fromMap(Map<String, Object?> map) {
     final n = BigInt.tryParse(map['exact_numerator'] as String? ?? '');
     final d = BigInt.tryParse(map['exact_denominator'] as String? ?? '');
     return HistoryEntry(
+      origin: _readOrigin(map),
       exactValue: n != null && d != null && d > BigInt.zero
           ? Rational(n, d)
           : null,

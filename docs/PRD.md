@@ -38,14 +38,14 @@
   - Fila 3: `4`, `5`, `6`, `−`.
   - Fila 4: `1`, `2`, `3`, `+`.
   - Fila 5: `.` (separador decimal), `0`, `⌫` (ícono de borrar último token/carácter; pulsación prolongada limpia todo), `=`.
-  - **Barra de memoria visible:** `MC` (limpiar memoria), `MR` (recuperar conservando el valor `Rational` exacto), `M+` (sumar), `M−` (restar), con indicador visual destacado cuando la memoria almacena un valor distinto de `0`.
+  - **Barra de memoria visible:** `MC` (limpiar memoria), `MR` (recuperar conservando el valor `Rational` y su procedencia), `M+` (sumar), `M−` (restar), con indicador visual destacado cuando la memoria almacena un valor distinto de `0`.
 - **Teclado Científico (cuadrícula `3×4` con tecla `INV`, sin duplicar paréntesis):**
   - Modo normal: `sin`, `cos`, `tan`, `√`, `ln`, `log` (base 10), `x^y` (`^`), `!`, `π`, `e`, selector explícito **`DEG` / `RAD`** y tecla **`INV`**.
   - Modo inverso (`INV` activo): `sin⁻¹`, `cos⁻¹`, `tan⁻¹`, `x²`, `eˣ`, `10ˣ` (conservando `x^y`, `!`, `π`, `e`, `DEG`/`RAD` e `INV`).
 - **Display Inteligente:**
   - Expresión editable con desplazamiento horizontal fluido y tipografía monoespaciada tabular (`JetBrains Mono`).
   - **Vista previa en vivo:** muestra el resultado parcial exacto en tiempo real mientras la expresión sea evaluable.
-  - **Encadenamiento exacto transparente y seguridad de signos:** al pulsar `=`, el resultado se consolida, se registra en el historial local SQLite conservando su valor `Rational` exacto y permite encadenar la siguiente operación sin pérdida de precisión (`1 ÷ 3 =` → `× 3 = 1`), protege la precisión ante doble `=`, y envuelve automáticamente bases negativas al aplicar `x²`, `x^y` o `!`.
+  - **Encadenamiento exacto transparente y seguridad de signos:** al pulsar `=`, el resultado se consolida, se registra en el historial local SQLite conservando su valor `Rational` y su procedencia y permite encadenar la siguiente operación sin pérdida de precisión (`1 ÷ 3 =` → `× 3 = 1`), protege la precisión ante doble `=`, y envuelve automáticamente bases negativas al aplicar `x²`, `x^y` o `!`.
   - **Notas rápidas gratuitas tras `=`:** tras evaluar una operación, aparece un botón discreto en el display para añadir, editar o eliminar una nota breve, que se muestra directamente en el display y se sincroniza con el historial.
   - **Copia rápida:** pulsación prolongada sobre el display para copiar el resultado al portapapeles con confirmación discreta.
 
@@ -64,8 +64,8 @@
 
 ### 4.3 Historial Persistente Local (`history`)
 
-- Guardado automático en base de datos local SQLite (esquema v4) al evaluar con `=`.
-- Cada entrada almacena: expresión original, resultado formateado, unidad angular (`DEG`/`RAD`), valor `Rational` exacto (`exact_numerator` / `exact_denominator`), **nota opcional gratuita** (`note`) y fecha/hora.
+- Guardado automático en base de datos local SQLite (esquema v5) al evaluar con `=`.
+- Cada entrada almacena: expresión original, resultado formateado, unidad angular (`DEG`/`RAD`), valor `Rational` y su procedencia (`exact_numerator` / `exact_denominator`), **nota opcional gratuita** (`note`) y fecha/hora.
 - **Notas gratuitas bidireccionales:** pueden añadirse, editarse o eliminarse tanto desde el display tras `=` como desde cualquier tarjeta en Historial (`HistoryNoteDialog`), y también son visibles en el panel rápido de historial.
 - **Búsqueda instantánea** por expresión, resultado o nota.
 - **Reutilización directa sin pérdida de precisión:** tocar una entrada inserta su resultado (inyectando el `Rational` exacto si existe) o restaura la expresión en la calculadora.

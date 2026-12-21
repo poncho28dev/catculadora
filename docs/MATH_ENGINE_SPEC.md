@@ -72,11 +72,9 @@ primary        := NUMBER
 
 ### 4.1 Evaluación Interna en `Rational` (`package:rational` + `package:decimal`)
 - **Suma (`+`), Resta (`-`), Multiplicación (`*`) y División (`/`):** se evalúan internamente como fracciones racionales exactas (`Rational`), evitando truncamientos intermedios (por ejemplo, `(1 ÷ 3) × 3 == 1` exacto).
-- **Guarda de crecimiento (`_guardAndCheckBounds`):** para cadenas muy largas de operaciones que pudieran disparar el tamaño de numerador/denominador `BigInt`, si alguno supera `2000` bits (`_maxRationalBits`), se compacta manteniendo `30` dígitos decimales intermedios (`_intermediateGuardScale = 30`).
-- **Conversión final a `Decimal` (`_rationalToFinalDecimal`):**
-  - Si el resultado racional tiene representación decimal finita (`hasFinitePrecision`), se convierte exactamente sin pérdida.
-  - Si es un decimal periódico (ej. `1 ÷ 3` o `2 ÷ 3`), se redondea con **redondeo estándar *half-away-from-zero*** a **15 decimales** (`_finalDecimalScale = 15`), o con escala dinámica `max(15, -approxExp + 12)` para valores periódicos muy pequeños (`|x| < 1e-6`) para preservar cifras significativas.
-- **Potencia entera (`a ^ n` con `|n| <= 1000`):** se calcula de forma exacta con `Rational.pow(n)` tras estimar la magnitud logarítmica para prevenir desbordamiento (`1e308`).
+- **Límites numéricos**. Al superar 2000 bits en el numerador o denominador, la guarda redondea a 30 decimales más el desplazamiento necesario para valores pequeños. El resultado se marca como aproximado. La escala se calcula con enteros. El desplazamiento máximo es 1000 posiciones y el máximo absoluto es `1E308`. Fuera de rango se devuelve `MathErrorType.overflow`.
+- **Presentación**. La conversión final usa redondeo a 15 decimales con empates alejados de cero. Para magnitudes menores que `1E-6` se usan 12 decimales más el desplazamiento calculado a partir de la fracción.
+- **Potencias**. Se comprueba la paridad del exponente entero con `BigInt`, incluso por encima de 53 bits. Para `|n| <= 1000` se usa `Rational.pow(n)` con límites de tamaño. Para exponentes mayores la magnitud puede ser aproximada. Si esta aproximación de una potencia no nula se reduce a cero, se indica un error de rango.
 - **Factorial (`n!`):**
   - Solo válido para enteros no negativos (`n >= 0` y `n.isInteger`).
   - Límite superior: `n <= 170` (`171!` retorna `MathErrorType.overflow`).
@@ -84,6 +82,7 @@ primary        := NUMBER
 
 ### 4.2 Funciones Trascendentes, Inversas y Raíces (`sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `ln`, `log`, `√`, `x^y` fraccionario)
 - **Ángulos en `DEG`:**
+  - Para la tangente se calcula la distancia con signo al múltiplo de 90° más cercano en aritmética racional. Cerca de una asíntota se usa la identidad `tan(90° + d) = -1/tan(d)`.
   - El ángulo se normaliza exactamente módulo `360°` en `Rational`.
   - **Valores exactos simbólicos en ángulos notables:**
     - `sin(0°)`, `sin(180°)` → `0`; `sin(90°)` → `1`; `sin(270°)` → `-1`; `sin(30°)`, `sin(150°)` → `0.5`; `sin(210°)`, `sin(330°)` → `-0.5`.
@@ -92,10 +91,12 @@ primary        := NUMBER
   - **Sin aplastamiento prematuro a cero:** dado que todos los ceros exactos en grados se resuelven simbólicamente, ángulos diminutos (ej. `sin(0.00000000001°)`) nunca se redondean a `0`.
 - **Trigonométricas inversas (`asin`, `acos`, `atan`):**
   - `asin(x)` y `acos(x)` validan `|x| <= 1` (fuera de rango devuelven `MathErrorType.domainError`) y resuelven simbólicamente valores notables en `DEG` (`0`, `±0.5`, `±1`); `atan(x)` devuelve valores exactos en `0` y `±1` (`0°`, `±45°`). En `RAD` devuelven radianes.
-- **Raíz cuadrada (`√`) de alta precisión:**
-  - Para `x >= 0`, se calcula mediante raíz entera `BigInt` escalada a **32 dígitos decimales** de precisión antes de convertir a `Rational`, evitando errores de `double` en cuadrados perfectos o expresiones encadenadas (`√(2)² == 2`).
-- **Variables racionales y encadenamiento exacto transparente:**
-  - `MathEngineService.evaluate(...)` acepta `Map<String, Rational> variables`, utilizado por `CalculatorController` para sustituir de forma transparente resultados previos tras `=`, valores recuperados de `MR` y entradas reutilizadas del historial SQLite (con `exact_numerator` / `exact_denominator`), manteniendo precisión exacta (`1 ÷ 3 =` → `× 3 = 1`) y protegiendo la precisión ante doble `=`. Además, el controlador envuelve automáticamente bases negativas al pulsar `x²`, `x^y` o `!`.
+- **Precisión y encadenamiento**
+  - `MathSuccess.precision` distingue valores racionales exactos, raíces simbólicas y aproximaciones. El campo histórico `exactValue` contiene la fracción de trabajo incluso cuando representa una aproximación.
+  - Cerca de uno, `ln` y `log` calculan la diferencia con uno en aritmética racional y aproximan el logaritmo mediante la serie de la tangente hiperbólica inversa.
+  - `log(10^n)` reconoce potencias enteras positivas y negativas de diez en la fracción reducida y devuelve el exponente exacto dentro del rango admitido.
+  - Para una raíz de un racional exacto se comprueba si el numerador y el denominador son cuadrados perfectos. En los demás casos reales se conserva el radicando junto con una aproximación calculada con enteros escalados. Elevar la raíz al cuadrado o multiplicar dos raíces del mismo radicando recupera el valor exacto con el signo correspondiente. Las operaciones sin simplificación implementada pueden devolver aproximaciones.
+  - Al reutilizar un resultado con `=`, memoria o historial, el controlador pasa a `evaluate` las fracciones en `variables` y su procedencia en `origins`. SQLite v5 conserva estos datos. Los registros antiguos conservan los valores disponibles y se consideran aproximados porque se desconoce su procedencia.
 - **Ángulos en `RAD`:**
   - `sin(0) = 0`, `cos(0) = 1`, `tan(0) = 0` exactos.
   - La limpieza de residuo flotante (`_radianRootEpsilon = 1e-14`) se aplica en `sin`/`tan` únicamente cuando `|rad| >= 1.0` (para limpiar múltiplos de `π` como `sin(π) ≈ 0` sin destruir ángulos diminutos cercanos a `0`). En `cos`, limpia residuos `< 1e-14` y en `tan` lanza `domainError` si `|cos(rad)| < 1e-14`.

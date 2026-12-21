@@ -87,7 +87,7 @@ flowchart BT
    - Transiciones de `CatMoodPolicy`, desactivación individual/conjunta de estados, renderizado de los 6 pelajes en SVG, caricias y ocultamiento en Modo Profesional.
    - Integridad de las capas vectoriales en `assets/svg/cat_black_layered.svg` y `cat_white_layered.svg`.
 6. **Historial, Notas, SQLite y Privacidad (`test/features/history/`):**
-   - Persistencia SQLite v4 (valor `Rational` exacto, notas con grafemas completos y `note_search`), creación/edición/borrado de notas, búsqueda literal y reutilización exacta (`history_feature_test.dart`).
+   - Persistencia SQLite v5 (valor `Rational` y su procedencia, notas con grafemas completos y `note_search`), creación/edición/borrado de notas, búsqueda literal y reutilización exacta (`history_feature_test.dart`).
    - Integridad tras borrado/vaciado frente a lecturas retrasadas o fallidas, paginación >500 entradas y grafemas Unicode (`history_privacy_test.dart`).
    - Migraciones reales SQLite FFI `v0`/`v1`/`v2`/`v3` → `v4`, búsqueda literal (`%`, `_`, tildes, emojis) y paginación (`history_sqlite_test.dart`).
 7. **Onboarding, Tour y Guía de Memoria (`test/features/onboarding/`):**

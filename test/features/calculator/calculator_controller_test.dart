@@ -43,6 +43,37 @@ void main() {
     );
   }
 
+  test('Raíz tras igual, MR e historial', () async {
+    final c = createContainer();
+    addTearDown(c.dispose);
+    final ctrl = c.read(calculatorControllerProvider.notifier);
+    ctrl
+      ..reuseExpression('√(2)')
+      ..evaluate();
+    final entry = (await c.read(historyRepositoryProvider).getEntries()).first;
+    ctrl.memoryAdd();
+    void checkSquare() {
+      ctrl
+        ..inputSquare()
+        ..evaluate()
+        ..inputOperator('−')
+        ..inputDigit('2')
+        ..evaluate();
+      expect(c.read(calculatorControllerProvider).displayResult, '0');
+    }
+
+    checkSquare();
+    ctrl
+      ..clearAll()
+      ..memoryRecall();
+    checkSquare();
+    ctrl.reuseResult(
+      entry.result,
+      exactValue: entry.exactValue,
+      origin: entry.origin,
+    );
+    checkSquare();
+  });
   test('x² agrupa el último operando y conserva las potencias manuales', () {
     final c = createContainer();
     addTearDown(c.dispose);

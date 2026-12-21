@@ -1,3 +1,4 @@
+import 'package:catculador/core/math_engine/models/math_precision.dart';
 import 'package:rational/rational.dart';
 import '../../../../core/math_engine/models/angle_unit.dart';
 
@@ -10,6 +11,7 @@ final class HistoryEntry {
     required this.angleUnit,
     required this.createdAt,
     this.exactValue,
+    this.origin = exactOrigin,
     this.note,
   });
 
@@ -17,6 +19,7 @@ final class HistoryEntry {
   final String expression;
   final String result;
   final Rational? exactValue;
+  final ValueOrigin origin;
   final String? note;
   final AngleUnit angleUnit;
   final DateTime createdAt;
@@ -31,6 +34,7 @@ final class HistoryEntry {
       expression: expression,
       result: result,
       exactValue: exactValue,
+      origin: origin,
       note: identical(note, _sentinel) ? this.note : note as String?,
       angleUnit: angleUnit,
       createdAt: createdAt,
@@ -45,6 +49,7 @@ final class HistoryEntry {
             other.expression == expression &&
             other.result == result &&
             other.exactValue == exactValue &&
+            other.origin == origin &&
             other.note == note &&
             other.angleUnit == angleUnit &&
             other.createdAt == createdAt);
@@ -56,6 +61,7 @@ final class HistoryEntry {
     expression,
     result,
     exactValue,
+    origin,
     note,
     angleUnit,
     createdAt,

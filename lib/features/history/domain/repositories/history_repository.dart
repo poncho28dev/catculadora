@@ -1,3 +1,4 @@
+import 'package:catculador/core/math_engine/models/math_precision.dart';
 import 'package:rational/rational.dart';
 import '../entities/history_entry.dart';
 
@@ -13,6 +14,7 @@ abstract interface class HistoryRepository {
     required String result,
     required String angleUnitCode,
     Rational? exactValue,
+    ValueOrigin origin = exactOrigin,
     String? note,
   });
   Future<void> updateEntryNote(int id, String? note);

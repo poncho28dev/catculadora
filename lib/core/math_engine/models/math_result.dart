@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:rational/rational.dart';
 
 import 'math_error.dart';
+import 'math_precision.dart';
 
 /// Resultado sellado de evaluar una expresión matemática.
 ///
@@ -11,17 +12,22 @@ sealed class MathResult {
   const MathResult();
 }
 
-/// Resultado exitoso con valor decimal mostrado, valor racional exacto interno
+/// Resultado exitoso con valor decimal mostrado, valor interno y su procedencia
 /// (para operaciones encadenadas sin pérdida de precisión) y cadena formateada.
 final class MathSuccess extends MathResult {
   MathSuccess({
     required this.value,
     required this.formatted,
     required this.isLargeMagnitude,
+    this.origin = exactOrigin,
     Rational? exactValue,
   }) : exactValue = exactValue ?? value.toRational();
 
   final Decimal value;
+  final ValueOrigin origin;
+  MathPrecision get precision => origin.precision;
+
+  /// Nombre histórico. Consultar precision antes de asumir exactitud.
   final Rational exactValue;
   final String formatted;
 
@@ -35,13 +41,14 @@ final class MathSuccess extends MathResult {
         (other is MathSuccess &&
             other.value == value &&
             other.exactValue == exactValue &&
+            other.origin == origin &&
             other.formatted == formatted &&
             other.isLargeMagnitude == isLargeMagnitude);
   }
 
   @override
   int get hashCode =>
-      Object.hash(value, exactValue, formatted, isLargeMagnitude);
+      Object.hash(value, origin, exactValue, formatted, isLargeMagnitude);
 
   @override
   String toString() =>

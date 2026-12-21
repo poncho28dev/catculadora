@@ -5,6 +5,7 @@ import 'evaluator/ast_evaluator.dart';
 import 'evaluator/number_formatter.dart';
 import 'models/angle_unit.dart';
 import 'models/math_error.dart';
+import 'models/math_precision.dart';
 import 'models/math_result.dart';
 import 'parser/implicit_multiplication_pass.dart';
 import 'parser/input_normalizer.dart';
@@ -46,6 +47,7 @@ final class MathEngineService {
     AngleUnit angleUnit = AngleUnit.degrees,
     bool autoCloseParentheses = false,
     Map<String, Rational> variables = const <String, Rational>{},
+    Map<String, ValueOrigin> origins = const {},
   }) {
     if (expression.trim().isEmpty) {
       return const MathError(
@@ -67,16 +69,18 @@ final class MathEngineService {
         autoCloseParentheses: autoCloseParentheses,
       );
       final ast = parser.parse();
-      final exactValue = _evaluator.evaluateRational(
+      final computed = _evaluator.evaluateValue(
         ast,
         angleUnit: angleUnit,
         variables: variables,
+        origins: origins,
       );
-      final value = _evaluator.toFinalDecimal(exactValue);
+      final value = _evaluator.toFinalDecimal(computed.value);
 
       return MathSuccess(
         value: value,
-        exactValue: exactValue,
+        exactValue: computed.value,
+        origin: computed.origin,
         formatted: _formatter.format(value),
         isLargeMagnitude: _formatter.isLargeMagnitude(value),
       );

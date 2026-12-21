@@ -94,6 +94,7 @@ class QuickHistoryPanel extends ConsumerWidget {
                           .reuseResult(
                             item.result,
                             exactValue: item.exactValue,
+                            origin: item.origin,
                           ),
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(minHeight: 48),

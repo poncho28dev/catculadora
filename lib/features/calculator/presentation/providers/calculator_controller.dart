@@ -409,6 +409,7 @@ final class CalculatorController extends Notifier<CalculatorState> {
     switch (result) {
       case MathSuccess(
         :final exactValue,
+        :final origin,
         :final formatted,
         :final isLargeMagnitude,
       ):
@@ -427,6 +428,7 @@ final class CalculatorController extends Notifier<CalculatorState> {
           errorType: null,
           justEvaluated: true,
           lastExactValue: exactValue,
+          lastOrigin: origin,
           lastHistoryEntryId: null,
           lastResultNote: null,
           exactAnchors: const <ExactValueAnchor>[],
@@ -438,6 +440,7 @@ final class CalculatorController extends Notifier<CalculatorState> {
           expression: evaluatedExpression,
           result: formatted,
           exactValue: exactValue,
+          origin: origin,
           angleUnit: evaluatedAngle,
         );
         _pendingHistorySave = saveFuture;
@@ -466,6 +469,7 @@ final class CalculatorController extends Notifier<CalculatorState> {
     required String expression,
     required String result,
     required Rational exactValue,
+    required ValueOrigin origin,
     required AngleUnit angleUnit,
   }) async {
     try {
@@ -475,6 +479,7 @@ final class CalculatorController extends Notifier<CalculatorState> {
             expression: expression,
             result: result,
             exactValue: exactValue,
+            origin: origin,
             angleUnit: angleUnit,
           );
       if (_evaluationGeneration == generation) {
@@ -551,6 +556,7 @@ final class CalculatorController extends Notifier<CalculatorState> {
           start: anchorStart,
           text: formatted,
           value: state.memoryExactValue,
+          origin: state.memoryOrigin,
         ),
     ];
 
@@ -589,7 +595,11 @@ final class CalculatorController extends Notifier<CalculatorState> {
     }
   }
 
-  void reuseResult(String result, {Rational? exactValue}) {
+  void reuseResult(
+    String result, {
+    Rational? exactValue,
+    ValueOrigin origin = exactOrigin,
+  }) {
     _triggerFeedback(CatHapticType.digit, CatSoundEffect.keyTap);
     _notifyUserInteracted();
     final reset = state.justEvaluated || state.hasError;
@@ -609,6 +619,7 @@ final class CalculatorController extends Notifier<CalculatorState> {
             start: base.length + (wrapNegative ? 1 : 0),
             text: result,
             value: exactValue,
+            origin: origin,
           ),
       ],
     );
@@ -625,8 +636,10 @@ final class CalculatorController extends Notifier<CalculatorState> {
     _notifyUserInteracted();
 
     Rational? delta;
+    ValueOrigin origin = exactOrigin;
     if (state.justEvaluated && state.lastExactValue != null) {
       delta = state.lastExactValue;
+      origin = state.lastOrigin;
     } else {
       final source = state.expression.isNotEmpty
           ? state.expression
@@ -638,6 +651,7 @@ final class CalculatorController extends Notifier<CalculatorState> {
       );
       if (evaluated is MathSuccess) {
         delta = evaluated.exactValue;
+        origin = evaluated.origin;
       }
     }
 
@@ -645,7 +659,21 @@ final class CalculatorController extends Notifier<CalculatorState> {
       final nextMemory = add
           ? state.memoryExactValue + delta
           : state.memoryExactValue - delta;
-      state = state.copyWith(memoryExactValue: nextMemory);
+      final current = state.memoryOrigin;
+      final ValueOrigin nextOrigin;
+      if (state.memoryExactValue == Rational.zero && current == exactOrigin) {
+        nextOrigin = origin;
+      } else if (delta == Rational.zero && origin == exactOrigin) {
+        nextOrigin = current;
+      } else {
+        nextOrigin = current == exactOrigin && origin == exactOrigin
+            ? exactOrigin
+            : approximateOrigin;
+      }
+      state = state.copyWith(
+        memoryExactValue: nextMemory,
+        memoryOrigin: nextOrigin,
+      );
     }
   }
 
@@ -713,6 +741,7 @@ final class CalculatorController extends Notifier<CalculatorState> {
                 start: shouldWrap ? 1 : 0,
                 text: raw,
                 value: exact,
+                origin: state.lastOrigin,
               ),
             ]
           : const <ExactValueAnchor>[];
@@ -751,11 +780,13 @@ final class CalculatorController extends Notifier<CalculatorState> {
       ..sort((a, b) => b.start.compareTo(a.start));
     var rewritten = expression;
     final variables = <String, Rational>{};
+    final origins = <String, ValueOrigin>{};
     for (var i = 0; i < sorted.length; i++) {
       final anchor = sorted[i];
       final varName = _anchorVariableName(i);
       rewritten = rewritten.replaceRange(anchor.start, anchor.end, varName);
       variables[varName] = anchor.value;
+      origins[varName] = anchor.origin;
     }
 
     return ref
@@ -765,6 +796,7 @@ final class CalculatorController extends Notifier<CalculatorState> {
           angleUnit: state.angleUnit,
           autoCloseParentheses: autoCloseParentheses,
           variables: variables,
+          origins: origins,
         );
   }
 

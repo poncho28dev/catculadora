@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:catculador/core/math_engine/models/math_precision.dart';
 import 'package:catculador/features/calculator/presentation/providers/calculator_controller.dart';
 import 'package:catculador/features/calculator/presentation/widgets/quick_history_panel.dart';
 import 'package:catculador/features/history/data/history_repository_impl.dart';
@@ -30,11 +31,13 @@ class _DelayedRepository extends Fake implements HistoryRepository {
     required String result,
     required String angleUnitCode,
     Rational? exactValue,
+    ValueOrigin origin = exactOrigin,
     String? note,
   }) => data.saveEntry(
     expression: expression,
     result: result,
     exactValue: exactValue,
+    origin: origin,
     note: note,
     angleUnitCode: angleUnitCode,
   );

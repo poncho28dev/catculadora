@@ -1,3 +1,4 @@
+import 'package:catculador/core/math_engine/models/math_precision.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rational/rational.dart';
 
@@ -96,6 +97,7 @@ final class HistoryController extends AsyncNotifier<List<HistoryEntry>> {
     required String result,
     required AngleUnit angleUnit,
     Rational? exactValue,
+    ValueOrigin origin = exactOrigin,
     String? note,
   }) async {
     final repository = ref.read(historyRepositoryProvider);
@@ -103,6 +105,7 @@ final class HistoryController extends AsyncNotifier<List<HistoryEntry>> {
       expression: expression,
       result: result,
       exactValue: exactValue,
+      origin: origin,
       note: note,
       angleUnitCode: angleUnit.name,
     );

@@ -9,7 +9,7 @@ final class HistoryDatabase {
 
   static const String tableName = 'history_entries';
   static const String _dbFileName = 'catculador_history.db';
-  static const int _dbVersion = 4;
+  static const int _dbVersion = 5;
 
   Database? _database;
 
@@ -66,6 +66,17 @@ final class HistoryDatabase {
             await batch.commit(noResult: true);
           }
         }
+        if (oldVersion < 5) {
+          await db.execute(
+            'ALTER TABLE $tableName ADD COLUMN precision_kind TEXT',
+          );
+          await db.execute(
+            'ALTER TABLE $tableName ADD COLUMN root_numerator TEXT',
+          );
+          await db.execute(
+            'ALTER TABLE $tableName ADD COLUMN root_denominator TEXT',
+          );
+        }
       },
       onCreate: (db, version) async {
         await db.execute('''
@@ -76,6 +87,7 @@ final class HistoryDatabase {
             exact_numerator TEXT, exact_denominator TEXT,
             note TEXT,
             note_search TEXT,
+            precision_kind TEXT, root_numerator TEXT, root_denominator TEXT,
             angle_unit TEXT NOT NULL,
             created_at INTEGER NOT NULL
           )

@@ -1,6 +1,7 @@
 import 'dart:ffi';
 import 'dart:io';
 
+import 'package:catculador/core/math_engine/math_engine.dart';
 import 'package:catculador/features/history/data/history_database.dart';
 import 'package:catculador/features/history/data/history_repository_impl.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,9 +18,9 @@ void main() {
     );
   }
   databaseFactory = databaseFactoryFfiNoIsolate;
-  for (final version in [0, 1, 2, 3]) {
+  for (final version in [0, 1, 2, 3, 4]) {
     test(
-      'SQLite v$version a v4: migración, búsqueda literal y paginación',
+      'SQLite v$version a v5: migración, búsqueda literal y paginación',
       () async {
         final dir = await Directory.systemTemp.createTemp('cat-history-');
         await databaseFactory.setDatabasesPath(dir.path);
@@ -49,6 +50,11 @@ void main() {
                   'ALTER TABLE history_entries ADD COLUMN note TEXT',
                 );
               }
+              if (v >= 4) {
+                await db.execute(
+                  'ALTER TABLE history_entries ADD COLUMN note_search TEXT',
+                );
+              }
               final batch = db.batch();
               for (var i = 0; i < 503; i++) {
                 batch.insert('history_entries', {
@@ -60,6 +66,7 @@ void main() {
                     'exact_numerator': '1',
                     'exact_denominator': '3',
                   },
+                  if (v >= 4) 'note_search': 'árbol_$i',
                   if (v >= 3) 'note': 'Árbol_$i',
                 });
               }
@@ -71,6 +78,7 @@ void main() {
         final repo = SqliteHistoryRepository(history);
         if (version > 0) {
           final last = await repo.getEntries(offset: 500, limit: 50);
+          expect(last.first.origin.precision, MathPrecision.approximate);
           expect(last.map((e) => e.id), [3, 2, 1]);
           expect(
             last.first.exactValue?.denominator,
@@ -94,9 +102,22 @@ void main() {
         expect(await repo.getEntries(query: 'Gato'), isEmpty);
         expect(
           (await repo.getEntries(query: '_')).length,
-          version == 3 ? 504 : 1,
+          version >= 3 ? 504 : 1,
         );
         await repo.deleteEntry(row.id);
+        const engine = MathEngineService();
+        final root = engine.evaluate('√(2)') as MathSuccess;
+        await repo.saveEntry(
+          expression: '√(2)',
+          result: '1.414',
+          angleUnitCode: 'degrees',
+          exactValue: root.exactValue,
+          origin: root.origin,
+        );
+        await history.close();
+        final saved = (await repo.getEntries()).first;
+        expect(saved.origin, root.origin);
+        expect(saved.exactValue, root.exactValue);
         await expectLater(repo.updateEntryNote(row.id, 'x'), throwsStateError);
       },
     );

@@ -9,7 +9,6 @@ import 'package:in_app_purchase_platform_interface/in_app_purchase_platform_inte
     show InAppPurchasePlatform;
 
 import '../domain/pro_policy.dart';
-import 'play_entitlement.dart';
 
 /// Metadatos del producto único **Catculadora Pro** consultados en Google Play.
 final class ProProductInfo {
@@ -28,7 +27,6 @@ final class ProProductInfo {
 
 enum ProPurchaseEventType {
   unlocked,
-  revoked,
   pending,
   cancelled,
   nothingToRestore,
@@ -82,32 +80,13 @@ final class PlayBillingProService implements ProBillingService {
   PlayBillingProService({
     InAppPurchase? iap,
     this.confirmPurchase,
-    PlayEntitlement? verifier,
     Duration restoreSettleDuration = const Duration(milliseconds: 1500),
     Duration acknowledgeRetryDelay = const Duration(milliseconds: 300),
-  }) : _verifier =
-           verifier ??
-           (PlayEntitlement.endpoint.isEmpty ? null : PlayEntitlement()),
-       _iap = iap,
+  }) : _iap = iap,
        _restoreSettleDuration = restoreSettleDuration,
        _acknowledgeRetryDelay = acknowledgeRetryDelay;
 
   final Future<BillingResponse> Function(PurchaseDetails)? confirmPurchase;
-  final PlayEntitlement? _verifier;
-  int _generation = 0;
-  Future<void> _refreshAccess() async {
-    final verifier = _verifier;
-    if (verifier == null) return;
-    final generation = _generation;
-    final token = await verifier.current();
-    if (token == null) return;
-    if (await verifier.check(token) == PlayDecision.revoked &&
-        generation == _generation &&
-        await verifier.current() == token &&
-        generation == _generation) {
-      _emit(const ProPurchaseEvent(ProPurchaseEventType.revoked));
-    }
-  }
 
   final InAppPurchase? _iap;
   final Duration _restoreSettleDuration;
@@ -321,7 +300,6 @@ final class PlayBillingProService implements ProBillingService {
   Future<void> restorePurchases({bool silent = false}) async {
     _ensurePurchaseStreamListening();
     try {
-      if (silent) await _refreshAccess();
       final available = await _client.isAvailable();
       if (!available) {
         if (!silent) {
@@ -397,24 +375,6 @@ final class PlayBillingProService implements ProBillingService {
             continue;
           }
 
-          final verifier = _verifier;
-          final token = purchase.verificationData.serverVerificationData;
-          if (verifier != null) {
-            final decision = await verifier.check(token);
-            if (decision != PlayDecision.active) {
-              if (decision == PlayDecision.revoked &&
-                  await verifier.current() == token) {
-                _emit(const ProPurchaseEvent(ProPurchaseEventType.revoked));
-              } else {
-                _emit(
-                  const ProPurchaseEvent(
-                    ProPurchaseEventType.verificationFailed,
-                  ),
-                );
-              }
-              continue;
-            }
-          }
           if (purchase.pendingCompletePurchase) {
             final acknowledged = await _acknowledgeWithRetry(purchase);
             if (!acknowledged) {
@@ -428,8 +388,6 @@ final class PlayBillingProService implements ProBillingService {
             }
           }
 
-          _generation++;
-          await verifier?.remember(token);
           _emit(const ProPurchaseEvent(ProPurchaseEventType.unlocked));
 
         case PurchaseStatus.canceled:

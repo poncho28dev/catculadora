@@ -124,10 +124,14 @@ final class ProPurchaseController extends Notifier<ProPurchaseState> {
   }
 
   void _handleEvent(ProPurchaseEvent event) {
-    if (event.type == ProPurchaseEventType.revoked) {
-      ref.read(settingsControllerProvider.notifier).setProUnlocked(false);
-    } else if (event.type == ProPurchaseEventType.unlocked) {
+    final wasAlreadyPro = ref.read(settingsControllerProvider).isPro;
+    if (event.type == ProPurchaseEventType.unlocked) {
       ref.read(settingsControllerProvider.notifier).setProUnlocked(true);
+      // En sincronizaciones silenciosas (arranque / resumed), no repetir el
+      // banner de desbloqueo si el usuario ya tenía Pro activo.
+      if (wasAlreadyPro && !state.isBusy) {
+        return;
+      }
     }
     // Incluso en estado `pending` liberamos `isBusy` para que el usuario no
     // quede bloqueado y pueda volver a comprobar/restaurar tras completar el pago.

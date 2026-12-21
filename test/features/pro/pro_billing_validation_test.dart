@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:catculador/features/pro/data/play_entitlement.dart';
 import 'package:catculador/features/pro/pro.dart';
 import 'package:catculador/features/settings/data/settings_repository_impl.dart';
 import 'package:catculador/features/settings/domain/entities/app_settings.dart';
@@ -123,20 +122,6 @@ PurchaseDetails _buildGooglePlayPurchase({
   return details;
 }
 
-class _Verifier implements PlayEntitlement {
-  String? token;
-  PlayDecision answer = PlayDecision.active;
-  @override
-  Future<void> remember(String value) async {
-    token = value;
-  }
-
-  @override
-  Future<String?> current() async => token;
-  @override
-  Future<PlayDecision> check(String value) async => answer;
-}
-
 void main() {
   test('rechaza campos ausentes y tipos incorrectos', () {
     final valid =
@@ -185,12 +170,11 @@ void main() {
     }
   });
   test(
-    'conserva Pro offline y retira solo una revocación verificada',
+    'conserva Pro offline aunque la tienda no esté disponible o no devuelva compras',
     () async {
       final iap = _FakeInAppPurchase()
         ..onRestore = () => [_buildGooglePlayPurchase()];
-      final verifier = _Verifier();
-      final service = PlayBillingProService(iap: iap, verifier: verifier);
+      final service = PlayBillingProService(iap: iap);
       final container = ProviderContainer(
         overrides: [
           proBillingServiceProvider.overrideWithValue(service),
@@ -209,17 +193,17 @@ void main() {
       await ctrl.syncOnLifecycle(force: true);
       await granted;
       expect(container.read(settingsControllerProvider).isPro, isTrue);
+
+      // Sin conexión o con lista vacía, el acceso Pro local nunca se revoca.
       iap
         ..available = false
         ..onRestore = null;
-      verifier.answer = PlayDecision.unknown;
       await ctrl.syncOnLifecycle(force: true);
       expect(container.read(settingsControllerProvider).isPro, isTrue);
-      verifier.answer = PlayDecision.revoked;
-      final revoked = service.events.first;
+
+      iap.available = true;
       await ctrl.syncOnLifecycle(force: true);
-      expect((await revoked).type, ProPurchaseEventType.revoked);
-      expect(container.read(settingsControllerProvider).isPro, isFalse);
+      expect(container.read(settingsControllerProvider).isPro, isTrue);
     },
   );
   group('PlayBillingProService: validación offline, acknowledge y restauración', () {

@@ -470,5 +470,86 @@ void main() {
         expect(loadedNormal.catAppearance, CatAppearance.blackCat);
       },
     );
+
+    testWidgets(
+      'CalculatorHeader muestra marca bicolor Cat+culadora, insignia PRO solo en Pro y estilo sobrio en Modo Profesional',
+      (tester) async {
+        addTearDown(tester.view.reset);
+        tester.view.devicePixelRatio = 1.0;
+        tester.view.physicalSize = const Size(360, 640);
+
+        final settingsRepo = InMemorySettingsRepository(
+          initial: const AppSettings(
+            languagePreference: AppLanguagePreference.es,
+            onboardingCompleted: true,
+            featureTourCompleted: true,
+          ),
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              settingsRepositoryProvider.overrideWithValue(settingsRepo),
+              historyRepositoryProvider.overrideWithValue(
+                InMemoryHistoryRepository(),
+              ),
+              proBillingServiceProvider.overrideWithValue(
+                _FakeProBillingService(),
+              ),
+              hapticServiceProvider.overrideWithValue(_NoopHapticService()),
+              soundServiceProvider.overrideWithValue(_RecordingSoundService()),
+              screenAwakeServiceProvider.overrideWithValue(
+                _FakeScreenAwakeService(),
+              ),
+              screenOrientationServiceProvider.overrideWithValue(
+                _NoopScreenOrientationService(),
+              ),
+            ],
+            child: const CatculadorApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(CatculadorApp)),
+        );
+
+        // Gratis + normal: sin insignia PRO y con prefijo "Cat" en color primario.
+        expect(find.byKey(const ValueKey('header_pro_badge')), findsNothing);
+        final freeTitle = tester.widget<Text>(
+          find.byKey(const ValueKey('header_brand_title')),
+        );
+        final freeSpans = freeTitle.textSpan! as TextSpan;
+        expect(freeSpans.children, hasLength(2));
+        expect((freeSpans.children![0] as TextSpan).text, 'Cat');
+        expect((freeSpans.children![1] as TextSpan).text, 'culadora');
+        expect(
+          (freeSpans.children![0] as TextSpan).style?.color,
+          Theme.of(
+            tester.element(find.byKey(const ValueKey('header_brand_title'))),
+          ).colorScheme.primary,
+        );
+
+        // Activar Pro -> aparece insignia PRO junto al título.
+        container
+            .read(settingsControllerProvider.notifier)
+            .setProUnlocked(true);
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('header_pro_badge')), findsOneWidget);
+
+        // Modo Profesional -> título monocromo sobrio conservando insignia PRO.
+        container
+            .read(settingsControllerProvider.notifier)
+            .setProfessionalMode(true);
+        await tester.pumpAndSettle();
+        final proModeTitle = tester.widget<Text>(
+          find.byKey(const ValueKey('header_brand_title')),
+        );
+        expect(proModeTitle.data, 'Catculadora');
+        expect(proModeTitle.textSpan, isNull);
+        expect(find.byKey(const ValueKey('header_pro_badge')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

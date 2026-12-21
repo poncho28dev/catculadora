@@ -30,7 +30,7 @@ class CalculatorHeader extends ConsumerWidget {
     final professionalMode = ref.watch(
       settingsControllerProvider.select((s) => s.professionalMode),
     );
-    final theme = Theme.of(context);
+    final isPro = ref.watch(settingsControllerProvider.select((s) => s.isPro));
     final l10n = context.l10n;
 
     return LayoutBuilder(
@@ -70,16 +70,11 @@ class CalculatorHeader extends ConsumerWidget {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      l10n.appTitle,
-                      maxLines: 1,
-                      softWrap: false,
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
+                  child: _BrandTitle(
+                    title: l10n.appTitle,
+                    proLabel: l10n.proBadge,
+                    accentPrefix: !professionalMode,
+                    isPro: isPro,
                   ),
                 ),
               ),
@@ -118,6 +113,90 @@ class CalculatorHeader extends ConsumerWidget {
           ],
         );
       },
+    );
+  }
+}
+
+class _BrandTitle extends StatelessWidget {
+  const _BrandTitle({
+    required this.title,
+    required this.proLabel,
+    required this.accentPrefix,
+    required this.isPro,
+  });
+
+  final String title;
+  final String proLabel;
+  final bool accentPrefix;
+  final bool isPro;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final titleStyle = theme.textTheme.titleLarge?.copyWith(
+      fontWeight: FontWeight.w800,
+    );
+    final useTwoTone = accentPrefix && title.startsWith('Cat');
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Semantics(
+          header: true,
+          child: useTwoTone
+              ? Text.rich(
+                  TextSpan(
+                    style: titleStyle,
+                    children: [
+                      TextSpan(
+                        text: title.substring(0, 3),
+                        style: TextStyle(color: colorScheme.primary),
+                      ),
+                      TextSpan(text: title.substring(3)),
+                    ],
+                  ),
+                  key: const ValueKey('header_brand_title'),
+                  maxLines: 1,
+                  softWrap: false,
+                )
+              : Text(
+                  title,
+                  key: const ValueKey('header_brand_title'),
+                  maxLines: 1,
+                  softWrap: false,
+                  style: titleStyle,
+                ),
+        ),
+        if (isPro) ...[
+          const SizedBox(width: 6),
+          Semantics(
+            container: true,
+            label: proLabel,
+            excludeSemantics: true,
+            child: Container(
+              key: const ValueKey('header_pro_badge'),
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              decoration: BoxDecoration(
+                color: colorScheme.primary,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                proLabel,
+                maxLines: 1,
+                softWrap: false,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: colorScheme.onPrimary,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 10,
+                  letterSpacing: 0.6,
+                  height: 1.2,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

@@ -38,7 +38,8 @@ Una `ThemeExtension<CatThemeExtension>` adjunta al `ThemeData` expone los tokens
 | `surfaceContainer` (Superficie) | `#FFE2BC` | Teclas numéricas, tarjetas de historial, tarjetas de ajustes |
 | `surfaceContainerHigh` | `#F7D2A3` | Teclas de operadores (`( )`, `%`, `÷`, `×`, `−`, `+`) |
 | `surfaceContainerLowest` | `#FFF9F0` | Contenedor del display y teclas científicas |
-| `primary` (Acento accesible) | `#8A4B0E` | Botones primarios, texto/iconos de acento, `DEG/RAD` activo y badge Pro (WCAG AA `≥ 4.75:1`) |
+| `secondaryContainer` (`lightSelectionContainer`) | `#F0B36B` | Opciones seleccionadas en Ajustes (`SegmentedButton`, `ChoiceChip`, `NavigationRail`, badge *Base*; contraste `8.19:1` con `#2D241E`) |
+| `primary` (Acento accesible) | `#8A4B0E` | Botones primarios, prefijo `Cat` en cabecera, texto/iconos de acento, `DEG/RAD` activo y badge Pro (WCAG AA `≥ 4.75:1`) |
 | `onPrimary` | `#FFFFFF` | Texto/iconos sobre `primary` (`6.79:1`) |
 | `equalsKeySurface` / `equalsKeyForeground` | `#E99B4D` / `#2D241E` | Tecla `=` cálida distintiva (`6.70:1`) |
 | `onSurface` (Texto principal) | `#2D241E` | Display numérico, dígitos, títulos |
@@ -54,7 +55,8 @@ Una `ThemeExtension<CatThemeExtension>` adjunta al `ThemeData` expone los tokens
 | `surfaceContainer` (Superficie) | `#23212D` | Teclas numéricas, tarjetas de historial, tarjetas de ajustes |
 | `surfaceContainerHigh` | `#2E2B3B` | Teclas de operadores (`( )`, `%`, `÷`, `×`, `−`, `+`) |
 | `surfaceContainerLowest` | `#0E0D12` | Contenedor del display y teclas científicas |
-| `primary` (Acento accesible) | `#C2A8F5` | Botón `=`, estado activo `DEG/RAD`, indicadores seleccionados (WCAG AA `≥ 5.5:1`) |
+| `secondaryContainer` (`darkSelectionContainer`) | `#4A3B6E` | Opciones seleccionadas en Ajustes (`SegmentedButton`, `ChoiceChip`, `NavigationRail`, badge *Base*; contraste `8.72:1` con `#F4F0FF`) |
+| `primary` (Acento accesible) | `#C2A8F5` | Botón `=`, prefijo `Cat` en cabecera, estado activo `DEG/RAD`, indicadores seleccionados (WCAG AA `≥ 5.5:1`) |
 | `onPrimary` | `#16151C` | Texto/iconos de alto contraste sobre acento lavanda (`8.82:1`) |
 | `onSurface` (Texto principal) | `#F4F0FF` | Display numérico, dígitos, títulos |
 | `onSurfaceVariant` (Texto secundario) | `#B4ABC9` | Expresión secundaria, vista previa, subtítulos |
@@ -126,7 +128,7 @@ Además se evalúa `isShortHeight = constraints.maxHeight < 480` para activar el
 
 ### Distribución por Contexto
 1. **Vertical (`Compact` y `!isShortHeight`):**
-   - Cabecera limpia con la **mascota interactiva** (ocultable en Modo Profesional) y la marca **Catculadora** a la izquierda, y los botones de navegación (**Historial**, **Ajustes**) a la derecha.
+   - Cabecera limpia con la **mascota interactiva** (ocultable en Modo Profesional) y la marca bicolor **`Cat`+`culadora`** (`Cat` en `primary`, monocroma sobria en Modo Profesional) a la izquierda —seguida de la píldora **`PRO`** desbloqueada cuando el usuario tiene Catculadora Pro activo—, y los botones de navegación (**Historial**, **Ajustes**) a la derecha.
    - Display expansible (`CalculatorDisplayPanel`) cuya fila superior integra el selector `Básica / Científica`, el indicador de memoria `M`, `DEG/RAD`, la expresión completada y el botón contextual de **nota gratuita** tras `=`, además de la línea de nota, escalado fluido y copia rápida por pulsación prolongada.
    - Barra de memoria destacada (`MC`, `MR`, `M+`, `M−`) y, al activar el modo científico, panel científico condicional (`Expanded(flex: 24)`) en cuadrícula `3×4` con tecla **`INV`** (`sin⁻¹`, `cos⁻¹`, `tan⁻¹`, `x²`, `eˣ`, `10ˣ`) y etiquetas con superíndices renderizadas con `_SuperscriptKeyLabel` para compatibilidad con `Nunito`.
    - Teclado básico 5×4 proporcional (`AC ( ) % ÷` … `. 0 ⌫ =`) con áreas táctiles cómodas.

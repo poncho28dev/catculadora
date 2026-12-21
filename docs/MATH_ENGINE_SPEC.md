@@ -104,7 +104,7 @@ primary        := NUMBER
   - `π`: `Decimal.parse('3.141592653589793')`
   - `e`: `Decimal.parse('2.718281828459045')`
 - **Retorno desde `double` (`_fromDouble`):**
-  - Valida `isNaN` (`domainError`) e `isInfinite` (`overflow`) y convierte con `value.toStringAsPrecision(15)` a `Decimal` → `Rational`.
+  - Valida `isNaN` (`domainError`) e `isInfinite` (`overflow`), conserva la precisión completa del `double` IEEE-754 (hasta 17 dígitos) al convertir a `Decimal` → `Rational` y marca el resultado como `MathPrecision.approximate`.
 
 ---
 
@@ -120,10 +120,13 @@ final class MathSuccess extends MathResult {
     required this.value,
     required this.formatted,
     required this.isLargeMagnitude,
+    this.origin = exactOrigin,
     Rational? exactValue,
   }) : exactValue = exactValue ?? value.toRational();
 
   final Decimal value;
+  final ValueOrigin origin;
+  MathPrecision get precision => origin.precision;
   final Rational exactValue;
   final String formatted;
   final bool isLargeMagnitude; // true si |value| >= 1,000,000 -> gato sorprendido

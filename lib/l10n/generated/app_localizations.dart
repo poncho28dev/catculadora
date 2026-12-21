@@ -1232,7 +1232,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingCapHistoryDetail.
   ///
   /// In es, this message translates to:
-  /// **'Guarda tus cálculos localmente y reutilízalos con un toque.'**
+  /// **'Guarda tus cálculos localmente, añade notas y búscalos al instante.'**
   String get onboardingCapHistoryDetail;
 
   /// No description provided for @onboardingChooseCat.
@@ -1298,13 +1298,13 @@ abstract class AppLocalizations {
   /// No description provided for @tourDisplayTitle.
   ///
   /// In es, this message translates to:
-  /// **'Resultado en vivo y copia rápida'**
+  /// **'Resultado en vivo, copia y notas'**
   String get tourDisplayTitle;
 
   /// No description provided for @tourDisplayDesc.
   ///
   /// In es, this message translates to:
-  /// **'Mira la vista previa exacta mientras escribes. Mantén presionada esta pantalla para copiar el resultado.'**
+  /// **'Mira la vista previa mientras escribes, mantén presionado para copiar el resultado o toca el ícono de nota tras pulsar = para etiquetar el cálculo y buscarlo en el Historial.'**
   String get tourDisplayDesc;
 
   /// No description provided for @tourMemoryTitle.

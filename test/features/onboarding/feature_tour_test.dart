@@ -68,10 +68,10 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Modo Básico y Científico'), findsOneWidget);
 
-        // Paso 3: Pantalla de resultado
+        // Paso 3: Pantalla de resultado, copia rápida y notas
         await tester.tap(find.byKey(const ValueKey('tour_next_button')));
         await tester.pumpAndSettle();
-        expect(find.text('Resultado en vivo y copia rápida'), findsOneWidget);
+        expect(find.text('Resultado en vivo, copia y notas'), findsOneWidget);
 
         // Paso 4 (último): Barra de memoria (ya no incluye el paso de Ajustes)
         await tester.tap(find.byKey(const ValueKey('tour_next_button')));

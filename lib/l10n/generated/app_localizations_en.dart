@@ -617,7 +617,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingCapHistoryDetail =>
-      'Saves calculations locally and reuses them in one tap.';
+      'Saves calculations locally, lets you add notes, and finds them instantly.';
 
   @override
   String get onboardingChooseCat => 'Choose your cat';
@@ -654,11 +654,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap here to switch instantly between the basic keypad and scientific functions (sin, cos, √, xʸ, !).';
 
   @override
-  String get tourDisplayTitle => 'Live preview & quick copy';
+  String get tourDisplayTitle => 'Live preview, copy & notes';
 
   @override
   String get tourDisplayDesc =>
-      'See the exact preview as you type. Long-press this display to copy the result.';
+      'See the exact preview as you type, long-press to copy the result, or tap the note icon after pressing = to label the calculation and search it in History.';
 
   @override
   String get tourMemoryTitle => 'Memory bar';

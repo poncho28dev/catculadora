@@ -620,7 +620,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingCapHistoryDetail =>
-      'Enregistre vos calculs en local et les réutilise d\'un toucher.';
+      'Enregistre vos calculs en local, ajoutez des notes et retrouvez-les vite.';
 
   @override
   String get onboardingChooseCat => 'Choisissez votre chat';
@@ -658,11 +658,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Touchez ici pour basculer entre le clavier basique et les fonctions scientifiques (sin, cos, √, xʸ, !).';
 
   @override
-  String get tourDisplayTitle => 'Aperçu en direct et copie rapide';
+  String get tourDisplayTitle => 'Aperçu, copie et notes';
 
   @override
   String get tourDisplayDesc =>
-      'Consultez le résultat exact pendant la saisie. Appui long sur l\'écran pour copier le résultat.';
+      'Voyez l\'aperçu en direct, appuyez longuement pour copier le résultat ou touchez l\'icône de note après = pour étiqueter le calcul et le chercher dans l\'Historique.';
 
   @override
   String get tourMemoryTitle => 'Barre de mémoire';

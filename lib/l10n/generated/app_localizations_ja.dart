@@ -593,7 +593,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onboardingCapHistoryTitle => '検索できる履歴';
 
   @override
-  String get onboardingCapHistoryDetail => '端末内に計算を保存し、ワンタップで再利用。';
+  String get onboardingCapHistoryDetail => '端末内に計算を保存し、メモを追加してすぐ検索できます。';
 
   @override
   String get onboardingChooseCat => '猫を選ぶ';
@@ -629,10 +629,11 @@ class AppLocalizationsJa extends AppLocalizations {
       'ここをタップすると基本電卓と関数電卓（sin, cos, √, xʸ, !）を瞬時に切り替えられます。';
 
   @override
-  String get tourDisplayTitle => 'リアルタイム表示＆コピー';
+  String get tourDisplayTitle => 'リアルタイム表示・コピー・メモ';
 
   @override
-  String get tourDisplayDesc => '入力しながら正確な結果を確認できます。画面を長押しすると結果をコピーできます。';
+  String get tourDisplayDesc =>
+      '入力しながら結果を確認でき、長押しでコピー、＝の後にメモアイコンをタップすると計算にメモを付けて履歴から検索できます。';
 
   @override
   String get tourMemoryTitle => 'メモリバー';

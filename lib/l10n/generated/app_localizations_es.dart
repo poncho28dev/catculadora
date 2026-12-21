@@ -616,7 +616,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingCapHistoryDetail =>
-      'Guarda tus cálculos localmente y reutilízalos con un toque.';
+      'Guarda tus cálculos localmente, añade notas y búscalos al instante.';
 
   @override
   String get onboardingChooseCat => 'Elige tu gato';
@@ -654,11 +654,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Toca aquí para alternar al instante entre la calculadora básica y las funciones científicas (sin, cos, √, xʸ, !).';
 
   @override
-  String get tourDisplayTitle => 'Resultado en vivo y copia rápida';
+  String get tourDisplayTitle => 'Resultado en vivo, copia y notas';
 
   @override
   String get tourDisplayDesc =>
-      'Mira la vista previa exacta mientras escribes. Mantén presionada esta pantalla para copiar el resultado.';
+      'Mira la vista previa mientras escribes, mantén presionado para copiar el resultado o toca el ícono de nota tras pulsar = para etiquetar el cálculo y buscarlo en el Historial.';
 
   @override
   String get tourMemoryTitle => 'Barra de memoria';

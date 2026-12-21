@@ -114,14 +114,13 @@ Catculadora stores your history and preferences locally. Delete individual calcu
 ## 4. Activos gráficos incluidos en `store/`
 
 - `store/icon_512x512.png` — Ícono de alta resolución (`512 × 512 px`, PNG 32-bit).
-- `store/feature_graphic_1024x500.png` — Gráfico de funciones predeterminado en español (`1024 × 500 px`).
-- `store/feature_graphics/` — **5 gráficos de funciones localizados (`1024 × 500 px`)**: `feature_graphic_1024x500_{es,en,pt,fr,ja}.png`.
-- `store/capturas/{es,en,pt,fr,ja}/` — **40 capturas promocionales de teléfono (`1080 × 1920 px`, 9:16; 8 por idioma)** con el gato oficial de la app centrado arriba y pantallas reales traducidas:
-  1. `01-clara.png` — Calculadora básica en **Modo Claro** (`0.1 + 0.2 = 0.3` con nota *Cálculo exacto* y botón de nota).
-  2. `02-oscura.png` — **Modo Científico** en **Modo Oscuro** (`sin(30) × 80 = 40` con rejilla `3×4` `INV` y botón de nota).
-  3. `03-gatos.png` — **Mascota y Color** con los 6 pelajes y el control de los 5 estados emocionales.
-  4. `04-historial.png` — **Notas e historial** ilimitado con etiquetas de notas, botón de nota por entrada y búsqueda por expresión, resultado o nota.
-  5. `05-pro.png` — **Modo Profesional** (interfaz sobria sin mascota ni decoraciones, en Modo Científico con `INV` activo).
-  6. `06-ajustes.png` — **Ajustes** actualizados (Catculadora Pro, temas, idiomas, sonido y privacidad).
-  7. `07-sonido.png` — **Sonido y Vibración** con interruptores separados para teclas y gato + 4 estilos de sonido.
-  8. `08-catculadora-pro.png` — **Catculadora Pro** (pago único, sin anuncios ni suscripciones).
+- `store/feature_graphic/` — **5 gráficos de funciones localizados (`1024 × 500 px`)**: `Catculadora-C-{es,en,pt,fr,ja}.png`.
+- `store/Catculadora-C-{es,en,pt,fr,ja}/` — **40 capturas promocionales de teléfono (`1080 × 1920 px`, 9:16; 8 por idioma)**:
+  1. `01-portada.png` — Portada en **Modo Claro** (`0.1 + 0.2 = 0.3` con nota *Cálculo exacto*).
+  2. `02-mascota.png` — **Mascota interactiva** con las 5 expresiones (*Juguetón, Feliz, Sorprendido, Dormido, Confundido*).
+  3. `03-historial.png` — **Notas e historial** local con búsqueda y reutilización directa.
+  4. `04-cientifica.png` — **Modo Científico** en **Modo Oscuro** (`sin(30) × 80 = 40` con rejilla `3×4` e `INV`).
+  5. `05-pelajes.png` — **6 pelajes de gato** y control de estados reactivos.
+  6. `06-profesional.png` — **Modo Profesional** sobrio sin mascota ni decoraciones (con `INV` activo).
+  7. `07-sonidos.png` — **Sonido y Vibración** con interruptores separados para teclas y gato + 4 estilos de sonido.
+  8. `08-pro.png` — **Catculadora Pro** (pago único, sin anuncios ni suscripciones).

@@ -6,6 +6,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/math_engine/math_engine.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../cat_companion/presentation/widgets/kawaii_paw_mark.dart';
+import '../../../history/presentation/widgets/history_note_dialog.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
 import '../../domain/entities/calculator_mode.dart';
 import '../providers/calculator_controller.dart';
@@ -56,6 +57,24 @@ class CalculatorDisplayPanel extends ConsumerWidget {
     final errorMessage = calcState.errorType != null
         ? l10n.mathErrorMessage(calcState.errorType!)
         : '';
+    final canEditNote = calcState.justEvaluated && !calcState.hasError;
+    final activeNote = canEditNote ? calcState.lastResultNote : null;
+    final hasActiveNote = activeNote != null && activeNote.isNotEmpty;
+
+    Future<void> editResultNote() async {
+      final dialogResult = await showHistoryNoteDialog(
+        context,
+        expression: secondaryText.isNotEmpty ? secondaryText : primaryDisplay,
+        formattedResult: primaryDisplay,
+        initialNote: activeNote,
+      );
+      if (dialogResult == null || !context.mounted) {
+        return;
+      }
+      await ref
+          .read(calculatorControllerProvider.notifier)
+          .setLastResultNote(dialogResult.note);
+    }
 
     Future<void> copyDisplayValue() async {
       final copyValue = calcState.justEvaluated
@@ -271,6 +290,29 @@ class CalculatorDisplayPanel extends ConsumerWidget {
                       ),
                     ),
                   ],
+                  if (canEditNote)
+                    IconButton(
+                      key: const ValueKey('display_note_button'),
+                      padding: EdgeInsets.zero,
+                      visualDensity: VisualDensity.compact,
+                      constraints: BoxConstraints(
+                        minWidth: 48,
+                        minHeight: minControlHeight,
+                      ),
+                      tooltip: hasActiveNote
+                          ? l10n.noteEditTooltip
+                          : l10n.noteAddTooltip,
+                      icon: Icon(
+                        hasActiveNote
+                            ? Icons.sticky_note_2_rounded
+                            : Icons.note_add_outlined,
+                        size: compact ? 18 : 20,
+                        color: hasActiveNote
+                            ? colorScheme.primary
+                            : colorScheme.onSurfaceVariant,
+                      ),
+                      onPressed: editResultNote,
+                    ),
                 ],
               ),
               // Área numérica de resultado y vista previa con liveRegion solo al evaluar o error.
@@ -317,33 +359,64 @@ class CalculatorDisplayPanel extends ConsumerWidget {
                               ),
                             ),
                           ),
-                          // Vista previa en vivo o mensaje de error matemático.
+                          // Vista previa en vivo, nota del resultado o error matemático.
                           Expanded(
                             child: Align(
                               alignment: Alignment.centerRight,
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 alignment: Alignment.centerRight,
-                                child: Text(
-                                  errorMessage.isNotEmpty
-                                      ? errorMessage
-                                      : previewFormatted,
-                                  maxLines: 1,
-                                  softWrap: false,
-                                  style: errorMessage.isNotEmpty
-                                      ? (theme.textTheme.bodyMedium ??
-                                                const TextStyle())
-                                            .copyWith(
-                                              color: colorScheme.error,
-                                              fontWeight: FontWeight.w700,
-                                            )
-                                      : AppTypography.numericStyle(
+                                child: errorMessage.isNotEmpty
+                                    ? Text(
+                                        errorMessage,
+                                        maxLines: 1,
+                                        softWrap: false,
+                                        style:
+                                            (theme.textTheme.bodyMedium ??
+                                                    const TextStyle())
+                                                .copyWith(
+                                                  color: colorScheme.error,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                      )
+                                    : previewFormatted.isNotEmpty
+                                    ? Text(
+                                        previewFormatted,
+                                        maxLines: 1,
+                                        softWrap: false,
+                                        style: AppTypography.numericStyle(
                                           fontSize: compact ? 16 : 20,
                                           fontWeight: FontWeight.w500,
                                           color: colorScheme.onSurfaceVariant,
                                           useGoogleFonts: false,
                                         ),
-                                ),
+                                      )
+                                    : hasActiveNote
+                                    ? Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.sticky_note_2_outlined,
+                                            size: compact ? 14 : 16,
+                                            color: colorScheme.primary,
+                                          ),
+                                          const SizedBox(width: 5),
+                                          Text(
+                                            activeNote,
+                                            key: const ValueKey(
+                                              'display_result_note',
+                                            ),
+                                            maxLines: 1,
+                                            softWrap: false,
+                                            style: theme.textTheme.bodyMedium
+                                                ?.copyWith(
+                                                  color: colorScheme.primary,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                          ),
+                                        ],
+                                      )
+                                    : const SizedBox.shrink(),
                               ),
                             ),
                           ),

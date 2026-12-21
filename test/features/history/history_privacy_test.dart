@@ -25,12 +25,18 @@ class _DelayedRepository extends Fake implements HistoryRepository {
     required String result,
     required String angleUnitCode,
     Rational? exactValue,
+    String? note,
   }) => data.saveEntry(
     expression: expression,
     result: result,
     exactValue: exactValue,
+    note: note,
     angleUnitCode: angleUnitCode,
   );
+
+  @override
+  Future<void> updateEntryNote(int id, String? note) =>
+      data.updateEntryNote(id, note);
 
   @override
   Future<void> clearAll() => data.clearAll();

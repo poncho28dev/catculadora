@@ -464,7 +464,7 @@ abstract class AppLocalizations {
   /// No description provided for @historySearchHint.
   ///
   /// In es, this message translates to:
-  /// **'Buscar expresión o resultado...'**
+  /// **'Buscar expresión, resultado o nota...'**
   String get historySearchHint;
 
   /// No description provided for @historyClearSearchTooltip.
@@ -1820,6 +1820,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Desbloquear con Pro'**
   String get proPreviewUnlockButton;
+
+  /// No description provided for @noteAddTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir nota'**
+  String get noteAddTooltip;
+
+  /// No description provided for @noteEditTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar nota'**
+  String get noteEditTooltip;
+
+  /// No description provided for @noteDialogAddTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir nota'**
+  String get noteDialogAddTitle;
+
+  /// No description provided for @noteDialogEditTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar nota'**
+  String get noteDialogEditTitle;
+
+  /// No description provided for @noteFieldHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej. Renta, súper, descuento...'**
+  String get noteFieldHint;
+
+  /// No description provided for @noteSaveButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get noteSaveButton;
+
+  /// No description provided for @noteRemoveButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar'**
+  String get noteRemoveButton;
 }
 
 class _AppLocalizationsDelegate

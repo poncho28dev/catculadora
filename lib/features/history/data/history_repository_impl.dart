@@ -4,6 +4,21 @@ import '../domain/entities/history_entry.dart';
 import '../domain/repositories/history_repository.dart';
 import 'history_database.dart';
 
+/// Longitud máxima permitida para una nota de operación en el historial.
+const int kMaxHistoryNoteLength = 120;
+
+/// Normaliza una nota recortando espacios y convirtiendo cadenas vacías a `null`.
+String? normalizeHistoryNote(String? raw) {
+  final trimmed = raw?.trim();
+  if (trimmed == null || trimmed.isEmpty) {
+    return null;
+  }
+  if (trimmed.length > kMaxHistoryNoteLength) {
+    return trimmed.substring(0, kMaxHistoryNoteLength);
+  }
+  return trimmed;
+}
+
 /// Repositorio en memoria útil para pruebas deterministas y entornos sin SQLite nativo.
 final class InMemoryHistoryRepository implements HistoryRepository {
   final List<HistoryEntry> _entries = <HistoryEntry>[];
@@ -17,7 +32,8 @@ final class InMemoryHistoryRepository implements HistoryRepository {
         : _entries.where(
             (entry) =>
                 entry.expression.toLowerCase().contains(normalized) ||
-                entry.result.toLowerCase().contains(normalized),
+                entry.result.toLowerCase().contains(normalized) ||
+                (entry.note?.toLowerCase().contains(normalized) ?? false),
           );
     return filtered.toList(growable: false);
   }
@@ -28,17 +44,28 @@ final class InMemoryHistoryRepository implements HistoryRepository {
     required String result,
     required String angleUnitCode,
     Rational? exactValue,
+    String? note,
   }) async {
     final entry = HistoryEntry(
       id: _nextId++,
       expression: expression,
       result: result,
       exactValue: exactValue,
+      note: normalizeHistoryNote(note),
       angleUnit: _parseAngleUnit(angleUnitCode),
       createdAt: DateTime.now(),
     );
     _entries.insert(0, entry);
     return entry;
+  }
+
+  @override
+  Future<void> updateEntryNote(int id, String? note) async {
+    final index = _entries.indexWhere((entry) => entry.id == id);
+    if (index == -1) return;
+    _entries[index] = _entries[index].copyWith(
+      note: normalizeHistoryNote(note),
+    );
   }
 
   @override
@@ -71,8 +98,8 @@ final class SqliteHistoryRepository implements HistoryRepository {
           )
         : await db.query(
             HistoryDatabase.tableName,
-            where: 'expression LIKE ? OR result LIKE ?',
-            whereArgs: <Object>['%$trimmed%', '%$trimmed%'],
+            where: 'expression LIKE ? OR result LIKE ? OR note LIKE ?',
+            whereArgs: <Object>['%$trimmed%', '%$trimmed%', '%$trimmed%'],
             orderBy: 'created_at DESC, id DESC',
             limit: 500,
           );
@@ -86,15 +113,18 @@ final class SqliteHistoryRepository implements HistoryRepository {
     required String result,
     required String angleUnitCode,
     Rational? exactValue,
+    String? note,
   }) async {
     final db = await _database.database;
     final now = DateTime.now();
+    final normalizedNote = normalizeHistoryNote(note);
 
     final id = await db.insert(HistoryDatabase.tableName, <String, Object?>{
       'expression': expression,
       'result': result,
       'exact_numerator': exactValue?.numerator.toString(),
       'exact_denominator': exactValue?.denominator.toString(),
+      'note': normalizedNote,
       'angle_unit': angleUnitCode,
       'created_at': now.millisecondsSinceEpoch,
     });
@@ -104,8 +134,20 @@ final class SqliteHistoryRepository implements HistoryRepository {
       expression: expression,
       result: result,
       exactValue: exactValue,
+      note: normalizedNote,
       angleUnit: _parseAngleUnit(angleUnitCode),
       createdAt: now,
+    );
+  }
+
+  @override
+  Future<void> updateEntryNote(int id, String? note) async {
+    final db = await _database.database;
+    await db.update(
+      HistoryDatabase.tableName,
+      <String, Object?>{'note': normalizeHistoryNote(note)},
+      where: 'id = ?',
+      whereArgs: <Object>[id],
     );
   }
 
@@ -132,6 +174,7 @@ final class SqliteHistoryRepository implements HistoryRepository {
       exactValue: n != null && d != null && d > BigInt.zero
           ? Rational(n, d)
           : null,
+      note: normalizeHistoryNote(map['note'] as String?),
       id: map['id']! as int,
       expression: map['expression']! as String,
       result: map['result']! as String,

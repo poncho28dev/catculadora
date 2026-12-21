@@ -10,14 +10,32 @@ final class HistoryEntry {
     required this.angleUnit,
     required this.createdAt,
     this.exactValue,
+    this.note,
   });
 
   final int id;
   final String expression;
   final String result;
   final Rational? exactValue;
+  final String? note;
   final AngleUnit angleUnit;
   final DateTime createdAt;
+
+  bool get hasNote => note != null && note!.isNotEmpty;
+
+  static const Object _sentinel = Object();
+
+  HistoryEntry copyWith({Object? note = _sentinel}) {
+    return HistoryEntry(
+      id: id,
+      expression: expression,
+      result: result,
+      exactValue: exactValue,
+      note: identical(note, _sentinel) ? this.note : note as String?,
+      angleUnit: angleUnit,
+      createdAt: createdAt,
+    );
+  }
 
   @override
   bool operator ==(Object other) {
@@ -27,11 +45,19 @@ final class HistoryEntry {
             other.expression == expression &&
             other.result == result &&
             other.exactValue == exactValue &&
+            other.note == note &&
             other.angleUnit == angleUnit &&
             other.createdAt == createdAt);
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, expression, result, exactValue, angleUnit, createdAt);
+  int get hashCode => Object.hash(
+    id,
+    expression,
+    result,
+    exactValue,
+    note,
+    angleUnit,
+    createdAt,
+  );
 }

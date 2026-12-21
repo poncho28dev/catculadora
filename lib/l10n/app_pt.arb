@@ -60,7 +60,7 @@
   "keyPow10": "Dez elevado a x",
   "historyTitle": "Histórico",
   "historyClearTooltip": "Limpar histórico",
-  "historySearchHint": "Buscar expressão ou resultado...",
+  "historySearchHint": "Buscar expressão, resultado ou nota...",
   "historyClearSearchTooltip": "Limpar busca",
   "historyLoadError": "Não foi possível carregar o histórico local.",
   "historyLoadErrorShort": "Não foi possível carregar o histórico",
@@ -285,5 +285,12 @@
   "proPreviewCatTitle": "Prévia: {coat}",
   "proPreviewSoundTitle": "Prévia do som: {style}",
   "proPreviewFormatTitle": "Prévia do formato",
-  "proPreviewUnlockButton": "Desbloquear com Pro"
+  "proPreviewUnlockButton": "Desbloquear com Pro",
+  "noteAddTooltip": "Adicionar nota",
+  "noteEditTooltip": "Editar nota",
+  "noteDialogAddTitle": "Adicionar nota",
+  "noteDialogEditTitle": "Editar nota",
+  "noteFieldHint": "Ex. Aluguel, mercado, desconto...",
+  "noteSaveButton": "Salvar",
+  "noteRemoveButton": "Remover"
 }

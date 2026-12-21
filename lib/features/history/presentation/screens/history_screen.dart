@@ -8,6 +8,7 @@ import '../../../cat_companion/presentation/widgets/kawaii_paw_mark.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
 import '../../domain/entities/history_entry.dart';
 import '../providers/history_providers.dart';
+import '../widgets/history_note_dialog.dart';
 
 /// Pantalla de historial persistente local con búsqueda instantánea y
 /// reutilización directa en la calculadora.
@@ -177,15 +178,18 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                                 const SizedBox(height: 10),
                             itemBuilder: (context, index) {
                               final entry = entries[index];
+                              final formattedResult = formatter(
+                                entry.result,
+                                style: groupingStyle,
+                              );
                               return _HistoryEntryCard(
                                 entry: entry,
-                                formattedResult: formatter(
-                                  entry.result,
-                                  style: groupingStyle,
-                                ),
+                                formattedResult: formattedResult,
                                 onTapResult: () => _reuseResult(entry),
                                 onReuseExpression: () =>
                                     _reuseExpression(entry),
+                                onEditNote: () =>
+                                    _editNote(context, entry, formattedResult),
                                 onDelete: () => ref
                                     .read(historyControllerProvider.notifier)
                                     .deleteEntry(entry.id),
@@ -227,6 +231,28 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     }
   }
 
+  Future<void> _editNote(
+    BuildContext context,
+    HistoryEntry entry,
+    String formattedResult,
+  ) async {
+    final result = await showHistoryNoteDialog(
+      context,
+      expression: entry.expression,
+      formattedResult: formattedResult,
+      initialNote: entry.note,
+    );
+    if (result == null || !mounted) {
+      return;
+    }
+    await ref
+        .read(historyControllerProvider.notifier)
+        .updateEntryNote(entry.id, result.note);
+    ref
+        .read(calculatorControllerProvider.notifier)
+        .syncEntryNote(entry.id, result.note);
+  }
+
   Future<void> _confirmClearHistory(BuildContext context) async {
     final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
@@ -262,6 +288,7 @@ class _HistoryEntryCard extends StatelessWidget {
     required this.formattedResult,
     required this.onTapResult,
     required this.onReuseExpression,
+    required this.onEditNote,
     required this.onDelete,
   });
 
@@ -269,6 +296,7 @@ class _HistoryEntryCard extends StatelessWidget {
   final String formattedResult;
   final VoidCallback onTapResult;
   final VoidCallback onReuseExpression;
+  final VoidCallback onEditNote;
   final VoidCallback onDelete;
 
   @override
@@ -333,6 +361,24 @@ class _HistoryEntryCard extends StatelessWidget {
                         ),
                       ),
                       IconButton(
+                        key: ValueKey('history_note_button_${entry.id}'),
+                        constraints: const BoxConstraints(
+                          minWidth: 48,
+                          minHeight: 48,
+                        ),
+                        tooltip: entry.hasNote
+                            ? context.l10n.noteEditTooltip
+                            : context.l10n.noteAddTooltip,
+                        icon: Icon(
+                          entry.hasNote
+                              ? Icons.sticky_note_2_rounded
+                              : Icons.note_add_outlined,
+                          size: 20,
+                          color: entry.hasNote ? colorScheme.primary : null,
+                        ),
+                        onPressed: onEditNote,
+                      ),
+                      IconButton(
                         constraints: const BoxConstraints(
                           minWidth: 48,
                           minHeight: 48,
@@ -341,7 +387,6 @@ class _HistoryEntryCard extends StatelessWidget {
                         icon: const Icon(Icons.replay_rounded, size: 20),
                         onPressed: onReuseExpression,
                       ),
-                      const SizedBox(width: 4),
                       IconButton(
                         constraints: const BoxConstraints(
                           minWidth: 48,
@@ -353,6 +398,43 @@ class _HistoryEntryCard extends StatelessWidget {
                       ),
                     ],
                   ),
+                  if (entry.hasNote) ...[
+                    const SizedBox(height: 4),
+                    Container(
+                      key: ValueKey('history_note_badge_${entry.id}'),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colorScheme.primary.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        children: [
+                          ExcludeSemantics(
+                            child: Icon(
+                              Icons.sticky_note_2_outlined,
+                              size: 16,
+                              color: colorScheme.primary,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              entry.note!,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: colorScheme.onSurface,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 4),
                   Text(
                     entry.expression,

@@ -195,7 +195,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get historyClearTooltip => '履歴をすべて削除';
 
   @override
-  String get historySearchHint => '式または結果を検索...';
+  String get historySearchHint => '式、結果、またはメモを検索...';
 
   @override
   String get historyClearSearchTooltip => '検索をクリア';
@@ -921,4 +921,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get proPreviewUnlockButton => 'Proでロック解除';
+
+  @override
+  String get noteAddTooltip => 'メモを追加';
+
+  @override
+  String get noteEditTooltip => 'メモを編集';
+
+  @override
+  String get noteDialogAddTitle => 'メモを追加';
+
+  @override
+  String get noteDialogEditTitle => 'メモを編集';
+
+  @override
+  String get noteFieldHint => '例：家賃、買い物、割引...';
+
+  @override
+  String get noteSaveButton => '保存';
+
+  @override
+  String get noteRemoveButton => '削除';
 }

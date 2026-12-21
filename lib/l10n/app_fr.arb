@@ -60,7 +60,7 @@
   "keyPow10": "Dix puissance x",
   "historyTitle": "Historique",
   "historyClearTooltip": "Vider l'historique",
-  "historySearchHint": "Rechercher une expression ou un résultat...",
+  "historySearchHint": "Rechercher une expression, un résultat ou une note...",
   "historyClearSearchTooltip": "Effacer la recherche",
   "historyLoadError": "Impossible de charger l'historique local.",
   "historyLoadErrorShort": "Impossible de charger l'historique",
@@ -285,5 +285,12 @@
   "proPreviewCatTitle": "Aperçu : {coat}",
   "proPreviewSoundTitle": "Aperçu sonore : {style}",
   "proPreviewFormatTitle": "Aperçu du format",
-  "proPreviewUnlockButton": "Débloquer avec Pro"
+  "proPreviewUnlockButton": "Débloquer avec Pro",
+  "noteAddTooltip": "Ajouter une note",
+  "noteEditTooltip": "Modifier la note",
+  "noteDialogAddTitle": "Ajouter une note",
+  "noteDialogEditTitle": "Modifier la note",
+  "noteFieldHint": "Ex. Loyer, courses, remise...",
+  "noteSaveButton": "Enregistrer",
+  "noteRemoveButton": "Supprimer"
 }

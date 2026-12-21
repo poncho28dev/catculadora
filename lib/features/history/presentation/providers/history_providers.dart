@@ -37,19 +37,28 @@ final class HistoryController extends AsyncNotifier<List<HistoryEntry>> {
     return repository.getEntries(query: query);
   }
 
-  Future<void> addEntry({
+  Future<HistoryEntry> addEntry({
     required String expression,
     required String result,
     required AngleUnit angleUnit,
     Rational? exactValue,
+    String? note,
   }) async {
     final repository = ref.read(historyRepositoryProvider);
-    await repository.saveEntry(
+    final entry = await repository.saveEntry(
       expression: expression,
       result: result,
       exactValue: exactValue,
+      note: note,
       angleUnitCode: angleUnit.name,
     );
+    await _reload();
+    return entry;
+  }
+
+  Future<void> updateEntryNote(int id, String? note) async {
+    final repository = ref.read(historyRepositoryProvider);
+    await repository.updateEntryNote(id, note);
     await _reload();
   }
 

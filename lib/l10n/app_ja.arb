@@ -60,7 +60,7 @@
   "keyPow10": "10のx乗",
   "historyTitle": "履歴",
   "historyClearTooltip": "履歴をすべて削除",
-  "historySearchHint": "式または結果を検索...",
+  "historySearchHint": "式、結果、またはメモを検索...",
   "historyClearSearchTooltip": "検索をクリア",
   "historyLoadError": "ローカル履歴を読み込めませんでした。",
   "historyLoadErrorShort": "履歴を読み込めませんでした",
@@ -285,5 +285,12 @@
   "proPreviewCatTitle": "プレビュー：{coat}",
   "proPreviewSoundTitle": "サウンド試聴：{style}",
   "proPreviewFormatTitle": "表示形式のプレビュー",
-  "proPreviewUnlockButton": "Proでロック解除"
+  "proPreviewUnlockButton": "Proでロック解除",
+  "noteAddTooltip": "メモを追加",
+  "noteEditTooltip": "メモを編集",
+  "noteDialogAddTitle": "メモを追加",
+  "noteDialogEditTitle": "メモを編集",
+  "noteFieldHint": "例：家賃、買い物、割引...",
+  "noteSaveButton": "保存",
+  "noteRemoveButton": "削除"
 }

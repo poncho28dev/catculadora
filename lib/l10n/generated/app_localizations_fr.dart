@@ -195,7 +195,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get historyClearTooltip => 'Vider l\'historique';
 
   @override
-  String get historySearchHint => 'Rechercher une expression ou un résultat...';
+  String get historySearchHint =>
+      'Rechercher une expression, un résultat ou une note...';
 
   @override
   String get historyClearSearchTooltip => 'Effacer la recherche';
@@ -971,4 +972,25 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get proPreviewUnlockButton => 'Débloquer avec Pro';
+
+  @override
+  String get noteAddTooltip => 'Ajouter une note';
+
+  @override
+  String get noteEditTooltip => 'Modifier la note';
+
+  @override
+  String get noteDialogAddTitle => 'Ajouter une note';
+
+  @override
+  String get noteDialogEditTitle => 'Modifier la note';
+
+  @override
+  String get noteFieldHint => 'Ex. Loyer, courses, remise...';
+
+  @override
+  String get noteSaveButton => 'Enregistrer';
+
+  @override
+  String get noteRemoveButton => 'Supprimer';
 }

@@ -7,6 +7,8 @@ import '../../../../core/math_engine/math_engine.dart';
 import '../../../../core/platform/platform.dart';
 import '../../../cat_companion/domain/entities/cat_mood.dart';
 import '../../../cat_companion/presentation/providers/cat_companion_providers.dart';
+import '../../../history/data/history_repository_impl.dart';
+import '../../../history/domain/entities/history_entry.dart';
 import '../../../history/presentation/providers/history_providers.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
 import '../../domain/entities/calculator_mode.dart';
@@ -45,6 +47,9 @@ final class CalculatorController extends Notifier<CalculatorState> {
   static final RegExp _standaloneNegativeNumberPattern = RegExp(
     r'^[−-](?:\d+(?:\.\d+)?|\.\d+)(?:E[+-]?\d+)?$',
   );
+
+  int _evaluationGeneration = 0;
+  Future<HistoryEntry?>? _pendingHistorySave;
 
   @override
   CalculatorState build() {
@@ -320,6 +325,8 @@ final class CalculatorController extends Notifier<CalculatorState> {
       _triggerFeedback(CatHapticType.equalsOrClear, CatSoundEffect.keyTap);
       _notifyUserInteracted();
     }
+    _evaluationGeneration++;
+    _pendingHistorySave = null;
     state = state.copyWith(
       expression: '',
       livePreview: '',
@@ -328,6 +335,8 @@ final class CalculatorController extends Notifier<CalculatorState> {
       errorType: null,
       justEvaluated: false,
       lastExactValue: null,
+      lastHistoryEntryId: null,
+      lastResultNote: null,
       exactAnchors: const <ExactValueAnchor>[],
     );
   }
@@ -364,6 +373,7 @@ final class CalculatorController extends Notifier<CalculatorState> {
         );
         final evaluatedExpression = state.expression;
         final evaluatedAngle = state.angleUnit;
+        final generation = ++_evaluationGeneration;
         state = state.copyWith(
           lastCompletedExpression: '$evaluatedExpression =',
           expression: formatted,
@@ -372,20 +382,21 @@ final class CalculatorController extends Notifier<CalculatorState> {
           errorType: null,
           justEvaluated: true,
           lastExactValue: exactValue,
+          lastHistoryEntryId: null,
+          lastResultNote: null,
           exactAnchors: const <ExactValueAnchor>[],
         );
 
         // Persistencia local asíncrona en historial sin bloquear la UI.
-        unawaited(
-          ref
-              .read(historyControllerProvider.notifier)
-              .addEntry(
-                expression: evaluatedExpression,
-                result: formatted,
-                exactValue: exactValue,
-                angleUnit: evaluatedAngle,
-              ),
+        final saveFuture = _persistEvaluatedEntry(
+          generation: generation,
+          expression: evaluatedExpression,
+          result: formatted,
+          exactValue: exactValue,
+          angleUnit: evaluatedAngle,
         );
+        _pendingHistorySave = saveFuture;
+        unawaited(saveFuture);
 
         // Emisión asíncrona no bloqueante hacia la mascota.
         ref
@@ -398,9 +409,64 @@ final class CalculatorController extends Notifier<CalculatorState> {
           errorType: type,
           livePreview: '',
           justEvaluated: false,
+          lastHistoryEntryId: null,
+          lastResultNote: null,
         );
         ref.read(catReactionBusProvider).emit(const CatCalculationFailed());
     }
+  }
+
+  Future<HistoryEntry?> _persistEvaluatedEntry({
+    required int generation,
+    required String expression,
+    required String result,
+    required Rational exactValue,
+    required AngleUnit angleUnit,
+  }) async {
+    try {
+      final entry = await ref
+          .read(historyControllerProvider.notifier)
+          .addEntry(
+            expression: expression,
+            result: result,
+            exactValue: exactValue,
+            angleUnit: angleUnit,
+          );
+      if (_evaluationGeneration == generation) {
+        state = state.copyWith(lastHistoryEntryId: entry.id);
+      }
+      return entry;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Guarda o actualiza la nota del último resultado recién evaluado tanto en
+  /// la pantalla actual como en su registro persistente del historial.
+  Future<void> setLastResultNote(String? rawNote) async {
+    if (!state.justEvaluated || state.hasError) {
+      return;
+    }
+    final normalized = normalizeHistoryNote(rawNote);
+    final generation = _evaluationGeneration;
+    state = state.copyWith(lastResultNote: normalized);
+
+    final entryId = state.lastHistoryEntryId ?? (await _pendingHistorySave)?.id;
+    if (entryId == null || _evaluationGeneration != generation) {
+      return;
+    }
+    await ref
+        .read(historyControllerProvider.notifier)
+        .updateEntryNote(entryId, normalized);
+  }
+
+  /// Mantiene sincronizada la nota mostrada en el display si se edita desde
+  /// la pantalla de Historial.
+  void syncEntryNote(int entryId, String? rawNote) {
+    if (state.lastHistoryEntryId != entryId) {
+      return;
+    }
+    state = state.copyWith(lastResultNote: normalizeHistoryNote(rawNote));
   }
 
   void memoryClear() {
@@ -539,6 +605,8 @@ final class CalculatorController extends Notifier<CalculatorState> {
     String nextExpression, {
     required List<ExactValueAnchor> anchors,
   }) {
+    _evaluationGeneration++;
+    _pendingHistorySave = null;
     if (nextExpression.isEmpty) {
       state = state.copyWith(
         expression: '',
@@ -548,6 +616,8 @@ final class CalculatorController extends Notifier<CalculatorState> {
         errorType: null,
         justEvaluated: false,
         lastExactValue: null,
+        lastHistoryEntryId: null,
+        lastResultNote: null,
         exactAnchors: const <ExactValueAnchor>[],
       );
       return;
@@ -573,6 +643,8 @@ final class CalculatorController extends Notifier<CalculatorState> {
       errorType: null,
       justEvaluated: false,
       lastExactValue: null,
+      lastHistoryEntryId: null,
+      lastResultNote: null,
       exactAnchors: validAnchors,
     );
   }

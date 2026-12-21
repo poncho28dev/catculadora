@@ -40,6 +40,8 @@ final class CalculatorState {
     this.angleUnit = AngleUnit.degrees,
     this.isInverseMode = false,
     this.lastExactValue,
+    this.lastHistoryEntryId,
+    this.lastResultNote,
     List<ExactValueAnchor> exactAnchors = const <ExactValueAnchor>[],
     Rational? memoryExactValue,
     Decimal? memoryValue,
@@ -59,6 +61,13 @@ final class CalculatorState {
 
   /// Valor racional exacto del último cálculo confirmado con `=`.
   final Rational? lastExactValue;
+
+  /// Identificador de la entrada del historial recién guardada para poder
+  /// asociarle o editarle una nota directamente desde la calculadora.
+  final int? lastHistoryEntryId;
+
+  /// Nota asociada al último resultado evaluado (si existe).
+  final String? lastResultNote;
 
   /// Anclas exactas activas dentro de [expression] para evaluación transparente.
   final List<ExactValueAnchor> exactAnchors;
@@ -86,6 +95,8 @@ final class CalculatorState {
     AngleUnit? angleUnit,
     bool? isInverseMode,
     Object? lastExactValue = _sentinel,
+    Object? lastHistoryEntryId = _sentinel,
+    Object? lastResultNote = _sentinel,
     List<ExactValueAnchor>? exactAnchors,
     Rational? memoryExactValue,
     Decimal? memoryValue,
@@ -108,6 +119,12 @@ final class CalculatorState {
       lastExactValue: identical(lastExactValue, _sentinel)
           ? this.lastExactValue
           : lastExactValue as Rational?,
+      lastHistoryEntryId: identical(lastHistoryEntryId, _sentinel)
+          ? this.lastHistoryEntryId
+          : lastHistoryEntryId as int?,
+      lastResultNote: identical(lastResultNote, _sentinel)
+          ? this.lastResultNote
+          : lastResultNote as String?,
       exactAnchors: exactAnchors ?? this.exactAnchors,
       memoryExactValue: nextMemoryExact,
     );

@@ -9,7 +9,9 @@ abstract interface class HistoryRepository {
     required String result,
     required String angleUnitCode,
     Rational? exactValue,
+    String? note,
   });
+  Future<void> updateEntryNote(int id, String? note);
   Future<void> deleteEntry(int id);
   Future<void> clearAll();
 }

@@ -60,7 +60,7 @@
   "keyPow10": "Ten to the power of x",
   "historyTitle": "History",
   "historyClearTooltip": "Clear history",
-  "historySearchHint": "Search expression or result...",
+  "historySearchHint": "Search expression, result, or note...",
   "historyClearSearchTooltip": "Clear search",
   "historyLoadError": "Could not load local history.",
   "historyLoadErrorShort": "Could not load history",
@@ -285,5 +285,12 @@
   "proPreviewCatTitle": "Preview: {coat}",
   "proPreviewSoundTitle": "Sound preview: {style}",
   "proPreviewFormatTitle": "Format preview",
-  "proPreviewUnlockButton": "Unlock with Pro"
+  "proPreviewUnlockButton": "Unlock with Pro",
+  "noteAddTooltip": "Add note",
+  "noteEditTooltip": "Edit note",
+  "noteDialogAddTitle": "Add note",
+  "noteDialogEditTitle": "Edit note",
+  "noteFieldHint": "e.g. Rent, groceries, discount...",
+  "noteSaveButton": "Save",
+  "noteRemoveButton": "Remove"
 }

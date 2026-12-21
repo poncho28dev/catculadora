@@ -81,7 +81,9 @@ class QuickHistoryPanel extends ConsumerWidget {
                 return Semantics(
                   button: true,
                   excludeSemantics: true,
-                  label: '${item.expression} = $displayValue',
+                  label: item.hasNote
+                      ? '${item.note}: ${item.expression} = $displayValue'
+                      : '${item.expression} = $displayValue',
                   hint: l10n.historyReuseResultHint,
                   child: Material(
                     type: MaterialType.transparency,
@@ -104,6 +106,17 @@ class QuickHistoryPanel extends ConsumerWidget {
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
+                              if (item.hasNote)
+                                Text(
+                                  item.note!,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                    color: colorScheme.primary,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 11.5,
+                                  ),
+                                ),
                               Text(
                                 item.expression,
                                 maxLines: 1,

@@ -10,6 +10,7 @@ abstract final class AppColors {
   static const Color lightSurface = Color(0xFFFFE2BC);
   static const Color lightSurfaceHigh = Color(0xFFF7D2A3);
   static const Color lightSurfaceLowest = Color(0xFFFFF9F0);
+  static const Color lightSelectionContainer = Color(0xFFF0B36B);
   static const Color lightAccent = Color(0xFF8A4B0E);
   static const Color lightOnAccent = Color(0xFFFFFFFF);
   static const Color lightEqualsAccent = Color(0xFFE99B4D);
@@ -32,6 +33,7 @@ abstract final class AppColors {
   static const Color darkSurface = Color(0xFF23212D);
   static const Color darkSurfaceHigh = Color(0xFF2E2B3B);
   static const Color darkSurfaceLowest = Color(0xFF0E0D12);
+  static const Color darkSelectionContainer = Color(0xFF4A3B6E);
   static const Color darkAccent = Color(0xFFC2A8F5);
   static const Color darkOnAccent = Color(0xFF16151C);
   static const Color darkTextPrimary = Color(0xFFF4F0FF);

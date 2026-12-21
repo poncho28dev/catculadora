@@ -176,7 +176,10 @@ class _CalculationSettingsScreenState
                                             style.label,
                                             style: AppTypography.numericStyle(
                                               fontSize: 13,
-                                              color: colorScheme.onSurface,
+                                              color: displayedStyle == style
+                                                  ? colorScheme
+                                                        .onSecondaryContainer
+                                                  : colorScheme.onSurface,
                                               useGoogleFonts: false,
                                             ),
                                           ),

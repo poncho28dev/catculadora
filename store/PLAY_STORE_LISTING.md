@@ -27,20 +27,20 @@ Olvídate de los clásicos errores de punto flotante: en Catculadora, 0.1 + 0.2 
 
 MODO BÁSICO Y MODO CIENTÍFICO
 • Modo Básico: operaciones rápidas, paréntesis inteligente ( ), porcentaje automático (como 200 + 10% = 220), borrado rápido (⌫) y barra de memoria siempre visible (MC, MR, M+ y M−) con guía interactiva incluida.
-• Modo Científico: funciones trigonométricas (sin, cos, tan) con selector DEG/RAD, logaritmos (ln, log), raíz cuadrada (√), potencias (xʸ), factorial (!), paréntesis y constantes π y e.
-• Copia rápida: mantén presionada la pantalla de resultado para copiar el número al portapapeles al instante.
+• Modo Científico: funciones trigonométricas (sin, cos, tan) e inversas con tecla INV (sin⁻¹, cos⁻¹, tan⁻¹, x², eˣ, 10ˣ), selector DEG/RAD, logaritmos (ln, log), raíz cuadrada (√), potencias (xʸ), factorial (!) y constantes π y e.
+• Copia rápida y notas: mantén presionada la pantalla de resultado para copiar el número al portapapeles o añade una nota tras pulsar = para identificar cada cálculo.
 
 TU GATO INTERACTIVO (Y MODO PROFESIONAL)
-• Incluye el Gato negro gratis; desbloquea los otros 5 pelajes (Blanco, Naranja, Gris, Siamés y Calicó) con Catculadora Pro.
+• Incluye el Gato negro gratis; prueba en vivo y desbloquea los otros 5 pelajes (Blanco, Naranja, Gris, Siamés y Calicó) con Catculadora Pro.
 • Acarícialo tocándolo: reacciona con animaciones suaves a tus cálculos grandes, errores matemáticos y momentos de inactividad sin retrasar nunca el teclado (en Pro puedes activar o desactivar cada estado individualmente o en conjunto).
 • ¿Prefieres una interfaz completamente sobria para el trabajo o un examen? Activa el Modo Profesional en Ajustes para ocultar la mascota y las decoraciones con un solo toque.
 
-HISTORIAL LOCAL, IDIOMAS Y PERSONALIZACIÓN
+HISTORIAL CON NOTAS, IDIOMAS Y PERSONALIZACIÓN
 • Disponible en 5 idiomas (Español, Inglés, Portugués, Francés y Japonés) con selector manual.
 • Temas Claro (crema cálido), Oscuro (AMOLED lavanda) o Sistema con la paleta dinámica de colores de tu dispositivo (Material You en Android 12+).
-• Historial local ilimitado con búsqueda rápida y reutilización de resultados en un toque.
-• Opción para permitir o bloquear el giro de pantalla, respuesta háptica y sonidos suaves de teclas 100 % offline (estilos Suave, Mecánico y Marimba en Pro).
-• En Catculadora Pro (pago único vitalicio, sin suscripciones): 5 estilos de separador de miles/decimal y opción para mantener la pantalla encendida.
+• Historial local ilimitado gratis con notas en cada operación, búsqueda instantánea por expresión, resultado o nota, y reutilización exacta en un toque.
+• Opción para permitir o bloquear el giro de pantalla, respuesta háptica y controles separados para sonido de teclas y del gato 100 % offline (prueba en vivo y desbloquea Suave, Mecánico y Marimba en Pro).
+• En Catculadora Pro (pago único vitalicio, sin suscripciones): vista previa interactiva antes de comprar, 5 estilos de separador de miles/decimal y opción para mantener la pantalla encendida.
 • Diseño adaptable para teléfonos verticales, horizontales, plegables y tablets.
 
 CÁLCULOS SIN CONEXIÓN Y SIN ANUNCIOS
@@ -71,20 +71,20 @@ No more floating-point glitches: in Catculadora, 0.1 + 0.2 is always 0.3. The ma
 
 BASIC & SCIENTIFIC MODES
 • Basic Mode: everyday arithmetic, smart parentheses ( ), relative percentages (200 + 10% = 220), quick backspace (⌫), and dedicated memory keys (MC, MR, M+, M−) with an interactive practice guide.
-• Scientific Mode: trig functions (sin, cos, tan) with DEG/RAD toggle, logarithms (ln, log), square root (√), powers (xʸ), factorial (!), parentheses, and π / e constants.
-• Quick Copy: long-press the display to copy the result to your clipboard.
+• Scientific Mode: trig functions (sin, cos, tan) and inverses via the INV toggle (sin⁻¹, cos⁻¹, tan⁻¹, x², eˣ, 10ˣ), DEG/RAD toggle, logarithms (ln, log), square root (√), powers (xʸ), factorial (!), and π / e constants.
+• Quick Copy & Notes: long-press the display to copy the result to your clipboard, or add a note right after pressing = to label any calculation.
 
 INTERACTIVE CAT COMPANION (OR PROFESSIONAL MODE)
-• Includes the Black cat for free; unlock 5 extra coats (White, Orange, Gray, Siamese, and Calico) with Catculadora Pro.
+• Includes the Black cat for free; preview live and unlock 5 extra coats (White, Orange, Gray, Siamese, and Calico) with Catculadora Pro.
 • Pet your cat anytime—it reacts to big results, math errors, and idle time without ever slowing down the keypad (toggle moods individually or all together in Pro).
 • Need a distraction-free look for work or class? Turn on Professional Mode in Settings to hide the cat and decorations in one tap.
 
-LOCAL HISTORY, LANGUAGES & CUSTOMIZATION
+HISTORY WITH NOTES, LANGUAGES & CUSTOMIZATION
 • Available in 5 languages (Spanish, English, Portuguese, French, and Japanese) with manual language selector.
 • Light (warm cream), Dark (AMOLED lavender), and System theme with Material You dynamic colors on Android 12+.
-• Unlimited on-device history with instant search and one-tap result reuse.
-• Screen rotation toggle, haptic feedback, and 100% offline key sounds (Soft, Mechanical, and Marimba styles in Pro).
-• Catculadora Pro (one-time purchase, no subscriptions): 5 customizable number formatting styles and Keep-screen-awake option.
+• Free unlimited on-device history with custom notes, instant search by expression, result, or note, and exact one-tap reuse.
+• Screen rotation toggle, haptic feedback, and separate 100% offline controls for key and cat sounds (live preview for Soft, Mechanical, and Marimba styles in Pro).
+• Catculadora Pro (one-time purchase, no subscriptions): interactive live previews before buying, 5 customizable number formatting styles, and Keep-screen-awake option.
 • Responsive layout for phones, landscape mode, foldables, and tablets.
 
 OFFLINE CALCULATIONS WITHOUT ADS
@@ -116,11 +116,11 @@ Catculadora stores your history and preferences locally. Delete individual calcu
 - `store/icon_512x512.png` — Ícono de alta resolución (`512 × 512 px`, PNG 32-bit).
 - `store/feature_graphic_1024x500.png` — Gráfico de funciones actualizado (`1024 × 500 px`, PNG: *Sin anuncios • Cálculo offline*, 6 colores de gato, 5 idiomas, historial ilimitado, temas Claro/Oscuro/Sistema).
 - `store/capturas/` — **8 capturas promocionales de teléfono (`1080 × 1920 px`, 9:16)** + paquete listo `store/capturas/catculadora.zip`:
-  1. `01-clara.png` — Calculadora básica en **Modo Claro** (`0.1 + 0.2 = 0.3`).
-  2. `02-oscura.png` — **Modo Científico** en **Modo Oscuro** (`sin(30) × 80 = 40`).
+  1. `01-clara.png` — Calculadora básica en **Modo Claro** (`0.1 + 0.2 = 0.3` con nota *Cálculo exacto* y botón de nota).
+  2. `02-oscura.png` — **Modo Científico** en **Modo Oscuro** (`sin(30) × 80 = 40` con rejilla `3×4` `INV` y botón de nota).
   3. `03-gatos.png` — **Mascota y Color** con los 6 pelajes y el control de los 5 estados emocionales.
-  4. `04-historial.png` — **Historial** ilimitado con búsqueda y reutilización en un toque.
-  5. `05-pro.png` — **Modo Profesional** (interfaz sobria sin mascota ni decoraciones).
+  4. `04-historial.png` — **Notas e historial** ilimitado con etiquetas de notas, botón de nota por entrada y búsqueda por expresión, resultado o nota.
+  5. `05-pro.png` — **Modo Profesional** (interfaz sobria sin mascota ni decoraciones, en Modo Científico con `INV` activo).
   6. `06-ajustes.png` — **Ajustes** actualizados (Catculadora Pro, temas, idiomas, sonido y privacidad).
   7. `07-sonido.png` — **Sonido y Vibración** con interruptores separados para teclas y gato + 4 estilos de sonido.
   8. `08-catculadora-pro.png` — **Catculadora Pro** (pago único, sin anuncios ni suscripciones).

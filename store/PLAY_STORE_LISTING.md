@@ -114,7 +114,7 @@ Catculadora stores your history and preferences locally. Delete individual calcu
 ## 4. Activos gráficos incluidos en `store/`
 
 - `store/icon_512x512.png` — Ícono de alta resolución (`512 × 512 px`, PNG 32-bit).
-- `store/feature_graphic/` — **5 gráficos de funciones localizados (`1024 × 500 px`)**: `Catculadora-C-{es,en,pt,fr,ja}.png`.
+- `store/feature_graphic/` — **5 gráficos de funciones localizados (`1024 × 500 px`)**: `feature_graphic-{es,en,pt,fr,ja}.png`.
 - `store/Catculadora-C-{es,en,pt,fr,ja}/` — **40 capturas promocionales de teléfono (`1080 × 1920 px`, 9:16; 8 por idioma)**:
   1. `01-portada.png` — Portada en **Modo Claro** (`0.1 + 0.2 = 0.3` con nota *Cálculo exacto*).
   2. `02-mascota.png` — **Mascota interactiva** con las 5 expresiones (*Juguetón, Feliz, Sorprendido, Dormido, Confundido*).

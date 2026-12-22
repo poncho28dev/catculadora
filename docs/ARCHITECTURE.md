@@ -49,7 +49,7 @@ catculador/
 │   ├── PLAY_STORE_LISTING.md
 │   ├── privacy_policy.html
 │   ├── icon_512x512.png
-│   ├── feature_graphic/           # 5 gráficos de funciones 1024×500 (Catculadora-C-{es,en,pt,fr,ja}.png)
+│   ├── feature_graphic/           # 5 gráficos de funciones 1024×500 (feature_graphic-{es,en,pt,fr,ja}.png)
 │   └── Catculadora-C-{es,en,pt,fr,ja}/ # 40 capturas Play Store (8 × 5 idiomas: 01-portada..08-pro)
 ├── lib/
 │   ├── main.dart                  # Pre-carga SharedPreferences + SystemDynamicPalette + Edge-to-Edge

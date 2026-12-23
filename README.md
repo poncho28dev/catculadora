@@ -33,7 +33,8 @@ Aplicación de calculadora moderna y profesional para Android construida con **F
 - [`docs/ANDROID_AND_TESTING.md`](docs/ANDROID_AND_TESTING.md) — Integración Android, canales nativos, privacidad y cobertura de pruebas.
 
 ## Política de Privacidad
-Publicada en GitHub Pages: https://poncho28dev.github.io/catculadora/
+- Sitio oficial: https://bitforgeapps.com/catculadora/privacy/
+- Respaldo / redirección (v1.0.0): https://poncho28dev.github.io/catculadora/
 
 ## Comandos de Verificación
 ```bash

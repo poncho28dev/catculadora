@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Política de Privacidad — Catculadora</title>
+  <link rel="canonical" href="https://bitforgeapps.com/catculadora/privacy/" />
+  <meta http-equiv="refresh" content="0; url=https://bitforgeapps.com/catculadora/privacy/" />
+  <script>
+    window.location.replace("https://bitforgeapps.com/catculadora/privacy/");
+  </script>
   <style>
     :root {
       --bg: #FFF3E2;
@@ -11,8 +16,8 @@
       --text: #2D241E;
       --muted: #6A584C;
       --accent: #8A4B0E;
-      --badge-bg: #E99B4D;
-      --badge-fg: #2D241E;
+      --btn-bg: #8A4B0E;
+      --btn-fg: #FFF8F0;
       --border: #E5C8A6;
     }
     @media (prefers-color-scheme: dark) {
@@ -22,159 +27,56 @@
         --text: #F4F0FF;
         --muted: #B9B0CF;
         --accent: #C2A8F5;
-        --badge-bg: #C2A8F5;
-        --badge-fg: #16151C;
+        --btn-bg: #C2A8F5;
+        --btn-fg: #16151C;
         --border: #363246;
       }
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 32px 16px;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--bg);
       color: var(--text);
-      line-height: 1.65;
+      line-height: 1.6;
     }
     main {
-      overflow-wrap: anywhere;
-      max-width: 760px;
-      margin: 0 auto;
+      max-width: 560px;
+      width: 100%;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 32px 28px;
+      padding: 28px 24px;
+      text-align: center;
     }
     h1 {
-      margin-top: 0;
-      font-size: 1.9rem;
-      color: var(--text);
+      margin: 0 0 10px;
+      font-size: 1.45rem;
     }
-    h2 {
-      margin-top: 1.75rem;
-      font-size: 1.2rem;
-      color: var(--accent);
-    }
-    .meta {
+    p {
+      margin: 0 0 20px;
       color: var(--muted);
-      font-size: 0.92rem;
-      margin-bottom: 1.5rem;
     }
-    .badge {
+    .btn {
       display: inline-block;
-      background: var(--badge-bg);
-      color: var(--badge-fg);
+      background: var(--btn-bg);
+      color: var(--btn-fg);
+      text-decoration: none;
       font-weight: 700;
-      font-size: 0.82rem;
-      padding: 4px 12px;
-      border-radius: 999px;
-      margin-bottom: 12px;
+      padding: 11px 18px;
+      border-radius: 12px;
     }
-    ul { padding-left: 1.25rem; }
-    li { margin-bottom: 0.45rem; }
-    footer {
-      margin-top: 2rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-    a { color: var(--accent); font-weight: 600; }
   </style>
 </head>
 <body>
   <main>
-    <span class="badge">Cálculos sin conexión • Sin anuncios • Sin rastreo</span>
     <h1>Política de Privacidad de Catculadora</h1>
-    <p class="meta">Última actualización el <time datetime="2026-12-21">21 de diciembre de 2026</time></p>
-
-    <h2>Qué guarda la aplicación</h2>
-    <p>Los cálculos funcionan sin conexión y sin crear una cuenta. Catculadora no
-    transmite tus operaciones ni tus preferencias al desarrollador ni a terceros.
-    No incluye publicidad, rastreadores ni servicios de análisis de uso.</p>
-    <ul>
-      <li>Para que puedas buscar y reutilizar cálculos, el historial guarda la operación,
-      el resultado (junto con los datos de precisión necesarios para reutilizarlo),
-      las notas opcionales que añadas (y una copia normalizada para la búsqueda local),
-      la unidad angular y la fecha y hora en una base de datos local.</li>
-      <li>Para recordar tus elecciones, la aplicación conserva tus ajustes de apariencia,
-      idioma, mascota y sus estados, modo profesional, formato numérico, unidad angular,
-      sonido de teclas, estilo de sonido de teclas, sonido del gato, vibración, pantalla
-      encendida, rotación, estado de la bienvenida y del recorrido de funciones, y el
-      estado local de Catculadora Pro.</li>
-    </ul>
-    <p>Estos datos se guardan en el espacio privado que Android asigna a la aplicación.
-    No hay un plazo de borrado automático. El historial permanece hasta que lo elimines
-    y las preferencias hasta que las cambies o borres los datos de la aplicación.</p>
-
-    <h2>Cómo borrar tus datos</h2>
-    <p>En <strong>Historial</strong> puedes eliminar una operación o seleccionar
-    <strong>Vaciar historial</strong> y confirmar. También puedes editar o quitar una
-    nota en cualquier momento desde la pantalla principal tras pulsar <strong>=</strong>
-    o desde su tarjeta en Historial; al borrar una operación se elimina también su nota
-    y su copia de búsqueda. El borrado incluye las operaciones que no coinciden con la
-    búsqueda. Para limpiar el cálculo que sigue en pantalla, pulsa <strong>AC</strong>.</p>
-    <p>Para quitar el historial y las preferencias, abre <strong>Ajustes de Android →
-    Aplicaciones → Catculadora → Almacenamiento → Borrar datos</strong> o desinstala
-    la aplicación. Los nombres de los menús pueden variar según el dispositivo.</p>
-
-    <h2>Copias de seguridad y transferencias</h2>
-    <p>Catculadora no ofrece sincronización en la nube. La versión con las nuevas
-    reglas de privacidad solicita a Android excluir los datos de la aplicación
-    de las copias automáticas y de las transferencias entre dispositivos.
-    Las versiones anteriores podían usar la configuración predeterminada de Android.
-    Las herramientas del fabricante y las copias anteriores dependen del sistema.
-    Borrar los datos locales no elimina copias que ya existan fuera del dispositivo.
-    Puedes revisarlas en los ajustes de copia de seguridad de Android o de tu proveedor.</p>
-
-    <h2>Funciones del dispositivo</h2>
-    <p>La calculadora no necesita cámara, micrófono, ubicación ni contactos.
-    Usa sonidos locales, vibración y la opción de mantener la pantalla encendida.
-    Si copias un resultado, se coloca en el portapapeles del sistema. Si no se puede
-    abrir esta política, se copia su enlace. Android gestiona el acceso y la duración
-    del portapapeles. Vaciar el historial no lo borra.</p>
-
-    <h2>Compras dentro de la aplicación (Catculadora Pro)</h2>
-    <p><strong>Catculadora Pro</strong> es una mejora opcional de pago único, sin
-    suscripciones ni renovaciones automáticas. Para comprarla o restaurarla necesitas
-    conexión a Internet y una cuenta de Google Play.</p>
-    <p>Google gestiona el pago a través de <strong>Google Play Billing</strong> conforme
-    a su <a href="https://policies.google.com/privacy">política de privacidad</a>.
-    Catculadora no recibe ni guarda los datos de tu tarjeta, tu información bancaria
-    ni las credenciales de tu cuenta de Google.</p>
-    <p>Para comprobar y gestionar la compra, Catculadora consulta Google Play y procesa
-    en tu dispositivo el identificador del producto, el token de compra y el estado
-    de la transacción. La aplicación no envía estos datos a servidores del desarrollador.</p>
-    <p>Al iniciar Catculadora o volver a utilizarla después de haber estado en segundo
-    plano, la aplicación puede consultar automáticamente Google Play para comprobar
-    compras existentes, recuperar compras pendientes o restaurar funciones Pro. Estas
-    comprobaciones no incluyen tus operaciones, resultados, notas, historial ni
-    preferencias. Las funciones de cálculo pueden utilizarse sin conexión.</p>
-    <p>Una vez confirmada la compra, Catculadora guarda en tu dispositivo un indicador
-    de que Pro está activo. Así puedes usar las funciones Pro sin conexión.</p>
-    <p>Si desinstalas la aplicación, borras sus datos o cambias de dispositivo, puedes
-    restaurar una compra válida con la misma cuenta de Google Play que usaste para
-    comprar Pro. Borrar los datos locales no elimina el registro de compra de Google Play.</p>
-
-    <h2>Enlaces y contacto voluntario</h2>
-    <p>Al abrir esta política desde Ajustes, el navegador visita GitHub Pages.
-    GitHub puede registrar datos técnicos de la visita, como la dirección IP,
-    según su <a href="https://docs.github.com/es/site-policy/privacy-policies/github-general-privacy-statement">declaración de privacidad</a>.
-    El enlace no incluye tus cálculos.</p>
-    <p>Si escribes al correo de soporte, el desarrollador recibe tu dirección,
-    el mensaje y los archivos que decidas enviar. Los proveedores de correo procesan
-    la comunicación. Usamos esa información para atender tu consulta y la conservamos
-    mientras sea necesaria para resolverla o cumplir obligaciones legales.
-    Evita enviar información sensible.</p>
-
-    <h2>Privacidad de menores</h2>
-    <p>Catculadora no solicita datos personales a menores ni incorpora publicidad,
-    seguimiento o comunicación entre usuarios. Si crees que un menor envió datos
-    personales al correo de soporte, puedes pedir su eliminación en la dirección al pie de esta página.</p>
-
-    <h2>Cambios en esta política</h2>
-    <p>Las modificaciones se publicarán en esta página con su fecha de actualización.</p>
-    <footer>Catculadora · <a href="mailto:catculadora1@gmail.com">catculadora1@gmail.com</a></footer>
+    <p>Redirigiendo a la política de privacidad oficial en <strong>bitforgeapps.com</strong>…</p>
+    <a class="btn" href="https://bitforgeapps.com/catculadora/privacy/">Abrir Política de Privacidad</a>
   </main>
 </body>
 </html>
